@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * AIToolsNova - Daily Auto Blog Generator (Session 5 - Bulletproof)
+ * AIToolsNova - Editorially Gated Blog Draft Publisher
  * ------------------------------------------------------------------
- * - Generates ONE unique, professional, SEO-optimized blog post per run
+ * - Generates one research-led blog draft per run; publishing requires explicit human approval
  * - Multi-model fallback (openai/gpt-oss-120b → llama-3.3-70b-versatile → openai/gpt-oss-20b)
  * - Retries on transient failures (3x per model)
  * - Robust JSON extraction (balanced-brace, sanitized)
  * - Auto hero image via Pollinations (free, no key)
- * - IndexNow ping so Google/Bing pick up new URL instantly
+ * - Optional IndexNow ping after an approved publish run
  * - Never overwrites: uses safe marker-based insertion only
  * - Preserves all AdSense, Google Analytics, meta tags (only ADDS)
  *
