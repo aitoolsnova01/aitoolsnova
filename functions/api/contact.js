@@ -23,6 +23,15 @@ function allowed(ip, limit = 5, windowMs = 10 * 60_000) {
   return row.count <= limit;
 }
 
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  try {
+    const u = new URL(origin);
+    const host = u.hostname.toLowerCase();
+    return u.protocol === 'https:' && (host === 'aitoolsnova.com' || host === 'www.aitoolsnova.com' || host === 'aitoolsnova.pages.dev' || host.endsWith('.aitoolsnova.pages.dev'));
+  } catch { return false; }
+}
+
 function json(data, status) {
   return new Response(JSON.stringify(data), {
     status,
@@ -33,12 +42,14 @@ function json(data, status) {
 export async function onRequestPost(context) {
   try {
     const origin = context.request.headers.get('Origin');
-    if (origin && !['https://aitoolsnova.com', 'https://www.aitoolsnova.com'].includes(origin)) return json({ ok: false, detail: 'Origin not allowed.' }, 403);
+    if (!isAllowedOrigin(origin)) return json({ ok: false, detail: 'Origin not allowed.' }, 403);
     const ip = context.request.headers.get('CF-Connecting-IP') || 'unknown';
     if (!allowed(ip)) return json({ ok: false, detail: 'Too many messages. Please try again later.' }, 429);
     const raw = await context.request.text();
     if (new TextEncoder().encode(raw).byteLength > 12_000) return json({ ok: false, detail: 'Request too large.' }, 413);
-    const body = JSON.parse(raw);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ ok: false, detail: 'Invalid JSON body.' }, 400); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ ok: false, detail: 'Request body must be a JSON object.' }, 400);
 
     const name = String(body.name || '').trim().slice(0, MAX.name);
     const email = String(body.email || '').trim().toLowerCase().slice(0, MAX.email);
