@@ -61,7 +61,7 @@ const ARGS = parseArgs();
 // drafts must receive a human factual, rights and quality review before they
 // become public inventory. Scheduled CI runs stay paused unless explicitly
 // approved by an editor for this run.
-if (isCI() && process.env.EDITORIAL_APPROVED !== '1') {
+if (!ARGS.bool('check', false) && process.env.EDITORIAL_APPROVED !== '1') {
     annotate('notice', 'Automatic web-story publishing paused', 'Editorial approval is required before AI-generated stories can be published.');
     console.log('Editorial approval required; web-story publishing skipped.');
     process.exit(0);
