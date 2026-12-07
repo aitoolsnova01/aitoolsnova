@@ -7,9 +7,9 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { buildStoryHtml, rebuildStoriesIndex, updateSitemap } from './generate-webstory.mjs';
-
-process.env.GROQ_API_KEY = 'test'; // satisfy top-level check on next import (already imported)
+process.env.GROQ_API_KEY = 'test';
+process.env.EDITORIAL_APPROVED = '1'; // test fixture only; no production content is published
+const { buildStoryHtml, rebuildStoriesIndex, updateSitemap } = await import('./generate-webstory.mjs');
 
 const story = {
     story_title: 'Test: 10 AI Hacks Every Creator Needs',
