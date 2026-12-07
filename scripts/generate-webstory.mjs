@@ -56,6 +56,16 @@ const STORY_CANONICAL = String(process.env.STORY_CANONICAL || 'auto').toLowerCas
 //   node scripts/generate-webstory.mjs --date=2026-08-24
 //   node scripts/generate-webstory.mjs --check          diagnostics only
 const ARGS = parseArgs();
+
+// AdSense / editorial integrity gate: web stories derived from AI-generated
+// drafts must receive a human factual, rights and quality review before they
+// become public inventory. Scheduled CI runs stay paused unless explicitly
+// approved by an editor for this run.
+if (isCI() && process.env.EDITORIAL_APPROVED !== '1') {
+    annotate('notice', 'Automatic web-story publishing paused', 'Editorial approval is required before AI-generated stories can be published.');
+    console.log('Editorial approval required; web-story publishing skipped.');
+    process.exit(0);
+}
 const DRY_RUN = ARGS.bool('dry-run', process.env.DRY_RUN === '1');
 // Backfill is ON by default: a bare `node scripts/generate-blog.mjs` publishes
 // today AND catches up up to 2 skipped days (oldest first). That is what makes
