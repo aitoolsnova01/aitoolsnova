@@ -134,7 +134,7 @@
                 <div class="badges">
                     <span class="badge">Free to try</span>
                     <span class="badge">🚫 No Signup</span>
-                    <span class="badge">💧 No Watermark</span>
+                    <span class="badge">Provider-dependent output</span>
                     <span class="badge">⚡ HD Quality</span>
                 </div>
             </div>
@@ -220,7 +220,7 @@
             <div class="container">
 
                 <h2>What is the AI Image Generator?</h2>
-                <p>The <strong>AI Image Generator by AIToolsNova</strong> is a completely free text-to-image tool that lets you create high-quality AI artwork, illustrations, logos, avatars, wallpapers and social-media graphics from a simple text prompt. No signup, no credit card and no watermark. Whether you are a content creator making thumbnails, a blogger who needs a hero image, a small business owner designing a quick logo, or a student building a project — you can generate a professional-grade image in under 10 seconds.</p>
+                <p>The <strong>AI Image Generator by AIToolsNova</strong> is a completely free text-to-image tool that lets you create high-quality AI artwork, illustrations, logos, avatars, wallpapers and social-media graphics from a simple text prompt. Some providers may offer access without an account; usage limits, watermarks and processing conditions can change. Whether you are a content creator making thumbnails, a blogger who needs a hero image, a small business owner designing a quick logo, or a student building a project — you can generate a professional-grade image in under 10 seconds.</p>
 
                 <div class="highlight-box">
                     <p><strong>💡 Pro tip:</strong> The more specific your prompt, the better the result. Include subject, style, lighting, camera angle and mood. Try: <em>"a golden retriever puppy sitting in a sunflower field, golden-hour lighting, cinematic, ultra realistic, 85mm portrait"</em>.</p>
@@ -257,7 +257,7 @@
                 <h2>Why Choose Our AI Image Generator?</h2>
                 <ul>
                     <li>✅ <strong>Truly free</strong> — no hidden trial, no daily quota, no card required.</li>
-                    <li>✅ <strong>No watermark</strong> — images are yours to download and use.</li>
+                    <li>✅ <strong>Output restrictions and permitted uses depend on the provider's current licence.</li>
                     <li>✅ <strong>Multiple styles</strong> — 8 curated styles ranging from photorealistic to anime.</li>
                     <li>✅ <strong>All aspect ratios</strong> — square, portrait, landscape, HD wide.</li>
                     <li>✅ <strong>Fast</strong> — most images finish in under 10 seconds.</li>
@@ -438,7 +438,7 @@
                 const seed = (seedInput.value || '').trim() || Math.floor(Math.random() * 999999);
                 seedInput.value = seed;
                 // Enrich prompt for sharper HD output (global English prompts work best)
-                const qualityBoost = ', ultra detailed, sharp focus, professional photography, cinematic lighting, 8k, high dynamic range, no text, no watermark';
+                const qualityBoost = ', ultra detailed, sharp focus, professional photography, cinematic lighting, high dynamic range, no text';
                 const fullPrompt = (prompt + (currentStyle || '') + qualityBoost).trim();
                 // Try multiple Pollinations hosts / param combos — some regions block one host
                 const encoded = encodeURIComponent(fullPrompt).slice(0, 1800);
