@@ -713,8 +713,6 @@ function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', cano
   <meta charset="utf-8">
   <script async src="https://cdn.ampproject.org/v0.js"></script>
   <script async custom-element="amp-story" src="https://cdn.ampproject.org/v0/amp-story-1.0.js"></script>
-  <script async custom-element="amp-story-auto-ads" src="https://cdn.ampproject.org/v0/amp-story-auto-ads-0.1.js"></script>
-  <script async custom-element="amp-analytics" src="https://cdn.ampproject.org/v0/amp-analytics-0.1.js"></script>
   <title>${esc(story.story_title)}</title>
   <meta name="description" content="${esc(story.meta_description)}">
   <meta name="keywords" content="${esc(story.geo_keywords || 'free ai tools, ai tools 2026')}">
@@ -819,9 +817,7 @@ ${slidesHtml}
       </amp-story-page-outlink>
     </amp-story-page>
 
-  <amp-story-auto-ads><script type="application/json">{"ad-attributes":{"type":"adsense","data-ad-client":"ca-pub-2278101269918728","data-ad-slot":"1700790558"}}</script></amp-story-auto-ads>
-<amp-analytics type="gtag" data-credentials="include"><script type="application/json">{"vars":{"gtag_id":"G-KJ0WTD0R0M","config":{"G-KJ0WTD0R0M":{"groups":"default"}}}}</script></amp-analytics>
-</amp-story>
+  </amp-story>
 </body>
 </html>`;
 }
