@@ -854,7 +854,7 @@ HTML only: p ul ol li strong em h3. No script/style. Return ONLY JSON.`;
     const parsed = raw;
     const sourceDrafts = Array.isArray(parsed.sources) ? parsed.sources : [];
     const sources = sourceDrafts.filter((source) => {
-        if (!source || !source.title || !source.publisher || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(source.accessed_date || ''))) return false;
+        if (!source || !source.title || !source.publisher || !/^\d{4}-\d{2}-\d{2}$/.test(String(source.accessed_date || ''))) return false;
         try {
             const u = new URL(String(source.url || ''));
             return u.protocol === 'https:' && !u.hostname.endsWith('aitoolsnova.com');
