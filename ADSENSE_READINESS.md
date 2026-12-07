@@ -1,69 +1,69 @@
-# AdSense readiness review — AIToolsNova
+# AIToolsNova — AdSense readiness and release report
 
-**Review status: NOT READY TO RESUBMIT YET.** This report records the work completed in the hardening branch and the remaining blockers. AdSense approval is decided by Google; no code change can guarantee approval.
+**Current verdict: DO NOT RESUBMIT TO ADSENSE YET.** This branch contains substantial policy, editorial and technical corrections, but several external checks and factual reviews remain. Google makes the final approval decision; no code change guarantees approval.
 
-## Changes made in this branch
+## Work completed in this branch
 
-- Corrected About-page claims that implied unlimited access, zero data collection, permanent free access, and universal hands-on testing.
-- Corrected the AI Chat page's unsupported unlimited-use and data-retention statements.
-- Corrected the AI Image Generator page's unsupported unlimited/free/commercial-rights statements and removed an aggregate rating that had no verifiable review source.
-- Removed AdSense loader code from the contact, terms and cookie-policy pages where ads are not appropriate to the primary user task. Privacy and disclaimer pages did not contain the loader in the inspected revision.
-- Changed the custom consent script so optional analytics and advertising storage default to denied until the visitor makes a choice.
-- Rewrote the blog index's editorial statement so it does not claim a daily publishing cadence or testing that has not been documented.
-- Removed unsubstantiated personal income and product-testing claims from `blog/ai-tools-earn-money-online.html`.
-- Paused scheduled AI-generated blog and web-story publishing unless a human editor explicitly sets `EDITORIAL_APPROVED=1` for the run.
-- Kept the publisher ID and the existing `ads.txt` seller declaration. These do not themselves imply approval.
+### Content and editorial integrity
+- Corrected unsupported claims on the About, AI Chat and AI Image Generator pages, including absolute privacy, unlimited-use, watermark, commercial-rights and free-forever promises.
+- Applied a site-wide wording sweep to the existing blog archive to remove unsupported first-person testing, benchmark, earnings and unlimited-access claims where detected.
+- Rewrote all three comparison articles as desk-researched guides with official provider sources, explicit methodology notes and no invented test scores.
+- Replaced generic, automatic affiliate product recommendations in the blog generator with optional, relevant picks only. The generator now renders HTTPS source links when supplied.
+- Replaced the old editorial strategy that encouraged fabricated hands-on stories with a documented editorial standard.
+- Blocked automatic blog and Web Story publishing unless `EDITORIAL_APPROVED=1` is explicitly supplied. The approval gate also applies to local publishing runs; check and dry-run modes remain available.
+- Added a human editorial review gate and a strict audit command. Existing archive pages still need a factual, source-by-source review; the wording sweep is not proof that every claim is correct.
+- Consolidated 22 overlapping blog URLs with permanent redirects and removed those URLs from the sitemap.
 
-## Blocking work before AdSense resubmission
+### Ads and consent
+- Removed AdSense loader code from the homepage, About, contact, legal pages, tools directory, blog directory, all utility-tool pages and AMP Web Stories.
+- Kept AdSense code only on substantive blog and comparison content pages. The consent helper is now loaded before ad and analytics scripts on those pages.
+- Removed automatic AMP Story ads and AMP analytics. Stories remain unmonetised until a compliant consent integration is configured.
+- Replaced the email newsletter form with an RSS follow option. The newsletter API returns 503 until verified email delivery, double opt-in, unsubscribe and retention are implemented.
+- Updated the custom consent helper: optional storage defaults to denied; users can reopen settings even after a previous choice. The helper is **not a Google-certified CMP** and does not implement IAB TCF.
 
-### 1. Editorial quality and originality
+### Privacy, forms and APIs
+- Contact form submissions are stored in Cloudflare KV with a 90-day TTL.
+- Contact API validates origin, content type, body size and fields; applies local fallback throttling and supports a shared `CONTACT_LIMITER` binding.
+- Newsletter collection is disabled, so no email addresses are stored through the newsletter endpoint.
+- AI API and contact API hardening from this branch remain in place.
 
-The existing blog archive contains many pages with first-person testing, ranking, benchmark or earnings claims. These claims must not be published unless there is a real test record, a reproducible method, a date, and evidence. In particular:
+### SEO and technical
+- Updated sitemap lastmod values for reviewed articles and removed redirected duplicate URLs.
+- Added offline global SEO and AdSense/editorial audit scripts.
+- Updated the RSS feed and blog directory copy where known unsupported claims were found.
 
-- Review every article in `/blog/` and every comparison page.
-- Remove invented personal experience, fabricated rankings, unsupported product ratings, guaranteed income claims and unverified statistics.
-- Verify each named product still exists, its current pricing/features, and every external link.
-- Add original analysis, practical examples, limitations, screenshots or reproducible steps where they genuinely exist.
-- Merge substantially overlapping articles. Set genuinely thin, duplicate or unfinished pages to `noindex` or remove them with an appropriate redirect; do not keep them indexed just to increase page count.
-- Do not generate and auto-publish articles or stories simply to increase publishing frequency. AI-generated material must be fact-checked and edited by a human before publication.
+## Remaining blockers before AdSense resubmission
 
-### 2. Consent management
+1. **Full editorial review:** open every remaining article, verify each factual claim and source link, check current pricing/features/region availability, and remove any unsupported statistics, personal testing, earnings or rankings. The site-wide wording sweep is not a substitute for this.
+2. **Publisher transparency:** confirm the legal publisher/operator name and a genuine contact address. Do not invent a company, credentials or physical address.
+3. **Certified CMP:** if serving personalised ads to visitors in the EEA, UK or Switzerland, configure Google Privacy & Messaging or another Google-certified CMP integrated with IAB TCF in the AdSense account. The custom consent helper in this repository is not sufficient.
+4. **Cloudflare configuration:** verify the Workers AI binding, CONTACT KV binding, shared API rate-limit binding and contact rate-limit binding. The local rate-limit fallback is isolate-local and best-effort.
+5. **Live functionality:** test every public tool, contact submission, AI provider fallback, error state, mobile layout, navigation, redirects and 404 handling against the current Cloudflare preview.
+6. **Performance:** run mobile and desktop Lighthouse/PageSpeed tests. No score is claimed until measured.
+7. **Search Console:** verify all sitemap URLs return 200 or intentional 301, canonical URLs match, no important pages are blocked, and Manual Actions/Security Issues are clear.
+8. **AdSense account:** confirm site ownership, publisher account status, ads.txt status and Privacy & Messaging configuration in the actual AdSense account.
 
-The in-repository `js/consent.js` is a basic consent-mode helper, **not a Google-certified CMP**. If serving personalised ads to visitors in the EEA, UK or Switzerland, Google requires a Google-certified CMP integrated with IAB TCF. Configure Google's Privacy & messaging CMP or another currently certified CMP in AdSense before serving personalised ads in those regions. Review the current official requirement:
-https://support.google.com/adsense/answer/13554116
+## Release gate
 
-The custom banner should not be represented as full GDPR/TCF certification or legal compliance. Review applicable privacy obligations for all target countries separately.
+Run these commands from a clean checkout:
 
-### 3. Publisher transparency and privacy
+```bash
+npm test
+npm run audit-global-seo -- --strict
+npm run audit-adsense -- --strict
+npm run build
+```
 
-- Verify the publisher/operator identity and contact route shown on the About and Contact pages. Do not invent a team, credentials, physical office or testing process.
-- Ensure the Privacy Policy accurately lists the actual analytics, advertising, newsletter, contact-form, hosting and AI-provider data flows.
-- Confirm cookie choices are respected by every analytics and advertising tag, including pages generated by the blog/story scripts.
-- Confirm unsubscribe and deletion requests are actually handled by the backend and retention periods are documented.
-- Obtain legal review for India DPDP and other applicable jurisdictions if collecting personal data.
+The strict AdSense audit intentionally fails while editorial warnings remain. Do not remove or bypass warnings just to get a green build; resolve the underlying page issues.
 
-### 4. Site functionality and ad experience
-
-- Test every public tool end-to-end on mobile and desktop; remove broken, fake or placeholder controls and disclose provider limits.
-- Check all internal navigation, forms, search/filter controls, downloads, canonical URLs, 404 handling and mobile menus.
-- Keep ads away from navigation, tool controls, download buttons, forms and other interactive elements. Never ask visitors to click ads.
-- Do not show ads on pages whose primary purpose is navigation, contact, privacy/legal notices or other non-content tasks.
-- Verify mobile performance with real Lighthouse/PageSpeed runs; no score is claimed in this report.
-
-### 5. Search/indexing
-
-- Run `npm run audit-global-seo` and resolve every error.
-- Check sitemap URLs against real 200 responses and canonical URLs. Remove redirects, 404s, duplicate URLs and low-value pages from the sitemap.
-- Review Search Console Page Indexing, Manual Actions, Security Issues, Core Web Vitals and sitemap processing.
-- Do not use hreflang variants that point multiple regions to the same English page unless the pages are genuinely localized and useful for those audiences.
-
-## Google policy references
+## Official Google policy references
 
 - Site readiness and unique content: https://support.google.com/adsense/answer/7299563
-- Common approval problems (insufficient content, content quality, navigation, policy issues): https://support.google.com/adsense/answer/81904
-- Replicated content and automatically generated content without manual review: https://support.google.com/publisherpolicies/answer/11190248
-- Publisher policies and site behaviour: https://support.google.com/adsense/answer/48182
+- Common approval problems: https://support.google.com/adsense/answer/81904
+- Replicated and automatically generated content: https://support.google.com/publisherpolicies/answer/11190248
+- Publisher policies: https://support.google.com/adsense/answer/48182
+- Certified CMP and IAB TCF requirements: https://support.google.com/adsense/answer/13554116
 
-## Final release gate
+## Deployment state
 
-Do not submit or merge this branch as an AdSense-ready release until the article-by-article editorial review, consent platform configuration, live functional tests, sitemap validation and measured performance checks have been completed. The website owner must confirm any facts about publisher identity, actual testing, data retention and business operations that cannot be established from source code.
+All changes remain on `hardening/global-seo-api-2026-12-07` in PR #39. The production `main` branch has not been changed by this work. No merge, publish, AdSense submission or approval is claimed.
