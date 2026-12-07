@@ -88,6 +88,7 @@ const run = () => spawnSync('node', ['scripts/_mock-story-loader.mjs'], {
         // one story per run so the assertions + the "nothing to do" re-run are
         // deterministic (backfill planning is unit-tested separately)
         BACKFILL_MAX: '0',
+        EDITORIAL_APPROVED: '1',
     },
 });
 
