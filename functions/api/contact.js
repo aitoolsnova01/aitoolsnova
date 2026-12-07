@@ -42,9 +42,16 @@ function json(data, status) {
 export async function onRequestPost(context) {
   try {
     const origin = context.request.headers.get('Origin');
-    if (!isAllowedOrigin(origin)) return json({ ok: false, detail: 'Origin not allowed.' }, 403);
+    if (!origin || !isAllowedOrigin(origin)) return json({ ok: false, detail: 'Origin not allowed.' }, 403);
     const ip = context.request.headers.get('CF-Connecting-IP') || 'unknown';
-    if (!allowed(ip)) return json({ ok: false, detail: 'Too many messages. Please try again later.' }, 429);
+    if (context.env.CONTACT_LIMITER && typeof context.env.CONTACT_LIMITER.limit === 'function') {
+      try { const limited = await context.env.CONTACT_LIMITER.limit({ key: ip }); if (limited?.success !== true) return json({ ok: false, detail: 'Too many messages. Please try again later.' }, 429); }
+      catch (e) { console.error('CONTACT_LIMITER unavailable; using local fallback.'); if (!allowed(ip)) return json({ ok: false, detail: 'Too many messages. Please try again later.' }, 429); }
+    } else if (!allowed(ip)) return json({ ok: false, detail: 'Too many messages. Please try again later.' }, 429);
+    const contentType = context.request.headers.get('Content-Type') || '';
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) return json({ ok: false, detail: 'Content-Type must be application/json.' }, 415);
+    const declaredLength = Number(context.request.headers.get('Content-Length') || 0);
+    if (declaredLength > 12_000) return json({ ok: false, detail: 'Request too large.' }, 413);
     const raw = await context.request.text();
     if (new TextEncoder().encode(raw).byteLength > 12_000) return json({ ok: false, detail: 'Request too large.' }, 413);
     let body;
@@ -88,9 +95,9 @@ export async function onRequestPost(context) {
     }
 
     const key = `msg:${Date.now()}:${crypto.randomUUID()}`;
-    await context.env.CONTACT.put(key, JSON.stringify(record));
+    await context.env.CONTACT.put(key, JSON.stringify(record), { expirationTtl: 60 * 60 * 24 * 90 });
 
-    return json({ ok: true, message: 'Thanks — your message has been received. We reply within 24-48 hours.' }, 200);
+    return json({ ok: true, message: 'Thanks — your message has been received. We will review it and respond if a reply is needed.' }, 200);
   } catch (err) {
     console.error('contact endpoint error:', err && err.message);
     return json({ ok: false, detail: 'Server error. Please email aitoolsnova01@gmail.com directly.' }, 500);
