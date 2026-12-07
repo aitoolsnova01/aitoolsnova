@@ -131,6 +131,10 @@ def check(path):
             issues.append((rel, f"missing {key}"))
     if canonical and page.meta.get("og:url", "").strip().rstrip("/") != canonical.rstrip("/"):
         warnings.append((rel, "og:url does not match canonical URL"))
+    gtag_pos = source.find("googletagmanager.com/gtag/js")
+    consent_pos = source.find("/js/consent.js")
+    if gtag_pos >= 0 and (consent_pos < 0 or consent_pos > gtag_pos):
+        issues.append((rel, "consent helper must load before Google Analytics"))
     for block in page.jsonld:
         try:
             json.loads(block)
