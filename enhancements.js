@@ -46,19 +46,19 @@
 
   const TRENDING_TOOLS = [
     { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", tag: "Featured", desc: "Create images from text prompts; provider limits may apply" },
-    { name: "AI Chat", url: "tools/ai-chat", icon: "💬", tag: "Featured", desc: "Free AI chatbot powered by Gemini" },
+    { name: "AI Chat", url: "tools/ai-chat", icon: "💬", tag: "Featured", desc: "AI assistant for questions, writing and ideas; usage limits may apply" },
     { name: "Resume Builder", url: "tools/resume-builder", icon: "📄", tag: "Featured", desc: "Build professional resume with AI" },
     { name: "Background Remover", url: "tools/background-remover", icon: "✂️", tag: "Featured", desc: "Remove image backgrounds instantly" },
-    { name: "PDF Converter", url: "tools/pdf-converter", icon: "📚", tag: "🔥 Hot", desc: "Convert PDF to any format" }
+    { name: "PDF Converter", url: "tools/pdf-converter", icon: "📚", tag: "Featured", desc: "Convert supported PDF and document formats; check available exports" }
   ];
 
   // Rotating "Tool of the Day" picks — deterministic daily rotation.
   const TOOL_OF_THE_DAY = [
     { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", desc: "Create images from text prompts; provider limits may apply" },
-    { name: "ATS Resume Checker", url: "tools/ats-resume-checker", icon: "🎯", desc: "Score your resume before the robots do" },
+    { name: "ATS Resume Checker", url: "tools/ats-resume-checker", icon: "🎯", desc: "Review ATS-style formatting and keyword coverage; no ATS score is guaranteed" },
     { name: "Background Remover", url: "tools/background-remover", icon: "✂️", desc: "Remove image backgrounds in one click" },
-    { name: "AI Chat", url: "tools/ai-chat", icon: "💬", desc: "Free AI assistant for questions, writing and ideas" },
-    { name: "Image Compressor", url: "tools/image-compressor", icon: "🖼️", desc: "Shrink image size without losing quality" },
+    { name: "AI Chat", url: "tools/ai-chat", icon: "💬", desc: "AI assistant for questions, writing and ideas; usage limits may apply" },
+    { name: "Image Compressor", url: "tools/image-compressor", icon: "🖼️", desc: "Reduce image file size with adjustable compression; inspect output quality" },
     { name: "QR Generator", url: "tools/qr-generator", icon: "📱", desc: "Create custom QR codes for links, Wi-Fi and more" },
     { name: "Email Generator", url: "tools/email-generator", icon: "📧", desc: "Write professional emails in seconds" },
     { name: "Keyword Density", url: "tools/keyword-density", icon: "📊", desc: "Analyze on-page SEO keyword usage" }
