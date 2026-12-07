@@ -1,12 +1,12 @@
-/* Cookie consent for AdSense and Analytics.
-   Uses Google Consent Mode v2, which is required for serving personalised ads
-   to users in the EEA, UK and Switzerland. Defaults to denied until the visitor
-   chooses, then updates the existing gtag instance in place. */
+/* Basic optional-storage preference helper for Google Consent Mode v2.
+   This custom banner is NOT a Google-certified CMP and does not replace
+   Google Privacy & Messaging / IAB TCF requirements for eligible regions.
+   Optional analytics and advertising storage default to denied. */
 (function () {
   'use strict';
   var KEY = 'atn_consent_v1';
 
-  // Consent Mode must be set before gtag config runs, so this file loads early.
+  // Load this file before Google Analytics and AdSense scripts.
   window.dataLayer = window.dataLayer || [];
   function gtag() { dataLayer.push(arguments); }
 
@@ -16,22 +16,19 @@
   if (saved === 'granted') {
     gtag('consent', 'default', {
       ad_storage: 'granted', ad_user_data: 'granted',
-      ad_personalization: 'granted', analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted', personalization_storage: 'denied'
+      ad_personalization: 'granted', analytics_storage: 'granted', functionality_storage: 'granted', security_storage: 'granted', personalization_storage: 'granted'
     });
     return;
   }
   if (saved === 'denied') {
     gtag('consent', 'default', {
       ad_storage: 'denied', ad_user_data: 'denied',
-      ad_personalization: 'denied', analytics_storage: 'denied'
+      ad_personalization: 'denied', analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted', personalization_storage: 'denied'
     });
     return;
   }
 
-  // Analytics is allowed by default so Google Analytics keeps receiving data
-  // for visitors who do not touch the banner. Only ad-related storage stays
-  // denied until the visitor chooses (AdSense compliance). The Reject button
-  // turns analytics off too.
+  // No optional storage is enabled until the visitor makes a choice.
   gtag('consent', 'default', {
     ad_storage: 'denied', ad_user_data: 'denied',
     ad_personalization: 'denied', analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted', personalization_storage: 'denied',
