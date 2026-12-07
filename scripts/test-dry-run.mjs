@@ -3,7 +3,7 @@
  * DRY-RUN test for generate-blog.mjs
  * Verifies:
  * - Script imports & builds HTML correctly
- * - HTML has all required meta/AdSense/GA tags
+ * - HTML has consent-ordered AdSense and GA tags
  * - blogs.html insertion works (rolled back after)
  * - sitemap.xml insertion works (rolled back after)
  * - Pollinations hero image URL is valid
@@ -65,7 +65,7 @@ const checks = [
     ['sitemap.xml has AUTO-BLOG-SITEMAP-START marker', sitemap.includes('<!-- AUTO-BLOG-SITEMAP-START -->')],
     ['blog index does not load AdSense ads', !blogsHtml.includes('adsbygoogle.js')],
     ['GA measurement id G-KJ0WTD0R0M present in blogs.html', blogsHtml.includes('G-KJ0WTD0R0M')],
-    ['generate-blog loads consent helper before AdSense', (await gen).indexOf('/js/consent.js') >= 0 && (await gen).indexOf('/js/consent.js') < (await gen).indexOf('adsbygoogle.js')],
+    ['generate-blog loads consent helper before AdSense', (await gen).indexOf('<script src="/js/consent.js') >= 0 && (await gen).indexOf('<script src="/js/consent.js') < (await gen).indexOf('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')],
     ['generate-blog requires editorial approval', (await gen).includes('EDITORIAL_APPROVED')],
     ['generate-blog renders source links', (await gen).includes('buildSourcesSection(content.sources)')],
     ['generate-blog does not claim personal testing in author bio', !(await gen).includes('We test free AI and productivity tools')],
