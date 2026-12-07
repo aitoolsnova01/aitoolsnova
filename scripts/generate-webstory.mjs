@@ -660,6 +660,9 @@ async function localizeHtmlImages(html) {
 
 // ---------- Build AMP Story HTML ----------
 function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', canonicalTo = '' }, localImgs = {}, dateISO = '') {
+    const ctaLine = String(story.cta_line || 'Explore AIToolsNova tools.')
+        .replace(/\\b\\d+\\+\\s+free\\s+AI\\s+tools\\b/gi, 'free AI tools')
+        .replace(/\\bno limits\\b/gi, 'usage limits may apply');
     // Extensionless - the .html form 308-redirects on Cloudflare Pages.
     const selfUrl = `${SITE}/web-stories/${slug}`;
     const articleUrl = articleSlug ? `${SITE}/blog/${articleSlug}` : '';
@@ -805,7 +808,7 @@ ${slidesHtml}
       <amp-story-grid-layer template="vertical">
         <div class="cta-wrap">
           <h2 class="cta-title">Explore AIToolsNova Tools</h2>
-          <p class="cta-desc">${esc(story.cta_line)}</p>
+          <p class="cta-desc">${esc(ctaLine)}</p>
           ${articleUrl ? `<a class="cta-cta" style="margin-bottom:10px;background:#fff" href="${articleUrl}">Read the full article →</a>` : ''}
           <a class="cta-cta" href="${SITE}/tools">Explore Tools →</a>
         </div>
