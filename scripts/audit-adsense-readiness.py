@@ -81,14 +81,20 @@ for rel, source in pages:
             r"\bhands[- ]on benchmark\b", r"\branked by verified earnings\b",
             r"\bearn up to\s*[$₹€£]?\s*\d+\s*(?:per hour|/hour|a month|per month)\b",
             r"\bno limits\b", r"\b100% free\b", r"\bguaranteed income\b",
-            r"\breal users say\b", r"\bI personally\b"
+            r"\breal users say\b", r"\bI personally\b", r"\bI found\b",
+            r"\bwe found\b", r"\bmy test\b", r"\bour test\b",
+            r"\bwe spent\b", r"\bI spent\b", r"\bno daily limits?\b",
+            r"\bfree forever\b", r"\bcompletely free\b", r"\bno watermark\b",
+            r"\b(?:I|we) (?:actually )?(?:used|tried|ran|benchmarked)\b",
+            r"\b(?:my|our) (?:hands-on )?(?:test|testing|benchmark)\b",
+            r"\btested on\b"
         ]
         hits = [pat for pat in claim_patterns if re.search(pat, body, re.I)]
         if hits:
             warn(rel, "Unsubstantiated experience, availability or earnings wording needs editorial review: " + ", ".join(hits))
         if len(body.split()) < 700:
             warn(rel, "Article body appears short; assess whether it answers the search intent with original value")
-        external_links = re.findall(r'href=["\\']https?://(?!aitoolsnova\\.com)[^"\\']+', source, re.I)
+        external_links = re.findall(r"""href=["']https?://(?!aitoolsnova\.com)[^"']+""", source, re.I)
         if len(external_links) < 2:
             warn(rel, "Fewer than two external reference links; verify material claims against credible sources")
 
