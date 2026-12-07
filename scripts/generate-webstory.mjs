@@ -804,12 +804,10 @@ ${slidesHtml}
       </amp-story-grid-layer>
       <amp-story-grid-layer template="vertical">
         <div class="cta-wrap">
-          <h2 class="cta-title">Try 30+ Free AI Tools</h2>
+          <h2 class="cta-title">Explore AIToolsNova Tools</h2>
           <p class="cta-desc">${esc(story.cta_line)}</p>
           ${articleUrl ? `<a class="cta-cta" style="margin-bottom:10px;background:#fff" href="${articleUrl}">Read the full article →</a>` : ''}
           <a class="cta-cta" href="${SITE}/tools">Explore Tools →</a>
-          <a class="cta-cta" style="margin-left:8px;background:#fff" href="https://www.amazon.in/s?k=ai+productivity+books&tag=aitoolsnova-21" rel="sponsored nofollow noopener">Recommended products →</a>
-          <small style="display:block;color:#f2f2f2;margin-top:12px;font-size:11px">Affiliate link, at no extra cost to you.</small>
         </div>
       </amp-story-grid-layer>
       <amp-story-page-outlink layout="nodisplay">
