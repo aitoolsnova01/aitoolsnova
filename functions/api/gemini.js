@@ -126,6 +126,20 @@ function rateLimit(ip, limit = 40, windowMs = 60_000) {
   return row.n <= limit;
 }
 
+// Prefer Cloudflare's shared Rate Limiting binding when configured. The
+// in-memory limiter remains a best-effort fallback for environments without it.
+async function enforceRateLimit(ip, env) {
+  if (env.API_LIMITER && typeof env.API_LIMITER.limit === 'function') {
+    try {
+      const result = await env.API_LIMITER.limit({ key: ip });
+      return result?.success === true;
+    } catch (e) {
+      console.error('API_LIMITER unavailable; using isolate-local fallback:', classifyError(e));
+    }
+  }
+  return rateLimit(ip, 30, 60_000);
+}
+
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
   // Allow production + Cloudflare Pages preview hosts; block random sites.
@@ -226,7 +240,7 @@ export async function onRequest(context) {
   // CF-Connecting-IP is set by Cloudflare. Do not trust client-supplied X-Forwarded-For.
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
 
-  if (!rateLimit(ip, 30, 60_000)) {
+  if (!(await enforceRateLimit(ip, env))) {
     return json({ error: 'Too many requests. Please wait a minute and try again.' }, 429, request);
   }
 
