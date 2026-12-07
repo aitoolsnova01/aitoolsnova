@@ -56,7 +56,7 @@ const ARGS = parseArgs();
 // inventory. Scheduled CI runs must not auto-publish unreviewed AI-generated
 // articles. A human editor must review facts, links, claims, images and rights,
 // then explicitly set EDITORIAL_APPROVED=1 for an approved publishing run.
-if (isCI() && process.env.EDITORIAL_APPROVED !== '1') {
+if (!ARGS.bool('check', false) && process.env.EDITORIAL_APPROVED !== '1') {
     annotate('notice', 'Automatic blog publishing paused', 'Editorial approval is required before AI-generated content can be published.');
     console.log('Editorial approval required; generated blog publishing skipped.');
     process.exit(0);
