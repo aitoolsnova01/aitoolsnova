@@ -1175,27 +1175,13 @@ function gtag(){ dataLayer.push(arguments); }
     return s;
   }
   function boot(){
-    // GA
+    // Analytics remains subject to the consent defaults set in the head.
     loadScript('https://www.googletagmanager.com/gtag/js?id=G-KJ0WTD0R0M');
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function(){ dataLayer.push(arguments); };
     gtag('js', new Date());
     gtag('config', 'G-KJ0WTD0R0M', { page_path: location.pathname, anonymize_ip: true });
-    // Ads
-    var a=loadScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2278101269918728', {crossorigin:'anonymous'});
-    a.onload=function(){
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({
-          google_ad_client: 'ca-pub-2278101269918728',
-          enable_page_level_ads: true
-        });
-      } catch(e) {}
-      // homepage slot if present
-      var slot=document.getElementById('homeAdSlot');
-      if(slot){
-        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) {}
-      }
-    };
+
   }
   if('requestIdleCallback' in window){
     requestIdleCallback(boot, {timeout: 3500});
