@@ -28,7 +28,7 @@ Recommended limits:
 
 If either shared rate-limit binding is missing or unavailable, the code uses an isolate-local fallback. That fallback is best-effort and is not a global quota.
 
-The `SUBSCRIBERS` KV binding is no longer required. Email newsletter collection is disabled until a verified mail provider, double opt-in, unsubscribe flow and retention process are implemented. The site currently offers RSS at `/feed.xml`.
+The `SUBSCRIBERS` KV binding is no longer required. Email newsletter collection is disabled until a verified mail provider, double opt-in, unsubscribe flow and retention process are implemented. The site currently offers RSS at `/feed.xml`. Daily blog and Web Story schedules are disabled; manual GitHub workflow dispatch requires an explicit editorial-approval checkbox.
 
 ## Secrets / environment variables
 
