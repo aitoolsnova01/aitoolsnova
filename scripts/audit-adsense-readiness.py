@@ -62,7 +62,7 @@ non_content_ad_pages = [
 ]
 
 for rel, source in pages:
-    has_ads = "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" in source
+    has_ads = "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" in source or re.search(r"<ins[^>]+class=[\'\"][^\'\"]*adsbygoogle", source, re.I) is not None
     if rel in non_content_ad_pages and has_ads:
         issue(rel, "AdSense loader present on a utility, directory, legal, contact or publisher-information page")
     if rel.startswith(("blog/", "compare/")) and has_ads:
