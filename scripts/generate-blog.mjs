@@ -51,6 +51,16 @@ const HISTORY_FILE = path.join(ROOT, 'scripts', 'topic-history.json');
 //   node scripts/generate-blog.mjs --dry-run            generate, write nothing to git
 //   node scripts/generate-blog.mjs --check              diagnostics only
 const ARGS = parseArgs();
+
+// AdSense / editorial integrity gate: AI output is a draft, not publish-ready
+// inventory. Scheduled CI runs must not auto-publish unreviewed AI-generated
+// articles. A human editor must review facts, links, claims, images and rights,
+// then explicitly set EDITORIAL_APPROVED=1 for an approved publishing run.
+if (isCI() && process.env.EDITORIAL_APPROVED !== '1') {
+    annotate('notice', 'Automatic blog publishing paused', 'Editorial approval is required before AI-generated content can be published.');
+    console.log('Editorial approval required; generated blog publishing skipped.');
+    process.exit(0);
+}
 const DRY_RUN = ARGS.bool('dry-run', process.env.DRY_RUN === '1');
 const FORCE = ARGS.bool('force', false);
 const BACKFILL_MAX = ARGS.num('backfill', process.env.BACKFILL_MAX ? Number(process.env.BACKFILL_MAX) : 0);
