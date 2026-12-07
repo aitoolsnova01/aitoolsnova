@@ -7,8 +7,7 @@
 //  - Higher max tokens for long-form tools (writer/resume)
 //  - CORS for same-site + preview; OPTIONS preflight
 //  - Light per-IP rate limit (in-memory, best-effort on Workers)
-//  - Provider order: Gemini (model chain) → Groq (model chain)
-//    → DeepSeek → Cloudflare Workers AI
+//  - Provider order: Cloudflare Workers AI binding → Gemini → Groq → DeepSeek
 //  - EVERY provider/model call is isolated in try/catch: a
 //    timeout, DNS failure, invalid model or network exception on
 //    one call can never abort the whole request — the next
@@ -135,8 +134,9 @@ function corsHeaders(request) {
   let allow = !origin || origin === 'https://aitoolsnova.com' || origin === 'https://www.aitoolsnova.com';
   if (!allow && origin) {
     try {
-      const host = new URL(origin).host || '';
-      allow = /\.pages\.dev$/i.test(host) || /\.e2b\.app$/i.test(host);
+      const parsed = new URL(origin);
+      const host = parsed.hostname.toLowerCase();
+      allow = parsed.protocol === 'https:' && (host === 'aitoolsnova.pages.dev' || host.endsWith('.aitoolsnova.pages.dev'));
     } catch {
       allow = false;
     }
@@ -223,20 +223,35 @@ export async function onRequest(context) {
     return json({ error: 'Method not allowed' }, 405, request);
   }
 
-  const ip =
-    request.headers.get('CF-Connecting-IP') ||
-    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
-    'unknown';
+  // CF-Connecting-IP is set by Cloudflare. Do not trust client-supplied X-Forwarded-For.
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
 
-  if (!rateLimit(ip, 45, 60_000)) {
+  if (!rateLimit(ip, 30, 60_000)) {
     return json({ error: 'Too many requests. Please wait a minute and try again.' }, 429, request);
   }
 
   try {
-    const body = await request.json();
+    const contentType = request.headers.get('Content-Type') || '';
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
+      return json({ error: 'Content-Type must be application/json.' }, 415, request);
+    }
+    const declaredLength = Number(request.headers.get('Content-Length') || 0);
+    if (declaredLength > 32_768) return json({ error: 'Request too large (max 32 KB).' }, 413, request);
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 32_768) {
+      return json({ error: 'Request too large (max 32 KB).' }, 413, request);
+    }
+    let body;
+    try { body = JSON.parse(rawBody); } catch { return json({ error: 'Invalid JSON body.' }, 400, request); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return json({ error: 'Request body must be a JSON object.' }, 400, request);
+    }
     const message = String(body.message || body.prompt || '').trim();
-    const tool = body.tool || 'chat';
-    const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
+    const requestedTool = String(body.tool || 'chat').toLowerCase();
+    const tool = Object.prototype.hasOwnProperty.call(TOOL_PROMPTS, requestedTool) ? requestedTool : 'chat';
+    const history = Array.isArray(body.history) ? body.history.slice(-10).filter((m) =>
+      m && typeof m === 'object' && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string'
+    ).map((m) => ({ role: m.role, content: m.content.slice(0, 3000) })) : [];
 
     if (!message) return json({ error: 'Message is required' }, 400, request);
     if (message.length > 12000) {
