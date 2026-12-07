@@ -218,3 +218,28 @@
 # >>> auto-dedupe redirects (scripts/dedupe-listings.mjs)
 /web-stories/ai-tool-privacy-checklist-before-upload       /web-stories/ai-upload-privacy-checks                 301
 # <<< auto-dedupe redirects
+
+
+# Consolidate overlapping editorial topics into the strongest current guide
+/blog/ai-coding-assistants                       /blog/ai-coding-assistants-2026            301
+/blog/ai-coding-hacks-developers                 /blog/ai-coding-assistants-2026            301
+/blog/ai-tools-coding-beginners                  /blog/ai-coding-assistants-2026            301
+/blog/ai-language-learning-2026-tools            /blog/ai-language-learning-tools-2026      301
+/blog/ai-language-learning-tools                 /blog/ai-language-learning-tools-2026      301
+/blog/ai-design-hacks-brand-impact-2026          /blog/ai-design-hacks-2026                 301
+/blog/ai-generated-illustrations-tricks          /blog/ai-image-generator-tools             301
+/blog/ai-generated-portrait-tips                 /blog/ai-image-generator-tools             301
+/blog/ai-image-design-pro-tips                   /blog/ai-image-generator-tools             301
+/blog/ai-logo-maker-tools                        /blog/ai-generated-logos-design-secrets    301
+/blog/how-to-make-money-ai-tools                 /blog/ai-tools-earn-money-online           301
+/blog/ai-freelance-passive-income                /blog/ai-tools-earn-money-online           301
+/blog/ai-side-hustle-2026                        /blog/ai-tools-earn-money-online           301
+/blog/cutting-edge-ai-tools-small-business       /blog/ai-tools-small-businesses            301
+/blog/must-have-ai-tools-us-small-business       /blog/ai-tools-small-businesses            301
+/blog/ai-industry-mustread-updates               /blog/ai-trends-2026                       301
+/blog/verified-ai-trends-2026                    /blog/ai-trends-2026                       301
+/blog/top-100-ai-tools-2026                      /blog/best-free-ai-tools-2026              301
+/blog/ai-resume-job-hunt-tools                   /blog/ai-resume-builder-tools              301
+/blog/ai-tools-digital-marketing                 /blog/ai-tools-social-media                301
+/blog/social-media-strategy                      /blog/ai-tools-social-media                301
+/blog/ai-tools-freelancers                       /blog/ai-tools-earn-money-online           301
