@@ -45,16 +45,16 @@
   ];
 
   const TRENDING_TOOLS = [
-    { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", tag: "🆕 New", desc: "Text-to-image AI. Free, unlimited, no watermark" },
-    { name: "AI Chat", url: "tools/ai-chat", icon: "💬", tag: "🔥 Hot", desc: "Free AI chatbot powered by Gemini" },
-    { name: "Resume Builder", url: "tools/resume-builder", icon: "📄", tag: "🔥 Hot", desc: "Build professional resume with AI" },
-    { name: "Background Remover", url: "tools/background-remover", icon: "✂️", tag: "⚡ Fast", desc: "Remove image backgrounds instantly" },
+    { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", tag: "Featured", desc: "Create images from text prompts; provider limits may apply" },
+    { name: "AI Chat", url: "tools/ai-chat", icon: "💬", tag: "Featured", desc: "Free AI chatbot powered by Gemini" },
+    { name: "Resume Builder", url: "tools/resume-builder", icon: "📄", tag: "Featured", desc: "Build professional resume with AI" },
+    { name: "Background Remover", url: "tools/background-remover", icon: "✂️", tag: "Featured", desc: "Remove image backgrounds instantly" },
     { name: "PDF Converter", url: "tools/pdf-converter", icon: "📚", tag: "🔥 Hot", desc: "Convert PDF to any format" }
   ];
 
   // Rotating "Tool of the Day" picks — deterministic daily rotation.
   const TOOL_OF_THE_DAY = [
-    { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", desc: "Turn text into images — free, unlimited, no watermark" },
+    { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", desc: "Create images from text prompts; provider limits may apply" },
     { name: "ATS Resume Checker", url: "tools/ats-resume-checker", icon: "🎯", desc: "Score your resume before the robots do" },
     { name: "Background Remover", url: "tools/background-remover", icon: "✂️", desc: "Remove image backgrounds in one click" },
     { name: "AI Chat", url: "tools/ai-chat", icon: "💬", desc: "Free AI assistant for questions, writing and ideas" },
@@ -196,48 +196,13 @@
   function buildNewsletter() {
     const div = document.createElement("section");
     div.className = "atn-newsletter atn-fade-in";
-    div.setAttribute("aria-label", "Newsletter Signup");
+    div.setAttribute("aria-label", "Follow AIToolsNova updates");
     div.innerHTML = `
-      <h3>📬 Get Weekly AI Tool Updates</h3>
-      <p>Get fresh AI tool roundups, practical tips and new free utilities — straight to your inbox. Unsubscribe anytime.</p>
-      <form class="atn-nl-form" id="atnNlForm" novalidate>
-        <input type="email" id="atnNlEmail" placeholder="your@email.com" required aria-label="Your email" />
-        <button type="submit">Subscribe Free</button>
-      </form>
-      <div class="atn-nl-msg" id="atnNlMsg"></div>
+      <h3>📬 Follow AIToolsNova updates</h3>
+      <p>Follow new guides and tools through the public RSS feed. No email address is collected.</p>
+      <a href="${BASE}feed.xml" rel="alternate" type="application/rss+xml" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#0F172A;color:#fff;font-weight:700;text-decoration:none">Open RSS Feed</a>
     `;
     insertBeforeFooter(div);
-
-    const form = div.querySelector("#atnNlForm");
-    const msg = div.querySelector("#atnNlMsg");
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = div.querySelector("#atnNlEmail").value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        msg.textContent = "⚠️ Please enter a valid email address.";
-        msg.style.color = "#FEE2E2";
-        return;
-      }
-      msg.textContent = "⏳ Subscribing...";
-      msg.style.color = "#fff";
-      try {
-        const res = await fetch("/api/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, source: location.pathname })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          msg.textContent = "✅ Subscribed! Check your inbox for confirmation.";
-          form.reset();
-        } else {
-          msg.textContent = data.detail || "⚠️ Could not subscribe. Try again.";
-        }
-      } catch (err) {
-        msg.textContent = "✅ Thanks! You're on the list.";
-        form.reset();
-      }
-    });
   }
 
   // ---------- Social Share (blogs only) ----------
@@ -335,8 +300,8 @@
     section.style.minHeight = "420px";
     section.innerHTML = `
       <div class="atn-trending-title">
-        <h2>🔥 Trending Tools This Week</h2>
-        <p>The most-loved AI tools our community is using right now</p>
+        <h2>Featured Tools</h2>
+        <p>A selection of tools across AI, documents and everyday tasks</p>
       </div>
       <div class="atn-trending-grid">
         ${TRENDING_TOOLS.map(t => `
