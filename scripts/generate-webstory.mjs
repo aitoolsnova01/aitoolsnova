@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * AIToolsNova - Daily Web Story Auto Generator
+ * AIToolsNova - Editorially Gated Web Story Publisher
  * ---------------------------------------------
  * - Reads the most recently added/updated blog post
- * - Generates a Google Web Story (AMP Story) with 12 pages:
+ * - Generates a draft Google Web Story (AMP Story) with 12 pages:
  *      Cover + exactly 10 content slides + CTA (12 pages total)
  * - Uses HD portrait images from Pollinations.ai (free, no key), forced
  *   photorealistic so they read as real photos, not AI renders
@@ -11,7 +11,7 @@
  * - Modern Google Fonts (Poppins + Playfair Display) - no emoji-only slides
  * - Adds the new story URL to sitemap.xml
  * - Rebuilds web-stories.html index page listing all stories
- * - Pings Google/Bing sitemap + IndexNow so search engines discover it fast
+ * - Search-engine pings run only after an approved publish
  *
  * Env vars (at least ONE AI key):
  *   GROQ_API_KEY / GEMINI_API_KEY / DEEPSEEK_API_KEY
