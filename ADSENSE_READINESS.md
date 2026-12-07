@@ -10,7 +10,7 @@
 - Rewrote all three comparison articles as desk-researched guides with official provider sources, explicit methodology notes and no invented test scores.
 - Replaced generic, automatic affiliate product recommendations in the blog generator with optional, relevant picks only. The generator now renders HTTPS source links when supplied.
 - Replaced the old editorial strategy that encouraged fabricated hands-on stories with a documented editorial standard.
-- Blocked automatic blog and Web Story publishing unless `EDITORIAL_APPROVED=1` is explicitly supplied. The approval gate also applies to local publishing runs; check and dry-run modes remain available.
+- Removed the scheduled publishing triggers. Blog and Web Story publishing is manual-only, and the GitHub workflow requires an explicit editorial-approval checkbox that sets `EDITORIAL_APPROVED=1`. The approval gate also applies to local publishing runs; check and dry-run modes remain available.
 - Added a human editorial review gate and a strict audit command. Existing archive pages still need a factual, source-by-source review; the wording sweep is not proof that every claim is correct.
 - Consolidated 22 overlapping blog URLs with permanent redirects and removed those URLs from the sitemap.
 
