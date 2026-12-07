@@ -65,7 +65,7 @@ def public_pages():
         rel = p.relative_to(ROOT)
         if any(part in EXCLUDE for part in rel.parts):
             continue
-        if rel.parts[0].startswith("."):
+        if rel.parts[0].startswith(".") or rel.as_posix() in {"404.html", "googled852ab827a5d507c.html"}:
             continue
         yield p
 
@@ -102,8 +102,8 @@ def check(path):
         issues.append((rel, "missing html lang attribute"))
     if len(page.links) != 1:
         issues.append((rel, f"expected one canonical link, found {len(page.links)}"))
-    elif not canonical.startswith("https://aitoolsnova.com/"):
-        issues.append((rel, f"invalid canonical: {canonical}"))
+    elif canonical.rstrip("/") != expected.rstrip("/"):
+        issues.append((rel, f"canonical mismatch: expected {expected}, found {canonical}"))
     if page.h1 != 1:
         warnings.append((rel, f"expected one H1, found {page.h1}"))
     for key in ("og:title", "og:description", "og:url", "og:image", "twitter:card"):
