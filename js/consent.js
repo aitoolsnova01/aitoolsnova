@@ -16,7 +16,7 @@
   if (saved === 'granted') {
     gtag('consent', 'default', {
       ad_storage: 'granted', ad_user_data: 'granted',
-      ad_personalization: 'granted', analytics_storage: 'granted'
+      ad_personalization: 'granted', analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted', personalization_storage: 'denied'
     });
     return;
   }
@@ -34,7 +34,7 @@
   // turns analytics off too.
   gtag('consent', 'default', {
     ad_storage: 'denied', ad_user_data: 'denied',
-    ad_personalization: 'denied', analytics_storage: 'granted',
+    ad_personalization: 'denied', analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted', personalization_storage: 'denied',
     wait_for_update: 500
   });
 
@@ -42,7 +42,7 @@
     try { localStorage.setItem(KEY, state); } catch (e) {}
     gtag('consent', 'update', {
       ad_storage: state, ad_user_data: state,
-      ad_personalization: state, analytics_storage: state
+      ad_personalization: state, analytics_storage: state, functionality_storage: 'granted', security_storage: 'granted', personalization_storage: state
     });
   }
 
@@ -79,7 +79,7 @@
     if (old) old.remove();
     gtag('consent', 'default', {
       ad_storage: 'denied', ad_user_data: 'denied',
-      ad_personalization: 'denied', analytics_storage: 'granted',
+      ad_personalization: 'denied', analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted', personalization_storage: 'denied',
       wait_for_update: 500
     });
     render();
