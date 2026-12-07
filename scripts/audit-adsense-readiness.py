@@ -88,10 +88,13 @@ for rel, source in pages:
             warn(rel, "Unsubstantiated experience, availability or earnings wording needs editorial review: " + ", ".join(hits))
         if len(body.split()) < 700:
             warn(rel, "Article body appears short; assess whether it answers the search intent with original value")
+        external_links = re.findall(r'href=["\\']https?://(?!aitoolsnova\\.com)[^"\\']+', source, re.I)
+        if len(external_links) < 2:
+            warn(rel, "Fewer than two external reference links; verify material claims against credible sources")
 
-for rel in non_content_ad_pages:
-    if rel not in dict(pages):
-        continue
+for rel, source in pages:
+    if rel.startswith("web-stories/") and ("amp-story-auto-ads" in source or "amp-analytics" in source):
+        issue(rel, "AMP Story ads or analytics are present without a compliant consent integration")
 
 ads_txt = read("ads.txt")
 if "google.com, pub-2278101269918728" not in ads_txt:
