@@ -739,7 +739,7 @@ ${avoidList.map(t => '- ' + t).join('\n')}
 
 2. Title must:
    - MUST be 45-58 characters INCLUDING spaces (Google truncates past ~60; the site appends no brand suffix)
-   - Include a number, power word, or curiosity gap that makes people NEED to click
+   - Use a clear, accurate title that describes the article's real benefit without exaggerated promises or curiosity-bait
    - Feel fresh and on-trend for a worldwide audience (a "2026 / latest" angle is a plus)
    - Lean towards high-interest, high-value angles (money-making, saving time, "best/free tools", comparisons) that people actively search for
    - Be genuinely useful, not empty clickbait
@@ -750,11 +750,11 @@ ${avoidList.map(t => '- ' + t).join('\n')}
    - A short slug (lowercase-hyphen-separated, 3-6 words, .html suffix not needed)
    - A category from: "ai", "seo", "social", "productivity", "coding", "image", "writing"
    - A single emoji that visually represents the topic
-   - A concise "hero_prompt": 6-12 word visual description for a hero image, describing a REAL photo (e.g. "a person working on a laptop at a bright desk, real photo")
+   - A concise "hero_prompt": 6-12 word visual description for a hero image, describing an AI-generated editorial illustration (e.g. "a person working on a laptop at a bright desk, realistic illustration")
    - "primary_keyword": the exact main search phrase people type (3-6 words, high intent)
    - "geo": ONE target region for this post - pick from "India","USA","UK","Canada","Australia","UAE","Global"
    - "geo_keywords": 5 comma-separated location-flavoured long-tail keywords using that region (e.g. "best free ai tools in india", "ai tools for indian students")
-   - "unique_angle": ONE punchy sentence describing the fresh, under-covered angle this specific post will take (e.g. "tested 5 free Hindi AI tools on a Rs 7,000 phone, ranked by real offline usefulness"). This angle must drive the whole article.
+   - "unique_angle": ONE sentence describing a useful question, decision framework or workflow; do not claim testing unless a real dated test log is supplied.
 
 Return ONLY valid JSON — no markdown fences, no commentary:
 {
@@ -766,7 +766,7 @@ Return ONLY valid JSON — no markdown fences, no commentary:
   "primary_keyword": "...",
   "geo": "...",
   "geo_keywords": "...",
-  "unique_angle": "ONE punchy sentence on the fresh, under-covered angle this post takes (e.g. 'tested 5 free Hindi AI tools on a Rs 7,000 phone, ranked by real offline usefulness'). This angle must drive the whole article."
+  "unique_angle": "ONE sentence describing a useful question, decision framework or workflow. Do not claim testing unless a dated test log is supplied."
 }`;
 
     const { reply, parsed: raw, model } = await callGroqForJson(
@@ -969,10 +969,8 @@ HTML allowed: p ul ol li strong em h3.`;
 
 // ---------- 6a. Build affiliate section HTML ----------
 function buildAffiliateSection(picks) {
-    const safePicks = Array.isArray(picks) && picks.length ? picks : [
-        { name: 'AI productivity books', why: 'A practical starting point for learning responsible AI workflows.', amazon_query: 'ai productivity books' },
-        { name: 'USB microphone for online meetings', why: 'Useful for clearer classes, calls and creator work.', amazon_query: 'usb microphone for online meetings' },
-    ];
+    const safePicks = Array.isArray(picks) ? picks.filter(p => p && p.name && p.why && (p.amazon_query || p.flipkart_query)) : [];
+    if (!safePicks.length) return '';
     const items = safePicks.slice(0, 3).map(p => {
         const aQ = encodeURIComponent(p.amazon_query || p.name || '');
         const fQ = encodeURIComponent(p.flipkart_query || p.name || '');
@@ -1002,7 +1000,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
     const canonicalUrl = `https://aitoolsnova.com/blog/${topic.slug}`;
     // Enrich the raw hero prompt with quality-boosting keywords so Pollinations returns sharp, professional images.
     // Push toward photorealism so the hero reads like a real photograph, not an obvious AI render.
-    const enrichedPrompt = `${topic.hero_prompt || topic.title}, real photograph, shot on a DSLR camera, natural light, candid documentary style, shallow depth of field, ultra realistic, no CGI, no illustration, no cartoon, no text, no watermark`;
+    const enrichedPrompt = `${topic.hero_prompt || topic.title}, AI-generated editorial illustration, photorealistic style, natural lighting, clear composition, no logos, no text, no watermark`;
     const heroPromptEnc = encodeURIComponent(enrichedPrompt);
     // Pollinations Flux model produces MUCH sharper output than the default.
     // width/height at 1600x900 (16:9) → downscaled by browsers cleanly, no pixelation.
@@ -1058,6 +1056,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
         ? `<aside class="affiliate-box"><strong>Recommended resource: ${esc(AFFILIATE_PRODUCT_NAME)}</strong><p>${esc(AFFILIATE_DISCLOSURE)}</p><a href="${esc(AFFILIATE_PRODUCT_URL)}" rel="sponsored nofollow noopener" target="_blank">View product</a></aside>`
         : '';
     const affiliatePicksHtml = buildAffiliateSection(content.affiliate_picks);
+    const sourcesHtml = buildSourcesSection(content.sources);
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -1211,7 +1210,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
 
     <div class="container">
         <article>
-            <img class="hero-image" src="${heroImgSrc}" alt="${esc(topic.title)}" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900">
+            <figure class="hero-figure"><img class="hero-image" src="${heroImgSrc}" alt="AI-generated illustrative image for ${esc(topic.title)}" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900"><figcaption>Illustrative image generated for this guide.</figcaption></figure>
             <div class="blog-header">
                 <h1>${esc(topic.title)}</h1>
                 <div class="blog-meta">
@@ -1232,6 +1231,8 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
 
                 <h2>Conclusion</h2>
                 ${content.conclusion_html}
+
+                ${sourcesHtml}
 
                 ${relatedHtml}
 
