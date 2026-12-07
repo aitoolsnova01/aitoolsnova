@@ -12,6 +12,16 @@
  */
 
 const MAX = { name: 120, email: 200, subject: 200, message: 5000 };
+const attempts = new Map();
+function allowed(ip, limit = 5, windowMs = 10 * 60_000) {
+  const now = Date.now();
+  const row = attempts.get(ip) || { count: 0, start: now };
+  if (now - row.start >= windowMs) { row.count = 0; row.start = now; }
+  row.count += 1;
+  attempts.set(ip, row);
+  if (attempts.size > 3000) for (const [key, value] of attempts) if (now - value.start >= windowMs) attempts.delete(key);
+  return row.count <= limit;
+}
 
 function json(data, status) {
   return new Response(JSON.stringify(data), {
@@ -22,7 +32,13 @@ function json(data, status) {
 
 export async function onRequestPost(context) {
   try {
-    const body = await context.request.json().catch(() => ({}));
+    const origin = context.request.headers.get('Origin');
+    if (origin && !['https://aitoolsnova.com', 'https://www.aitoolsnova.com'].includes(origin)) return json({ ok: false, detail: 'Origin not allowed.' }, 403);
+    const ip = context.request.headers.get('CF-Connecting-IP') || 'unknown';
+    if (!allowed(ip)) return json({ ok: false, detail: 'Too many messages. Please try again later.' }, 429);
+    const raw = await context.request.text();
+    if (new TextEncoder().encode(raw).byteLength > 12_000) return json({ ok: false, detail: 'Request too large.' }, 413);
+    const body = JSON.parse(raw);
 
     const name = String(body.name || '').trim().slice(0, MAX.name);
     const email = String(body.email || '').trim().toLowerCase().slice(0, MAX.email);
@@ -49,8 +65,6 @@ export async function onRequestPost(context) {
       email,
       subject,
       message,
-      ip: context.request.headers.get('CF-Connecting-IP') || '',
-      country: context.request.headers.get('CF-IPCountry') || '',
       created_at: new Date().toISOString(),
     };
 
