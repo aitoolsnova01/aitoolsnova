@@ -61,10 +61,10 @@ const ARGS = parseArgs();
 // drafts must receive a human factual, rights and quality review before they
 // become public inventory. Scheduled CI runs stay paused unless explicitly
 // approved by an editor for this run.
-if (!ARGS.bool('check', false) && process.env.EDITORIAL_APPROVED !== '1') {
+if (!ARGS.bool('check', false) && !ARGS.bool('dry-run', process.env.DRY_RUN === '1') && process.env.EDITORIAL_APPROVED !== '1') {
     annotate('notice', 'Automatic web-story publishing paused', 'Editorial approval is required before AI-generated stories can be published.');
-    console.log('Editorial approval required; web-story publishing skipped.');
-    process.exit(0);
+    console.error('Editorial approval required. Set EDITORIAL_APPROVED=1 only after a human has reviewed the source article, facts, images and rights.');
+    process.exit(1);
 }
 const DRY_RUN = ARGS.bool('dry-run', process.env.DRY_RUN === '1');
 // Backfill is ON by default: a bare `node scripts/generate-blog.mjs` publishes
