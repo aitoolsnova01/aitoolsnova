@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 EXCLUDE = {"frontend", "node_modules", ".git"}
 issues = []
 warnings = []
+seen_titles = {}
+seen_descriptions = {}
 
 class Page(HTMLParser):
     def __init__(self):
@@ -92,12 +94,23 @@ def check(path):
 
     if not title:
         issues.append((rel, "missing title"))
-    elif not (30 <= len(title) <= 70):
-        warnings.append((rel, f"title length {len(title)} (target 30–70)"))
+    else:
+        if title.lower() in seen_titles:
+            warnings.append((rel, f"duplicate title also used by {seen_titles[title.lower()]}"))
+        else:
+            seen_titles[title.lower()] = rel
+        if not (30 <= len(title) <= 70):
+            warnings.append((rel, f"title length {len(title)} (target 30–70)"))
     if not desc:
         issues.append((rel, "missing meta description"))
-    elif not (70 <= len(desc) <= 170):
-        warnings.append((rel, f"description length {len(desc)} (target 70–170)"))
+    else:
+        normalized_desc = re.sub(r"\\s+", " ", desc).strip().lower()
+        if normalized_desc in seen_descriptions:
+            warnings.append((rel, f"duplicate description also used by {seen_descriptions[normalized_desc]}"))
+        else:
+            seen_descriptions[normalized_desc] = rel
+        if not (70 <= len(desc) <= 170):
+            warnings.append((rel, f"description length {len(desc)} (target 70–170)"))
     if not page.lang:
         issues.append((rel, "missing html lang attribute"))
     if len(page.links) != 1:
