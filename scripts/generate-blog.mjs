@@ -994,6 +994,24 @@ function buildAffiliateSection(picks) {
 // ---------- 6. Build HTML from template ----------
 function esc(s = '') { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 
+function buildSourcesSection(sources) {
+    const items = (Array.isArray(sources) ? sources : []).slice(0, 8).map((source) => {
+        let href = '';
+        try {
+            const u = new URL(String(source.url || ''));
+            if (u.protocol === 'https:') href = u.href;
+        } catch {}
+        if (!href) return '';
+        const title = esc(source.title || source.publisher || href);
+        const publisher = source.publisher ? ' — ' + esc(source.publisher) : '';
+        const date = source.accessed_date ? ' (accessed ' + esc(source.accessed_date) + ')' : '';
+        return '<li><a href="' + esc(href) + '" rel="nofollow noopener" target="_blank">' + title + '</a>' + publisher + date + '</li>';
+    }).filter(Boolean).join('');
+    return items ? '<section class="sources-box"><h2>Sources and further reading</h2><ul>' + items + '</ul></section>' : '';
+}
+
+
+
 function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, sectionLocals = {}) {
     // Cloudflare Pages serves these without the extension - a .html URL 308s,
     // and Google drops redirecting URLs from the index.
