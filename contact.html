@@ -185,6 +185,7 @@
                             <textarea id="message" placeholder="Tell us everything..." required></textarea>
                             <button type="submit" class="primary-btn" style="width:100%;justify-content:center;">📨 Send Message</button>
                             <p style="font-size:.85rem;color:var(--text2);margin-top:12px;text-align:center;">Your message will be stored so we can review and respond if a reply is needed.</p>
+                        <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden"><label for="website">Leave this field blank</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
                         </form>
                     </div>
                 </div>
@@ -198,7 +199,7 @@
                     <h2 style="text-align:center;">Frequently Asked Questions</h2>
                     <div class="faq-box">
                         <h4>Q1: How quickly do you respond?</h4>
-                        <p>We typically respond within 24-48 hours during business days.</p>
+                        <p>We review incoming messages as resources allow, but cannot guarantee a response time.</p>
                     </div>
                     <div class="faq-box">
                         <h4>Q2: Can I suggest a new tool?</h4>
@@ -361,7 +362,7 @@
                     const res = await fetch('/api/contact', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ name, email, subject, message, website: '' })
+                        body: JSON.stringify({ name, email, subject, message, website: form.querySelector('#website')?.value || '' })
                     });
                     const data = await res.json().catch(() => ({}));
                     if (res.ok && data.ok) {
