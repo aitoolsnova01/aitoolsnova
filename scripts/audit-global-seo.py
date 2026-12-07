@@ -104,7 +104,7 @@ def check(path):
     if not desc:
         issues.append((rel, "missing meta description"))
     else:
-        normalized_desc = re.sub(r"\\s+", " ", desc).strip().lower()
+        normalized_desc = re.sub(r"\s+", " ", desc).strip().lower()
         if normalized_desc in seen_descriptions:
             warnings.append((rel, f"duplicate description also used by {seen_descriptions[normalized_desc]}"))
         else:
@@ -115,6 +115,13 @@ def check(path):
         issues.append((rel, "missing html lang attribute"))
     if len(page.links) != 1:
         issues.append((rel, f"expected one canonical link, found {len(page.links)}"))
+    elif rel.startswith("web-stories/"):
+        source_slug = page.meta.get("aitoolsnova:source-blog", "").strip()
+        allowed_story_canonicals = {expected}
+        if source_slug and re.fullmatch(r"[a-z0-9-]+", source_slug):
+            allowed_story_canonicals.add("https://aitoolsnova.com/blog/" + source_slug)
+        if canonical.rstrip("/") not in {x.rstrip("/") for x in allowed_story_canonicals}:
+            issues.append((rel, f"story canonical is neither self nor its declared source article: {canonical}"))
     elif canonical.rstrip("/") != expected.rstrip("/"):
         issues.append((rel, f"canonical mismatch: expected {expected}, found {canonical}"))
     if page.h1 != 1:
@@ -122,6 +129,8 @@ def check(path):
     for key in ("og:title", "og:description", "og:url", "og:image", "twitter:card"):
         if not page.meta.get(key, "").strip():
             issues.append((rel, f"missing {key}"))
+    if canonical and page.meta.get("og:url", "").strip().rstrip("/") != canonical.rstrip("/"):
+        warnings.append((rel, "og:url does not match canonical URL"))
     for block in page.jsonld:
         try:
             json.loads(block)
