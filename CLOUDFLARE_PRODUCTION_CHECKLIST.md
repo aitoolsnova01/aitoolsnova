@@ -42,3 +42,15 @@ Optional model overrides: `GEMINI_MODEL`, `GROQ_MODEL`, `CLOUDFLARE_MODEL`.
 - This PR branch creates a Cloudflare preview only.
 - Merging the PR to `main` triggers the production deployment configured by the Cloudflare Git integration.
 - Search rankings and indexing cannot be guaranteed by code changes; submit the sitemap and inspect Search Console after production deployment.
+
+
+## AdSense and editorial release gate
+
+See [ADSENSE_READINESS.md](./ADSENSE_READINESS.md) before resubmitting the site to AdSense. The current state is **not ready to resubmit** until the article archive has been reviewed and the remaining external configuration/tests are complete.
+
+- AI-generated blog and web-story publishing now stops in CI unless `EDITORIAL_APPROVED=1` is explicitly supplied for a human-reviewed run.
+- The custom `js/consent.js` helper defaults optional analytics and ad storage to denied. It is not a certified CMP and must not be described as one.
+- If serving personalised ads in the EEA, UK or Switzerland, configure a Google-certified CMP integrated with IAB TCF. Google requirement: https://support.google.com/adsense/answer/13554116
+- Confirm the live AdSense Privacy & messaging configuration and actual ad serving status in the AdSense account.
+- Keep ads off contact and legal-only pages; keep ad units away from tool controls, downloads, navigation and forms.
+- Do not claim AdSense approval, policy compliance, or PageSpeed scores until Google and live tests confirm them.
