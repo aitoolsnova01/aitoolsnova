@@ -1,6 +1,8 @@
-name: Web Story Auto-Publish (daily)
+name: Human-Approved Web Story Publish
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Manual-only workflow. A Web Story can be published only after its source article
+# has been reviewed and the dispatcher explicitly approves the content.
 # Same anti-"green-but-empty" policy as daily-blog.yml, plus the fix for the
 # specific reason this job was RED every day since it existed:
 #
@@ -19,8 +21,6 @@ name: Web Story Auto-Publish (daily)
 # ─────────────────────────────────────────────────────────────────────────────
 
 on:
-  schedule:
-    - cron: '45 6,16 * * *'      # 06:45 + 16:45 UTC, away from the :00 queue
   workflow_dispatch:
     inputs:
       backfill:
@@ -31,6 +31,11 @@ on:
         description: 'Publish for one specific date (YYYY-MM-DD, optional)'
         required: false
         default: ''
+      editorial_approved:
+        description: 'I have reviewed the source article, facts, images and rights and approve this story'
+        type: boolean
+        required: true
+        default: false
       dry_run:
         description: 'Generate but do not commit/push'
         type: boolean
@@ -70,6 +75,7 @@ jobs:
           BACKFILL_MAX: ${{ github.event.inputs.backfill || '2' }}
           PUBLISH_DATE: ${{ github.event.inputs.date }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
+          EDITORIAL_APPROVED: ${{ github.event.inputs.editorial_approved == 'true' && '1' || '0' }}
           SKIP_AUTO_PUBLISH: '1'
         run: node scripts/generate-webstory.mjs --backfill="${BACKFILL_MAX:-2}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"}
 
