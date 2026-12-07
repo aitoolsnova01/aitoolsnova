@@ -598,7 +598,7 @@ async function generateGeminiImage(prompt, destFile, { aspect = '9:16', width = 
 // Live-hotlinked images are slow, unreliable and bad for indexing. We download
 // each once into web-stories/img/ and serve it from our own domain.
 const IMG_DIR = path.join(STORIES_DIR, 'img');
-const REMOTE_RE = /https?:\/\/image\.pollinations\.ai\/prompt\/[^"'\\\s)]+/g;
+const REMOTE_RE = /https?:\/\/image\.pollinations\.ai\/prompt\/[^"'\\s)]+/g;
 
 // Google Web Stories require at least 640x853. Pollinations returns 576x1024
 // no matter what we ask for, so every image needs upscaling to pass validation.
@@ -661,8 +661,8 @@ async function localizeHtmlImages(html) {
 // ---------- Build AMP Story HTML ----------
 function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', canonicalTo = '' }, localImgs = {}, dateISO = '') {
     const ctaLine = String(story.cta_line || 'Explore AIToolsNova tools.')
-        .replace(/\\b\\d+\\+\\s+free\\s+AI\\s+tools\\b/gi, 'free AI tools')
-        .replace(/\\bno limits\\b/gi, 'usage limits may apply');
+        .replace(/\b\d+\\+\s+free\s+AI\s+tools\b/gi, 'free AI tools')
+        .replace(/\bno limits\b/gi, 'usage limits may apply');
     // Extensionless - the .html form 308-redirects on Cloudflare Pages.
     const selfUrl = `${SITE}/web-stories/${slug}`;
     const articleUrl = articleSlug ? `${SITE}/blog/${articleSlug}` : '';
@@ -829,7 +829,7 @@ async function updateSitemap({ slug, title }, lastmodISO = '') {
     const url = `${SITE}/web-stories/${slug}`;
     // Self-heal first, then insert: a second <url> for the same <loc> (re-run,
     // retry, or a rebased double push) is a duplicate-URL signal for Google.
-    const dup = new RegExp('\\s*<url>\\s*<loc>' + url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*<\\/loc>[\\s\\S]*?<\\/url>', 'g');
+    const dup = new RegExp('\s*<url>\s*<loc>' + url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\s*<\\/loc>[\s\\S]*?<\\/url>', 'g');
     const extra = (xml.match(dup) || []).length;
     if (extra) xml = xml.replace(dup, '');
     if (xml.includes(url)) return false;
