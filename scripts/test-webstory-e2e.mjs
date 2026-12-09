@@ -88,6 +88,7 @@ const run = () => spawnSync('node', ['scripts/_mock-story-loader.mjs'], {
         // one story per run so the assertions + the "nothing to do" re-run are
         // deterministic (backfill planning is unit-tested separately)
         BACKFILL_MAX: '0',
+        EDITORIAL_APPROVED: '1',
     },
 });
 
@@ -108,7 +109,7 @@ const checks = [
     ['a story file was written', !!storyFile, newStories.join(',')],
     ['story uses amp-story + 12 pages', /<amp-story /.test(storyHtml) && (storyHtml.match(/amp-story-page id=/g) || []).length === 12,
         `${(storyHtml.match(/amp-story-page id=/g) || []).length} pages`],
-    ['story carries AdSense + GA tags', storyHtml.includes('ca-pub-2278101269918728') && storyHtml.includes('G-KJ0WTD0R0M')],
+    ['story does not load ads or analytics without consent integration', !storyHtml.includes('amp-story-auto-ads') && !storyHtml.includes('amp-analytics') && !storyHtml.includes('ca-pub-2278101269918728')],
     ['story has no hot-linked images', !/image\.pollinations\.ai/.test(storyHtml.split('\n').filter(l => l.includes('src=')).join('\n'))],
     ['sitemap.xml lists the new story', !!storyFile && sitemapNow.includes(`/web-stories/${newStories[0].replace('.html', '')}`)],
     ['web-stories.html lists the new story', !!storyFile && indexNow.includes(newStories[0].replace('.html', ''))],

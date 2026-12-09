@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * AIToolsNova - Daily Auto Blog Generator (Session 5 - Bulletproof)
+ * AIToolsNova - Editorially Gated Blog Draft Publisher
  * ------------------------------------------------------------------
- * - Generates ONE unique, professional, SEO-optimized blog post per run
+ * - Generates one research-led blog draft per run; publishing requires explicit human approval
  * - Multi-model fallback (openai/gpt-oss-120b → llama-3.3-70b-versatile → openai/gpt-oss-20b)
  * - Retries on transient failures (3x per model)
  * - Robust JSON extraction (balanced-brace, sanitized)
  * - Auto hero image via Pollinations (free, no key)
- * - IndexNow ping so Google/Bing pick up new URL instantly
+ * - Optional IndexNow ping after an approved publish run
  * - Never overwrites: uses safe marker-based insertion only
  * - Preserves all AdSense, Google Analytics, meta tags (only ADDS)
  *
@@ -51,6 +51,16 @@ const HISTORY_FILE = path.join(ROOT, 'scripts', 'topic-history.json');
 //   node scripts/generate-blog.mjs --dry-run            generate, write nothing to git
 //   node scripts/generate-blog.mjs --check              diagnostics only
 const ARGS = parseArgs();
+
+// AdSense / editorial integrity gate: AI output is a draft, not publish-ready
+// inventory. Scheduled CI runs must not auto-publish unreviewed AI-generated
+// articles. A human editor must review facts, links, claims, images and rights,
+// then explicitly set EDITORIAL_APPROVED=1 for an approved publishing run.
+if (!ARGS.bool('check', false) && !ARGS.bool('dry-run', process.env.DRY_RUN === '1') && process.env.EDITORIAL_APPROVED !== '1') {
+    annotate('notice', 'Automatic blog publishing paused', 'Editorial approval is required before AI-generated content can be published.');
+    console.error('Editorial approval required. Set EDITORIAL_APPROVED=1 only after a human has checked facts, sources, links, rights and claims.');
+    process.exit(1);
+}
 const DRY_RUN = ARGS.bool('dry-run', process.env.DRY_RUN === '1');
 const FORCE = ARGS.bool('force', false);
 const BACKFILL_MAX = ARGS.num('backfill', process.env.BACKFILL_MAX ? Number(process.env.BACKFILL_MAX) : 0);
@@ -729,7 +739,7 @@ ${avoidList.map(t => '- ' + t).join('\n')}
 
 2. Title must:
    - MUST be 45-58 characters INCLUDING spaces (Google truncates past ~60; the site appends no brand suffix)
-   - Include a number, power word, or curiosity gap that makes people NEED to click
+   - Use a clear, accurate title that describes the article's real benefit without exaggerated promises or curiosity-bait
    - Feel fresh and on-trend for a worldwide audience (a "2026 / latest" angle is a plus)
    - Lean towards high-interest, high-value angles (money-making, saving time, "best/free tools", comparisons) that people actively search for
    - Be genuinely useful, not empty clickbait
@@ -740,11 +750,11 @@ ${avoidList.map(t => '- ' + t).join('\n')}
    - A short slug (lowercase-hyphen-separated, 3-6 words, .html suffix not needed)
    - A category from: "ai", "seo", "social", "productivity", "coding", "image", "writing"
    - A single emoji that visually represents the topic
-   - A concise "hero_prompt": 6-12 word visual description for a hero image, describing a REAL photo (e.g. "a person working on a laptop at a bright desk, real photo")
+   - A concise "hero_prompt": 6-12 word visual description for a hero image, describing an AI-generated editorial illustration (e.g. "a person working on a laptop at a bright desk, realistic illustration")
    - "primary_keyword": the exact main search phrase people type (3-6 words, high intent)
    - "geo": ONE target region for this post - pick from "India","USA","UK","Canada","Australia","UAE","Global"
    - "geo_keywords": 5 comma-separated location-flavoured long-tail keywords using that region (e.g. "best free ai tools in india", "ai tools for indian students")
-   - "unique_angle": ONE punchy sentence describing the fresh, under-covered angle this specific post will take (e.g. "tested 5 free Hindi AI tools on a Rs 7,000 phone, ranked by real offline usefulness"). This angle must drive the whole article.
+   - "unique_angle": ONE sentence describing a useful question, decision framework or workflow; do not claim testing unless a real dated test log is supplied.
 
 Return ONLY valid JSON — no markdown fences, no commentary:
 {
@@ -756,7 +766,7 @@ Return ONLY valid JSON — no markdown fences, no commentary:
   "primary_keyword": "...",
   "geo": "...",
   "geo_keywords": "...",
-  "unique_angle": "ONE punchy sentence on the fresh, under-covered angle this post takes (e.g. 'tested 5 free Hindi AI tools on a Rs 7,000 phone, ranked by real offline usefulness'). This angle must drive the whole article."
+  "unique_angle": "ONE sentence describing a useful question, decision framework or workflow. Do not claim testing unless a dated test log is supplied."
 }`;
 
     const { reply, parsed: raw, model } = await callGroqForJson(
@@ -773,7 +783,7 @@ Return ONLY valid JSON — no markdown fences, no commentary:
     if (!parsed.geo) parsed.geo = 'Global';
     if (!parsed.geo_keywords) parsed.geo_keywords = `best ai tools ${parsed.geo}, free ai tools ${parsed.geo}, ai tools for beginners ${parsed.geo}`;
     if (!parsed.category) parsed.category = 'ai';
-    if (!parsed.unique_angle) parsed.unique_angle = `A fresh, hands-on take on ${parsed.title}`;
+    if (!parsed.unique_angle) parsed.unique_angle = `A practical desk-research guide to ${parsed.title}`;
     console.log(`   ✔ Topic generated by: ${model}`);
     return parsed;
 }
@@ -789,7 +799,7 @@ async function generateContent(topic) {
             .slice(0, 12).join('\n');
     } catch { existingSlugList = '- best-free-ai-tools-2026\n- ai-trends-2026'; }
 
-        const prompt = `You are an experienced human writer who personally tests free AI tools and writes hands-on guides for AIToolsNova (a free AI tools blog). You write like a real person sharing what they actually tried — never like a content mill or a corporate AI.
+        const prompt = `You are an editorial research writer preparing a draft for AIToolsNova. You are not a human tester and have not personally used the products unless a dated test log is supplied in the prompt. Write clearly, distinguish desk research from verified testing, and never invent personal experience.
 
 Write ONE original article as STRICT JSON only (no markdown fences).
 
@@ -803,21 +813,21 @@ Unique angle (this MUST drive the whole article): ${topic.unique_angle}
 WRITING VOICE (most important — make it read as HUMAN, not AI):
 - Use contractions (you'll, it's, don't, we've) and a natural, slightly informal tone.
 - Vary sentence length: mix short punchy sentences with longer ones.
-- Write in first/second person where natural ("I tested...", "you'll notice...", "here's what surprised me").
-- Include small concrete specifics: a realistic step, a trade-off, a "gotcha", a personal opinion. No generic filler that could fit any other article.
+- Use neutral editorial language. Do not write first-person testing claims such as “I tested”, “we tried”, “our benchmark” or “in my experience” unless a dated test log with method and results is explicitly supplied.
+- Include practical steps, trade-offs and limitations. Label illustrative examples as examples; do not present hypothetical numbers as measured results.
 - NEVER use these AI-tell phrases or their variants: "In today's digital world/landscape", "delve", "furthermore", "moreover", "it's important to note", "in conclusion", "game-changer", "unlock your potential", "leverage", "elevate", "seamlessly", "cutting-edge", "revolutionize", "in the realm of", "a testament to". Do NOT start the article with "In today's...".
 - Do not pad with the same sentence rephrased. Every paragraph must add new information.
-- No fake statistics, no fabricated user testimonials, no guaranteed income/rankings.
+- No fabricated statistics, prices, plan limits, testimonials, test results, rankings, earnings or guarantees. If a fact cannot be verified from a source, qualify it or omit it.
 
 REQUIREMENTS:
 - Simple clear English (global US/UK/CA/India readers).
-- Fresh angle, written from a first-person "I actually tried this" perspective.
-- Body ~1900-2400 words total across intro+sections+conclusion.
-- Exactly 6 H2 sections (benefit-driven titles, no clickbait). The section set MUST include: (a) a hands-on walkthrough with real numbers, steps, and named tools; (b) an honest "Downsides / when it's NOT worth it" section; (c) a "Comparison verdict" section that picks a clear winner.
+- Original angle based on a useful question, workflow or comparison criteria. Assume no hands-on test has been performed unless an explicit test log is provided.
+- Body ~1400-2000 words total across intro+sections+conclusion; remove repetition rather than padding.
+- Exactly 6 H2 sections (descriptive titles, no clickbait). Include: (a) a reproducible workflow or decision checklist; (b) an honest "Limitations / when this is NOT worth it" section; (c) a comparison based on explicit criteria, with no unsupported overall winner.
 - Exactly 5 FAQs (question phrasing a real person would type).
 - 3 internal links using ONLY these slugs:
 ${existingSlugList || '- best-free-ai-tools-2026'}
-- 2 affiliate_picks with real product-style names + amazon_query + flipkart_query.
+- At least 2 credible sources, prioritising official product documentation, pricing or policy pages. Include source URLs and access date. Do not invent URLs. Only include affiliate product picks when a specific product is genuinely relevant and its current details can be checked; otherwise return an empty array.
 
 JSON shape:
 {
@@ -829,7 +839,8 @@ JSON shape:
   "faqs": [{"q":"...","a":"..."}],
   "conclusion_html": "<p>...</p>",
   "internal_links": [{"anchor":"...","slug":"..."}],
-  "affiliate_picks": [{"name":"...","why":"...","amazon_query":"...","flipkart_query":"..."}],
+  "sources": [{"title":"...","publisher":"...","url":"https://...","accessed_date":"YYYY-MM-DD"}],
+  "affiliate_picks": [],
   "related_tools": ["ai-chat","ai-writer","ai-image-generator"],
   "related_blogs": ["best-free-ai-tools-2026","ai-productivity-tools"]
 }
@@ -841,9 +852,21 @@ HTML only: p ul ol li strong em h3. No script/style. Return ONLY JSON.`;
         { temperature: 0.7, max_tokens: 6500, json: true }
     );
     const parsed = raw;
-    console.log(`   ✔ Content generated by: ${model}`);
+    const sourceDrafts = Array.isArray(parsed.sources) ? parsed.sources : [];
+    const sources = sourceDrafts.filter((source) => {
+        if (!source || !source.title || !source.publisher || !/^\d{4}-\d{2}-\d{2}$/.test(String(source.accessed_date || ''))) return false;
+        try {
+            const u = new URL(String(source.url || ''));
+            return u.protocol === 'https:' && !u.hostname.endsWith('aitoolsnova.com');
+        } catch { return false; }
+    });
+    if (sources.length < 2) {
+        throw new Error('Editorial source gate failed: every article draft needs at least two HTTPS external references with publisher and access date.');
+    }
+    parsed.sources = sources.slice(0, 8);
+    console.log(`   ✔ Content generated by: ${model}; ${parsed.sources.length} source references supplied`);
     // Defensive defaults
-    parsed.meta_description = parsed.meta_description || `Learn about ${topic.title} with AIToolsNova — free, expert-backed guide.`;
+    parsed.meta_description = parsed.meta_description || `Read this practical guide to ${topic.title}, including key trade-offs, limitations and source links.`;
     parsed.meta_keywords = parsed.meta_keywords || 'ai tools, free ai, ai guide, aitoolsnova';
     // Dedupe keywords to avoid Google spam signals from stuffed meta keywords
     {
@@ -958,10 +981,8 @@ HTML allowed: p ul ol li strong em h3.`;
 
 // ---------- 6a. Build affiliate section HTML ----------
 function buildAffiliateSection(picks) {
-    const safePicks = Array.isArray(picks) && picks.length ? picks : [
-        { name: 'AI productivity books', why: 'A practical starting point for learning responsible AI workflows.', amazon_query: 'ai productivity books' },
-        { name: 'USB microphone for online meetings', why: 'Useful for clearer classes, calls and creator work.', amazon_query: 'usb microphone for online meetings' },
-    ];
+    const safePicks = Array.isArray(picks) ? picks.filter(p => p && p.name && p.why && (p.amazon_query || p.flipkart_query)) : [];
+    if (!safePicks.length) return '';
     const items = safePicks.slice(0, 3).map(p => {
         const aQ = encodeURIComponent(p.amazon_query || p.name || '');
         const fQ = encodeURIComponent(p.flipkart_query || p.name || '');
@@ -985,13 +1006,31 @@ function buildAffiliateSection(picks) {
 // ---------- 6. Build HTML from template ----------
 function esc(s = '') { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 
+function buildSourcesSection(sources) {
+    const items = (Array.isArray(sources) ? sources : []).slice(0, 8).map((source) => {
+        let href = '';
+        try {
+            const u = new URL(String(source.url || ''));
+            if (u.protocol === 'https:') href = u.href;
+        } catch {}
+        if (!href) return '';
+        const title = esc(source.title || source.publisher || href);
+        const publisher = source.publisher ? ' — ' + esc(source.publisher) : '';
+        const date = source.accessed_date ? ' (accessed ' + esc(source.accessed_date) + ')' : '';
+        return '<li><a href="' + esc(href) + '" rel="nofollow noopener" target="_blank">' + title + '</a>' + publisher + date + '</li>';
+    }).filter(Boolean).join('');
+    return items ? '<section class="sources-box"><h2>Sources and further reading</h2><ul>' + items + '</ul></section>' : '';
+}
+
+
+
 function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, sectionLocals = {}) {
     // Cloudflare Pages serves these without the extension - a .html URL 308s,
     // and Google drops redirecting URLs from the index.
     const canonicalUrl = `https://aitoolsnova.com/blog/${topic.slug}`;
     // Enrich the raw hero prompt with quality-boosting keywords so Pollinations returns sharp, professional images.
     // Push toward photorealism so the hero reads like a real photograph, not an obvious AI render.
-    const enrichedPrompt = `${topic.hero_prompt || topic.title}, real photograph, shot on a DSLR camera, natural light, candid documentary style, shallow depth of field, ultra realistic, no CGI, no illustration, no cartoon, no text, no watermark`;
+    const enrichedPrompt = `${topic.hero_prompt || topic.title}, AI-generated editorial illustration, photorealistic style, natural lighting, clear composition, no logos, no text, no watermark`;
     const heroPromptEnc = encodeURIComponent(enrichedPrompt);
     // Pollinations Flux model produces MUCH sharper output than the default.
     // width/height at 1600x900 (16:9) → downscaled by browsers cleanly, no pixelation.
@@ -1047,6 +1086,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
         ? `<aside class="affiliate-box"><strong>Recommended resource: ${esc(AFFILIATE_PRODUCT_NAME)}</strong><p>${esc(AFFILIATE_DISCLOSURE)}</p><a href="${esc(AFFILIATE_PRODUCT_URL)}" rel="sponsored nofollow noopener" target="_blank">View product</a></aside>`
         : '';
     const affiliatePicksHtml = buildAffiliateSection(content.affiliate_picks);
+    const sourcesHtml = buildSourcesSection(content.sources);
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -1074,6 +1114,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
     <link rel="dns-prefetch" href="https://www.google-analytics.com">
     <link rel="dns-prefetch" href="https://image.pollinations.ai">
+    <script src="/js/consent.js?v=20261207"></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2278101269918728" crossorigin="anonymous"></script>
     <script>
       (adsbygoogle = window.adsbygoogle || []).push({
@@ -1081,8 +1122,6 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
         enable_page_level_ads: true
       });
     </script>
-
-    <script src="/js/consent.js?v=20260819c"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ0WTD0R0M"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -1098,7 +1137,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
         "headline": ${JSON.stringify(topic.title)},
         "description": ${JSON.stringify(content.meta_description)},
         "image": ${JSON.stringify(heroImg)},
-        "author": { "@type": "Person", "name": "AIToolsNova Editorial", "url": "https://aitoolsnova.com/about" },
+        "author": { "@type": "Organization", "name": "AIToolsNova Editorial", "url": "https://aitoolsnova.com/about" },
         "datePublished": "${todayISO}",
         "dateModified": "${todayISO}",
         "mainEntityOfPage": { "@type": "WebPage", "@id": "${canonicalUrl}" },
@@ -1201,7 +1240,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
 
     <div class="container">
         <article>
-            <img class="hero-image" src="${heroImgSrc}" alt="${esc(topic.title)}" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900">
+            <figure class="hero-figure"><img class="hero-image" src="${heroImgSrc}" alt="AI-generated illustrative image for ${esc(topic.title)}" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900"><figcaption>Illustrative image generated for this guide.</figcaption></figure>
             <div class="blog-header">
                 <h1>${esc(topic.title)}</h1>
                 <div class="blog-meta">
@@ -1222,6 +1261,8 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
 
                 <h2>Conclusion</h2>
                 ${content.conclusion_html}
+
+                ${sourcesHtml}
 
                 ${relatedHtml}
 
@@ -1246,7 +1287,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
 
                 <aside class="author-box" style="margin-top:28px;padding:20px;border:1px solid #E2E8F0;border-radius:14px;background:#fff;">
                     <strong style="display:block;margin-bottom:6px;color:#0F172A;">About the author</strong>
-                    <p style="margin:0;color:#475569;font-size:.95rem;">Written by the <a href="../about" style="color:#4F46E5;font-weight:600;">AIToolsNova Editorial team</a>. We test free AI and productivity tools so creators, students and small businesses can work faster without paid subscriptions. Questions? <a href="../contact" style="color:#4F46E5;font-weight:600;">Contact us</a>.</p>
+                    <p style="margin:0;color:#475569;font-size:.95rem;">Written by the <a href="../about" style="color:#4F46E5;font-weight:600;">AIToolsNova Editorial team</a>. We publish research-led guides and distinguish sourced desk research from dated hands-on checks. Product features, prices and provider limits can change; review the linked sources before relying on them. Questions? <a href="../contact" style="color:#4F46E5;font-weight:600;">Contact us</a>.</p>
                     <p style="margin:12px 0 0;font-size:.85rem;color:#94A3B8;"><strong>Published:</strong> ${todayHuman} · <strong>Updated:</strong> ${todayHuman}</p>
                 </aside>
             </div>

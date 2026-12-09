@@ -163,10 +163,10 @@
     var score = Math.round(100 * gotTotal / maxTotal);
 
     var grade =
-      score >= 80 ? 'Excellent — likely to pass most ATS screens.' :
-      score >= 65 ? 'Good — a few fixes will make it ATS-strong.' :
-      score >= 50 ? 'Average — address the suggestions below.' :
-      'At risk — restructure using the suggestions below.';
+      score >= 80 ? 'Strong checklist coverage — this is not a prediction of an employer ATS result.' :
+      score >= 65 ? 'Good checklist coverage — review the suggestions and the actual job requirements.' :
+      score >= 50 ? 'Several checklist items need attention — review the suggestions below.' :
+      'Many checklist items are missing — review the suggestions below.';
 
     return {
       score: score,

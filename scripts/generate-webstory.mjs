@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * AIToolsNova - Daily Web Story Auto Generator
+ * AIToolsNova - Editorially Gated Web Story Publisher
  * ---------------------------------------------
  * - Reads the most recently added/updated blog post
- * - Generates a Google Web Story (AMP Story) with 12 pages:
+ * - Generates a draft Google Web Story (AMP Story) with 12 pages:
  *      Cover + exactly 10 content slides + CTA (12 pages total)
  * - Uses HD portrait images from Pollinations.ai (free, no key), forced
  *   photorealistic so they read as real photos, not AI renders
@@ -11,7 +11,7 @@
  * - Modern Google Fonts (Poppins + Playfair Display) - no emoji-only slides
  * - Adds the new story URL to sitemap.xml
  * - Rebuilds web-stories.html index page listing all stories
- * - Pings Google/Bing sitemap + IndexNow so search engines discover it fast
+ * - Search-engine pings run only after an approved publish
  *
  * Env vars (at least ONE AI key):
  *   GROQ_API_KEY / GEMINI_API_KEY / DEEPSEEK_API_KEY
@@ -56,6 +56,16 @@ const STORY_CANONICAL = String(process.env.STORY_CANONICAL || 'auto').toLowerCas
 //   node scripts/generate-webstory.mjs --date=2026-08-24
 //   node scripts/generate-webstory.mjs --check          diagnostics only
 const ARGS = parseArgs();
+
+// AdSense / editorial integrity gate: web stories derived from AI-generated
+// drafts must receive a human factual, rights and quality review before they
+// become public inventory. Scheduled CI runs stay paused unless explicitly
+// approved by an editor for this run.
+if (!ARGS.bool('check', false) && !ARGS.bool('dry-run', process.env.DRY_RUN === '1') && process.env.EDITORIAL_APPROVED !== '1') {
+    annotate('notice', 'Automatic web-story publishing paused', 'Editorial approval is required before AI-generated stories can be published.');
+    console.error('Editorial approval required. Set EDITORIAL_APPROVED=1 only after a human has reviewed the source article, facts, images and rights.');
+    process.exit(1);
+}
 const DRY_RUN = ARGS.bool('dry-run', process.env.DRY_RUN === '1');
 // Backfill is ON by default: a bare `node scripts/generate-blog.mjs` publishes
 // today AND catches up up to 2 skipped days (oldest first). That is what makes
@@ -588,7 +598,7 @@ async function generateGeminiImage(prompt, destFile, { aspect = '9:16', width = 
 // Live-hotlinked images are slow, unreliable and bad for indexing. We download
 // each once into web-stories/img/ and serve it from our own domain.
 const IMG_DIR = path.join(STORIES_DIR, 'img');
-const REMOTE_RE = /https?:\/\/image\.pollinations\.ai\/prompt\/[^"'\\\s)]+/g;
+const REMOTE_RE = /https?:\/\/image\.pollinations\.ai\/prompt\/[^"'\\s)]+/g;
 
 // Google Web Stories require at least 640x853. Pollinations returns 576x1024
 // no matter what we ask for, so every image needs upscaling to pass validation.
@@ -650,6 +660,9 @@ async function localizeHtmlImages(html) {
 
 // ---------- Build AMP Story HTML ----------
 function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', canonicalTo = '' }, localImgs = {}, dateISO = '') {
+    const ctaLine = String(story.cta_line || 'Explore AIToolsNova tools.')
+        .replace(/\b\d+\\+\s+free\s+AI\s+tools\b/gi, 'free AI tools')
+        .replace(/\bno limits\b/gi, 'usage limits may apply');
     // Extensionless - the .html form 308-redirects on Cloudflare Pages.
     const selfUrl = `${SITE}/web-stories/${slug}`;
     const articleUrl = articleSlug ? `${SITE}/blog/${articleSlug}` : '';
@@ -703,8 +716,6 @@ function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', cano
   <meta charset="utf-8">
   <script async src="https://cdn.ampproject.org/v0.js"></script>
   <script async custom-element="amp-story" src="https://cdn.ampproject.org/v0/amp-story-1.0.js"></script>
-  <script async custom-element="amp-story-auto-ads" src="https://cdn.ampproject.org/v0/amp-story-auto-ads-0.1.js"></script>
-  <script async custom-element="amp-analytics" src="https://cdn.ampproject.org/v0/amp-analytics-0.1.js"></script>
   <title>${esc(story.story_title)}</title>
   <meta name="description" content="${esc(story.meta_description)}">
   <meta name="keywords" content="${esc(story.geo_keywords || 'free ai tools, ai tools 2026')}">
@@ -796,12 +807,10 @@ ${slidesHtml}
       </amp-story-grid-layer>
       <amp-story-grid-layer template="vertical">
         <div class="cta-wrap">
-          <h2 class="cta-title">Try 30+ Free AI Tools</h2>
-          <p class="cta-desc">${esc(story.cta_line)}</p>
+          <h2 class="cta-title">Explore AIToolsNova Tools</h2>
+          <p class="cta-desc">${esc(ctaLine)}</p>
           ${articleUrl ? `<a class="cta-cta" style="margin-bottom:10px;background:#fff" href="${articleUrl}">Read the full article →</a>` : ''}
           <a class="cta-cta" href="${SITE}/tools">Explore Tools →</a>
-          <a class="cta-cta" style="margin-left:8px;background:#fff" href="https://www.amazon.in/s?k=ai+productivity+books&tag=aitoolsnova-21" rel="sponsored nofollow noopener">Recommended products →</a>
-          <small style="display:block;color:#f2f2f2;margin-top:12px;font-size:11px">Affiliate link, at no extra cost to you.</small>
         </div>
       </amp-story-grid-layer>
       <amp-story-page-outlink layout="nodisplay">
@@ -809,9 +818,7 @@ ${slidesHtml}
       </amp-story-page-outlink>
     </amp-story-page>
 
-  <amp-story-auto-ads><script type="application/json">{"ad-attributes":{"type":"adsense","data-ad-client":"ca-pub-2278101269918728","data-ad-slot":"1700790558"}}</script></amp-story-auto-ads>
-<amp-analytics type="gtag" data-credentials="include"><script type="application/json">{"vars":{"gtag_id":"G-KJ0WTD0R0M","config":{"G-KJ0WTD0R0M":{"groups":"default"}}}}</script></amp-analytics>
-</amp-story>
+  </amp-story>
 </body>
 </html>`;
 }
@@ -822,7 +829,7 @@ async function updateSitemap({ slug, title }, lastmodISO = '') {
     const url = `${SITE}/web-stories/${slug}`;
     // Self-heal first, then insert: a second <url> for the same <loc> (re-run,
     // retry, or a rebased double push) is a duplicate-URL signal for Google.
-    const dup = new RegExp('\\s*<url>\\s*<loc>' + url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*<\\/loc>[\\s\\S]*?<\\/url>', 'g');
+    const dup = new RegExp('\s*<url>\s*<loc>' + url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\s*<\\/loc>[\s\\S]*?<\\/url>', 'g');
     const extra = (xml.match(dup) || []).length;
     if (extra) xml = xml.replace(dup, '');
     if (xml.includes(url)) return false;

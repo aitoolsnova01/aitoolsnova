@@ -1,4 +1,4 @@
-name: Blog Auto-Publish (daily)
+name: Human-Approved Blog Publish
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Why this file looks the way it does (every rule below maps to a real outage):
@@ -8,11 +8,9 @@ name: Blog Auto-Publish (daily)
 #    key visible), the step was allowed to fail, the commit step saw "no
 #    changes" and exited 0. A green tick now always means content landed,
 #    because the last step verifies origin/main.
-# 2. Two runs per day, both IDEMPOTENT (the generator skips a day that already
-#    has a post). GitHub delays `cron: '0 14 * * *'` jobs by hours behind the
-#    :00 pile-up - off-minute + a second attempt removes the "missed day".
-# 3. `--backfill=2` means a failed/skipped day is caught up automatically
-#    instead of being lost forever.
+# 2. There is intentionally no schedule. A human must review and approve every
+#    draft before a manual publish run.
+# 3. Dry-run can create a local preview without committing or publishing.
 # 4. Do NOT add a `secrets:` key to `permissions:` - it is not a valid scope and
 #    silently invalidates the whole workflow (0s red runs, no logs).
 # 5. The commit step resets the index first, so no stale staged file (e.g. a
@@ -21,8 +19,6 @@ name: Blog Auto-Publish (daily)
 # ─────────────────────────────────────────────────────────────────────────────
 
 on:
-  schedule:
-    - cron: '20 5,14 * * *'      # 05:20 + 14:20 UTC  (10:50 / 19:50 IST)
   workflow_dispatch:
     inputs:
       backfill:
@@ -33,6 +29,11 @@ on:
         description: 'Publish for one specific date (YYYY-MM-DD, optional)'
         required: false
         default: ''
+      editorial_approved:
+        description: 'I have checked facts, sources, links, rights and claims and approve this draft for publishing'
+        type: boolean
+        required: true
+        default: false
       dry_run:
         description: 'Generate but do not commit/push'
         type: boolean
@@ -83,6 +84,7 @@ jobs:
           BACKFILL_MAX: ${{ github.event.inputs.backfill || '2' }}
           PUBLISH_DATE: ${{ github.event.inputs.date }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
+          EDITORIAL_APPROVED: ${{ github.event.inputs.editorial_approved == 'true' && '1' || '0' }}
           # The commit step below owns the push, so the generator must not
           # double-push; it still writes files + ledger + publish-status.json.
           SKIP_AUTO_PUBLISH: '1'

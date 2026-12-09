@@ -1,6 +1,6 @@
 # AIToolsNova
 
-100+ free AI, SEO, Image, PDF & Utility tools. No signup required.
+A growing collection of free-to-use AI, SEO, image, PDF and utility tools. No account is required for many features.
 
 ## Tools
 - AI Chat
