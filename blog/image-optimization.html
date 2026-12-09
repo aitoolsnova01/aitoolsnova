@@ -69,7 +69,7 @@
 </div>
 
 <div class="blog-content">
-<p>A friend's portfolio site was getting complaints — "your site takes forever" — and he'd been quoted £400 for a "performance audit". Before he paid it, we opened DevTools together, sorted the Network tab by size, and found the culprit in under a minute: his homepage hero was a 7.4MB photograph, straight from the camera, 6000 pixels wide, displayed at 1200. Ten minutes of resizing and compressing later, the page loaded in under two seconds on 4G and the audit money stayed in his pocket. Image optimization is the highest-return ten minutes in web performance, and this guide is the complete version of that kitchen-table session.</p>
+<p>A common image-performance problem is serving a large original photograph when the page displays it at a much smaller size. For example, a 6000-pixel source image may be unnecessary in a 1200-pixel content slot. Resize a copy to the actual display dimensions, choose an appropriate format and quality setting, and measure the result with Lighthouse or PageSpeed Insights. Keep the original file so the process is reversible.</p>
 
 <h2>Step 1: Find your actual heaviest images (don't guess)</h2>
 <p>DevTools → Network tab → filter Images → sort by size → reload. The offenders are almost always a handful of files, almost always photos, almost always the hero. Fix the top five before touching anything else — optimization effort should follow bytes, and the bytes are shockingly concentrated. (PageSpeed Insights gives you the same list with scores attached, free.)</p>
