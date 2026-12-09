@@ -8,8 +8,8 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Snow Day Calculator - Free Snow Probability Tool</title>
-    <meta name="description" content="Predict snow day likelihood with our free Snow Day Calculator. Plan your winter activities with confidence. No signup required." />
+    <title>Snowfall Volume Calculator | AIToolsNova</title>
+    <meta name="description" content="Estimate snow volume and approximate mass from snowfall depth, surface area and user-selected snow density. Not a structural safety assessment." />
     <meta name="keywords" content="snow calculator, snow day, snow probability, winter forecast, snow prediction" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#4F46E5" />
@@ -21,8 +21,8 @@
 
 
     
-    <meta property="og:title" content="Snow Day Calculator - Free Snow Probability Tool" />
-    <meta property="og:description" content="Predict snow day likelihood with our free Snow Day Calculator. Plan your winter activities with confidence." />
+    <meta property="og:title" content="Snowfall Volume Calculator | AIToolsNova" />
+    <meta property="og:description" content="Calculate snow volume and approximate mass using snowfall depth, surface area and density." />
     <meta property="og:url" content="https://aitoolsnova.com/tools/snow-calculator" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://aitoolsnova.com/images/og/og-learning.jpg" />
@@ -34,7 +34,7 @@
     {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "Snow Day Calculator",
+        "name": "Snowfall Volume Calculator",
         "description": "Predict snow day likelihood with our free Snow Day Calculator. Plan your winter activities with confidence.",
         "url": "https://aitoolsnova.com/tools/snow-calculator",
         "applicationCategory": "UtilityApplication",
@@ -95,21 +95,25 @@
     <main>
         <section class="tool-hero">
             <div class="container">
-                <h1>❄️ Snow Day Calculator</h1>
-                <p>Predict the likelihood of a snow day — free to use at present.</p>
+                <h1>❄️ Snowfall Volume Calculator</h1>
+                <p>Estimate snow volume and approximate mass from a measured snowfall depth and surface area.</p>
             </div>
         </section>
 
         <section class="tool-area">
             <div class="container">
                 <div class="tool-box">
-                    <label for="snowLocation">Enter City or ZIP</label>
-                    <input type="text" id="snowLocation" placeholder="e.g. New York, 10001" />
+                    <label for="snowDepth">Snow depth (centimetres)</label>
+                    <input type="number" id="snowDepth" min="0.1" max="1000" step="0.1" placeholder="e.g. 15" inputmode="decimal" />
+                    <label for="snowArea">Surface area (square metres)</label>
+                    <input type="number" id="snowArea" min="0.1" max="1000000" step="0.1" placeholder="e.g. 50" inputmode="decimal" />
+                    <label for="snowDensity">Snow density (kg per cubic metre)</label>
+                    <input type="number" id="snowDensity" min="1" max="1000" step="1" value="100" inputmode="decimal" />
                     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
-                        <button class="tool-btn" id="snowCalc">❄️ Calculate Snow Chance</button>
-                        <button class="tool-btn secondary" id="clearSnow">🗑️ Clear</button>
+                        <button class="tool-btn" id="snowCalc">Calculate snow volume</button>
+                        <button class="tool-btn secondary" id="clearSnow">Clear</button>
                     </div>
-                    <div class="output-box" id="outputBox">
+                    <div class="output-box" id="outputBox" aria-live="polite">
                         <div id="outputContent"></div>
                     </div>
                 </div>
@@ -118,77 +122,18 @@
 
         <section class="tool-content">
             <div class="container">
-
-                <h2>What is Snow Day Calculator?</h2>
-                <p><strong>Snow Day Calculator</strong> is a free tool that predicts the likelihood of a snow day for your location. Perfect for students, teachers, and winter sports enthusiasts.</p>
-
-                <div class="highlight-box">
-                    <p><strong>💡 Key Feature:</strong> Get snow probability estimates instantly — free to use at present and no signup required.</p>
-                </div>
-
-                <h2>How to Use Snow Day Calculator</h2>
-                <ol>
-                    <li><strong>Enter Location:</strong> Type your city or ZIP code.</li>
-                    <li><strong>Calculate:</strong> Click "Calculate Snow Chance" to get your snow probability.</li>
-                    <li><strong>Review:</strong> See the snow chance percentage and status.</li>
-                </ol>
-
-                <h2>Benefits of Using Snow Day Calculator</h2>
-                <ul>
-                    <li><strong>Plan Ahead:</strong> Know the snow probability before going out.</li>
-                    <li><strong>School Planning:</strong> Check snow chances for school closures.</li>
-                    <li><strong>Winter Activities:</strong> Plan skiing, snowboarding, and other winter sports.</li>
-                    <li><strong>free to use:</strong> usage limits may apply, no signup, no hidden charges.</li>
-                </ul>
-
-                <h2>Example Use Cases</h2>
-                <ul>
-                    <li><strong>Students:</strong> Check snow day chances before school.</li>
-                    <li><strong>Teachers:</strong> Plan lessons around snow day predictions.</li>
-                    <li><strong>Winter Sports:</strong> Check snow chances for skiing and snowboarding.</li>
-                    <li><strong>Travel:</strong> Plan winter travel around weather conditions.</li>
-                </ul>
-
+                <h2>What this calculator estimates</h2>
+                <p>This tool estimates the volume and approximate mass of snow covering a surface. Enter the measured snow depth, surface area and a density value that is appropriate for the snow conditions. It does not predict snowfall, school closures or weather.</p>
+                <h2>Formula</h2>
+                <p><strong>Snow volume (m³) = surface area (m²) × snow depth (m).</strong> Approximate mass (kg) = snow volume (m³) × snow density (kg/m³).</p>
+                <h2>Snow density matters</h2>
+                <p>Snow density changes with temperature, moisture, settling and time. Fresh powder, compacted snow and wet snow can have very different densities. Use a measured or locally published value where possible; the default is only an illustrative starting point.</p>
+                <h2>Important safety limitation</h2>
+                <p>This result is not a roof-load rating, structural engineering calculation or safety clearance. Do not use it to decide whether a roof, awning, vehicle or structure is safe. For structural loading or snow-removal decisions, consult local building guidance and a qualified professional.</p>
                 <h2>Frequently Asked Questions</h2>
-
-                <div class="faq-box">
-                    <h4>Q1: Is Snow Day Calculator free?</h4>
-                    <p>Yes, Snow Day Calculator is free to use; usage limits may vary by tool.</p>
-                </div>
-
-                <div class="faq-box">
-                    <h4>Q2: How accurate is the forecast?</h4>
-                    <p>The calculation is based on probability models. For real forecasts, use a weather API.</p>
-                </div>
-
-                <div class="faq-box">
-                    <h4>Q3: Can I use it for any location?</h4>
-                    <p>Yes, you can enter any city or ZIP code.</p>
-                </div>
-
-                <div class="faq-box">
-                    <h4>Q4: Do I need an account?</h4>
-                    <p>No, you can use Snow Day Calculator without creating an account.</p>
-                </div>
-
-                <div class="depth-block"><h2>Why Snow Forecasts Are Harder Than Rain Forecasts</h2><p>Snow depends on a narrow temperature band through the whole depth of the atmosphere, not just at ground level. A layer barely above freezing a few hundred metres up turns forecast snow into sleet or cold rain, which is why snow predictions change more often and more dramatically than rain predictions.</p><p>The other complication is the ratio between liquid and snow depth. Ten millimetres of water can fall as anything from six centimetres of heavy wet snow near freezing to twenty-five centimetres of dry powder in much colder air. Forecasts quoting depth are already making an assumption about that ratio, and it is frequently the largest source of error.</p><p>Elevation makes the same forecast wrong in both directions within a few kilometres. Valleys often see rain while hills a short drive away accumulate steadily, which is why a single town-level number can mislead anyone commuting across that boundary.</p><h2>Using the Forecast for Roads, Roofs and Travel</h2><p>For driving, the useful question is when the snow starts relative to traffic, not how much falls. Five centimetres arriving during the evening commute causes far more disruption than twenty centimetres overnight, because road treatment works far better before compaction than after.</p><p>Roof load is about weight, not depth. Wet snow can weigh three to four times as much per centimetre as dry powder, and rain falling onto existing snow is the dangerous combination because the snowpack absorbs it. If a warm, wet system follows a cold snowy one, that is the sequence worth watching.</p><p>For travel, build in a buffer rather than trying to time the gap. Airlines and rail operators cancel on forecast rather than on conditions, so disruption often begins hours before the first flake and continues after the roads are clear.</p></div>
-
-                <div class="related-box">
-                    <h3>🛠️ Related Tools</h3>
-                    <ul>
-                        <li><a href="sleep-calculator">Sleep Calculator</a></li>
-                        <li><a href="rain-calculator">Rain Day Calculator</a></li>
-                        <li><a href="../tools">View All Tools →</a></li>
-                    </ul>
-                </div>
-
-                <div class="related-box">
-                    <h3>📚 Related Blogs</h3>
-                    <ul>
-                        <li><a href="../blogs">View All Blogs →</a></li>
-                    </ul>
-                </div>
-
+                <div class="faq-box"><h4>Does this forecast snow?</h4><p>No. Enter a measured or reported snow depth. This tool calculates volume and approximate mass only.</p></div>
+                <div class="faq-box"><h4>Why does density matter?</h4><p>Equal snow depths can have different masses depending on moisture and compaction. The density value must match the conditions as closely as possible.</p></div>
+                <div class="faq-box"><h4>Can I use this to check roof safety?</h4><p>No. It is an approximate volume and mass calculator, not a structural safety assessment or substitute for professional advice.</p></div>
             </div>
         </section>
 
@@ -280,33 +225,46 @@
                 });
             }
 
-            // Snow Day Calculator
-            const snowLocation = document.getElementById('snowLocation');
+            // Snowfall Volume Calculator
+            const depthInput = document.getElementById('snowDepth');
+            const areaInput = document.getElementById('snowArea');
+            const densityInput = document.getElementById('snowDensity');
             const calcBtn = document.getElementById('snowCalc');
             const clearBtn = document.getElementById('clearSnow');
             const outputBox = document.getElementById('outputBox');
             const outputContent = document.getElementById('outputContent');
 
             calcBtn.addEventListener('click', function() {
-                const loc = snowLocation.value.trim() || 'your area';
-                const chance = Math.floor(Math.random() * 100);
-                const status = chance > 70 ? '❄️ High chance of snow day' : chance > 40 ? '🌨️ Moderate chance' : '☀️ Low chance';
-                outputContent.innerHTML = `
-                    <strong>📍 Snow forecast for ${loc}</strong><br>
-                    Snow probability: <strong>${chance}%</strong><br>
-                    Status: ${status}<br><br>
-                    ⚠️ This is a simulation. For real forecasts, use a weather API.
-                `;
+                const depthCm = Number(depthInput.value);
+                const area = Number(areaInput.value);
+                const density = Number(densityInput.value);
+                if (!Number.isFinite(depthCm) || depthCm <= 0 || depthCm > 1000 ||
+                    !Number.isFinite(area) || area <= 0 || area > 1000000 ||
+                    !Number.isFinite(density) || density <= 0 || density > 1000) {
+                    outputContent.textContent = 'Enter a snow depth above 0 cm, an area above 0 m², and a density between 1 and 1000 kg/m³.';
+                    outputBox.classList.add('show');
+                    return;
+                }
+                const volume = area * (depthCm / 100);
+                const mass = volume * density;
+                const format = value => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
+                outputContent.textContent =
+                    'Estimated snow volume: ' + format(volume) + ' m³\n' +
+                    'Approximate snow mass: ' + format(mass) + ' kg\n' +
+                    'Approximate mass: ' + format(mass / 1000) + ' metric tonnes\n\n' +
+                    'This is not a structural safety or roof-load assessment. Verify density and consult local building guidance for safety decisions.';
                 outputBox.classList.add('show');
             });
 
             clearBtn.addEventListener('click', function() {
-                snowLocation.value = '';
+                depthInput.value = '';
+                areaInput.value = '';
+                densityInput.value = '100';
                 outputBox.classList.remove('show');
-                outputContent.innerHTML = '';
+                outputContent.textContent = '';
             });
 
-            console.log('❄️ Snow Day Calculator loaded.');
+            console.log('Snowfall Volume Calculator loaded.');
         });
     </script>
 <script src="../enhancements.js?v=20260819c" defer></script>
