@@ -235,6 +235,21 @@
     });
   }
 
+  // ---------- Cookie preference control ----------
+  function buildCookieSettingsLink() {
+    if (document.querySelector('[data-atn-cookie-settings], button[onclick*="atnOpenCookieSettings"]')) return;
+    if (typeof window.atnOpenCookieSettings !== 'function') return;
+    const footer = document.querySelector('footer .footer-bottom, footer .container, footer');
+    if (!footer) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Cookie settings';
+    button.setAttribute('data-atn-cookie-settings', '1');
+    button.style.cssText = 'margin:8px;padding:6px 10px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer;';
+    button.addEventListener('click', function () { window.atnOpenCookieSettings(); });
+    footer.appendChild(button);
+  }
+
   // ---------- Related Tools / Blogs ----------
   function buildRelated() {
     const isToolPage = isTool;
@@ -386,6 +401,7 @@
 
   function initEnhancements() {
     try { if (!isTool && !isLegal) buildNewsletter(); } catch (e) {}
+    try { buildCookieSettingsLink(); } catch (e) {}
     try { if (isBlog) buildShareBar(); } catch (e) {}
     try { buildRelated(); } catch (e) {}
     try { buildFreebieBanner(); } catch (e) {}
