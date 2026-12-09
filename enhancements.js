@@ -194,6 +194,9 @@
 
   // ---------- Newsletter (all pages except tool pages to keep them focused) ----------
   function buildNewsletter() {
+    // Static pages may already contain a data-atn-newsletter placeholder that
+    // js/newsletter.js turns into the RSS follow block. Avoid duplicate blocks.
+    if (document.querySelector('[data-atn-newsletter]')) return;
     const div = document.createElement("section");
     div.className = "atn-newsletter atn-fade-in";
     div.setAttribute("aria-label", "Follow AIToolsNova updates");
