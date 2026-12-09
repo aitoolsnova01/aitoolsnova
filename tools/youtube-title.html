@@ -96,7 +96,7 @@
         <section class="tool-hero">
             <div class="container">
                 <h1>▶️ YouTube Title Generator</h1>
-                <p>🤖 AI-powered viral YouTube titles that boost views — free to use at present, no signup.</p>
+                <p>🤖 AI-generated YouTube title ideas for your topic. Review accuracy and audience fit; views are not guaranteed. — free to use at present, no signup.</p>
             </div>
         </section>
 
@@ -311,7 +311,7 @@
                 const topic = topicYt.value.trim();
                 if(!topic) { alert('Please enter a video topic.'); return; }
                 outputBox.classList.add('show');
-                outputContent.textContent = '⏳ AI is crafting viral titles...';
+                outputContent.textContent = '⏳ AI is crafting title ideas...';
                 const originalTxt = generateBtn.textContent;
                 generateBtn.disabled = true; generateBtn.textContent = '⏳ Generating...';
                 const prompt = `You are a viral YouTube title expert. Generate 10 click-worthy, SEO-optimized YouTube video titles for the topic: "${topic}". Each title MUST be under 60 characters, use power words (Ultimate, Secret, Hack, Best, Free, 2026), include numbers or curiosity gaps, and be scroll-stopping. Return only the 10 titles as a numbered list (1. ... 2. ...), no intro, no explanation.`;
