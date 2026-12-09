@@ -87,10 +87,11 @@ for rel, source in pages:
             r"\bfree forever\b", r"\bcompletely free\b", r"\bno watermark\b",
             r"\b(?:I|we) (?:actually )?(?:used|tried|ran|benchmarked)\b",
             r"\b(?:my|our) (?:hands-on )?(?:test|testing|benchmark)\b",
-            r"\b(?:a friend|my cousin|an? (?:accountant|product manager|marketing manager|business owner) I know|a client I know|a customer I know)\b",
+            r"\b(?:a friend (?:of mine|I know)|my cousin|an? (?:accountant|product manager|marketing manager|business owner) I know|a client I know|a customer I know)\b",
             r"\b(?:in a pilot|we piloted|in our tests|a case study|a real-world test)\b",
             r"\b(?:increased|reduced|improved|boosted|raised) (?:by )?\d+(?:\.\d+)?%\b",
-            r"\b(?:earn|earned|earnings)\b[^.]{0,70}[$₹€£]\s?\d"
+            r"\b(?:earn|earned|earnings)\b[^.]{0,70}[$₹€£]\s?\d",
+            r"\b(?:my|our) (?:site|portfolio|free[- ]tools project)\b",
             r"\btested on\b"
         ]
         # Only flag positive claims. Disclaimers such as "not a hands-on test"
@@ -99,7 +100,7 @@ for rel, source in pages:
         for pat in claim_patterns:
             for match in re.finditer(pat, body, re.I):
                 sentence_prefix = body[max(0, match.start() - 100):match.start()].rsplit(".", 1)[-1]
-                if re.search(r"\\b(?:not|never|without|does not|doesn't|is not|isn't|no longer)\\b(?:\\W+\\w+){0,8}\\W*$", sentence_prefix, re.I):
+                if re.search(r"\b(?:not|never|without|does not|doesn't|is not|isn't|no longer)\b(?:\W+\w+){0,8}\W*$", sentence_prefix, re.I):
                     continue
                 hits.append(pat)
                 break
