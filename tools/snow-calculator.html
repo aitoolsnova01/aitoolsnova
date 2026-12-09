@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Snowfall Volume Calculator | AIToolsNova</title>
     <meta name="description" content="Estimate snow volume and approximate mass from snowfall depth, surface area and user-selected snow density. Not a structural safety assessment." />
-    <meta name="keywords" content="snow calculator, snow day, snow probability, winter forecast, snow prediction" />
+    <meta name="keywords" content="snowfall volume calculator, snow mass, snow depth, snow density, snowfall area" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#4F46E5" />
     <link rel="canonical" href="https://aitoolsnova.com/tools/snow-calculator" />
@@ -35,7 +35,7 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Snowfall Volume Calculator",
-        "description": "Predict snow day likelihood with our free Snow Day Calculator. Plan your winter activities with confidence.",
+        "description": "Estimate snow volume and approximate mass from snowfall depth, area and user-selected density.",
         "url": "https://aitoolsnova.com/tools/snow-calculator",
         "applicationCategory": "UtilityApplication",
         "operatingSystem": "All",
@@ -141,7 +141,7 @@
             <div class="container">
                 <div style="max-width:780px;margin:auto;padding:30px;text-align:center;background:rgba(255,255,255,.06);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);border-radius:24px;">
                     <h2 style="color:#fff;font-size:clamp(1.8rem,3vw,2.4rem);margin-bottom:10px;">❤️ Support AIToolsNova</h2>
-                    <p style="color:rgba(255,255,255,.8);max-width:550px;margin:0 auto 20px;">Help us keep every tool free to use at present.</p>
+                    <p style="color:rgba(255,255,255,.8);max-width:550px;margin:0 auto 20px;">Support helps cover hosting, maintenance and improvements to the tools.</p>
                     <a href="https://paypal.me/mohd0787" target="_blank" rel="noopener noreferrer" class="tool-btn" style="background:#fff;color:var(--primary);box-shadow:0 8px 20px rgba(0,0,0,.1);">Donate with PayPal</a>
                 </div>
             </div>
@@ -233,6 +233,7 @@
             const clearBtn = document.getElementById('clearSnow');
             const outputBox = document.getElementById('outputBox');
             const outputContent = document.getElementById('outputContent');
+            outputContent.style.whiteSpace = 'pre-line';
 
             calcBtn.addEventListener('click', function() {
                 const depthCm = Number(depthInput.value);
