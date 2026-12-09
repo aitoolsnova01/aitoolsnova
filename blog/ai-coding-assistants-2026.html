@@ -192,7 +192,7 @@
 <section class="blog-section">
 <h2>Handling Security‑Sensitive Code with AI Assistants</h2>
 <img class="section-image" src="/blog/img/ai-coding-assistants-2026-section-5.jpg" alt="Handling Security‑Sensitive Code with AI Assistants" loading="lazy" decoding="async" width="1600" height="900">
-<p>When generating authentication flows or cryptographic routines, the model may hallucinate insecure patterns. Adopt a verification checklist: 1) Ensure all secrets are referenced via environment variables; 2) Confirm usage of vetted libraries (e.g., <code>libsodium</code> instead of custom RNG); 3) Run static analysis tools like <code>Bandit</code> on generated Python. In a pilot at a health‑tech firm, 7 out of 30 AI‑generated OAuth implementations contained hard‑coded client IDs, which were caught by the checklist before deployment. The trade‑off is added manual steps, but the risk reduction—preventing a potential data breach—far outweighs the extra 5‑minute review per module.</p>
+<p>When generating authentication flows or cryptographic routines, the model may hallucinate insecure patterns. Adopt a verification checklist: 1) Ensure all secrets are referenced via environment variables; 2) Confirm usage of vetted libraries (e.g., <code>libsodium</code> instead of custom RNG); 3) Run static analysis tools like <code>Bandit</code> on generated Python. Treat generated authentication code as untrusted until reviewed. Check that client IDs, secrets and tokens are loaded from the correct environment, validate redirect URIs, and run static analysis and dependency checks before deployment. These checks add review time, but they are preferable to shipping credentials or insecure defaults.</p>
 </section>
 
 <section class="blog-section">
