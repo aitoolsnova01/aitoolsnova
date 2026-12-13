@@ -1522,4 +1522,424 @@
         <priority>0.8</priority>
     </url>
 
+    <url>
+        <loc>https://aitoolsnova.com/</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blogs</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blogs" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blogs" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blogs" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blogs" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blogs" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blogs" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/web-stories</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/web-stories" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/web-stories" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/web-stories" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/web-stories" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/web-stories" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/web-stories" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/ai-coding-assistants-2026</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/ai-coding-assistants-2026" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/ai-coding-assistants-2026" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/ai-coding-assistants-2026" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/ai-coding-assistants-2026" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/ai-coding-assistants-2026" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/ai-coding-assistants-2026" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/ai-design-hacks-2026</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/ai-design-hacks-2026" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/ai-design-hacks-2026" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/ai-design-hacks-2026" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/ai-design-hacks-2026" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/ai-design-hacks-2026" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/ai-design-hacks-2026" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/ai-language-learning-2026-tools</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/ai-language-learning-2026-tools" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/ai-language-learning-2026-tools" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/ai-language-learning-2026-tools" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/ai-language-learning-2026-tools" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/ai-language-learning-2026-tools" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/ai-language-learning-2026-tools" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/ai-language-learning-tools-2026</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/ai-language-learning-tools-2026" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/ai-language-learning-tools-2026" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/ai-language-learning-tools-2026" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/ai-language-learning-tools-2026" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/ai-language-learning-tools-2026" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/ai-language-learning-tools-2026" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/ai-street-vendor-billing</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/ai-street-vendor-billing" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/ai-street-vendor-billing" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/ai-street-vendor-billing" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/ai-street-vendor-billing" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/ai-street-vendor-billing" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/ai-street-vendor-billing" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/ai-tools-african-startups</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/ai-tools-african-startups" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/ai-tools-african-startups" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/ai-tools-african-startups" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/ai-tools-african-startups" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/ai-tools-african-startups" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/ai-tools-african-startups" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/ai-tools-earn-money-online</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/ai-tools-earn-money-online" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/ai-tools-earn-money-online" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/ai-tools-earn-money-online" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/ai-tools-earn-money-online" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/ai-tools-earn-money-online" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/ai-tools-earn-money-online" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/ai-voice-tools-marathi-kannada-gujarati</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/ai-voice-tools-marathi-kannada-gujarati" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/ai-voice-tools-marathi-kannada-gujarati" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/ai-voice-tools-marathi-kannada-gujarati" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/ai-voice-tools-marathi-kannada-gujarati" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/ai-voice-tools-marathi-kannada-gujarati" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/ai-voice-tools-marathi-kannada-gujarati" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/free-ai-tools-upsc-ssc-2026</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/free-ai-tools-upsc-ssc-2026" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/free-ai-tools-upsc-ssc-2026" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/free-ai-tools-upsc-ssc-2026" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/free-ai-tools-upsc-ssc-2026" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/free-ai-tools-upsc-ssc-2026" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/free-ai-tools-upsc-ssc-2026" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/offline-ai-tools-no-signup</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/offline-ai-tools-no-signup" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/offline-ai-tools-no-signup" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/offline-ai-tools-no-signup" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/offline-ai-tools-no-signup" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/offline-ai-tools-no-signup" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/offline-ai-tools-no-signup" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/blog/verified-ai-trends-2026</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.75</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/blog/verified-ai-trends-2026" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/blog/verified-ai-trends-2026" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/blog/verified-ai-trends-2026" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/blog/verified-ai-trends-2026" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/blog/verified-ai-trends-2026" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/blog/verified-ai-trends-2026" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/age-calculator</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/age-calculator" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/age-calculator" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/age-calculator" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/age-calculator" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/age-calculator" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/age-calculator" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/ai-chat</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/ai-chat" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/ai-chat" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/ai-chat" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/ai-chat" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/ai-chat" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/ai-chat" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/ai-image-generator</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/ai-image-generator" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/ai-image-generator" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/ai-image-generator" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/ai-image-generator" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/ai-image-generator" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/ai-image-generator" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/ai-writer</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/ai-writer" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/ai-writer" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/ai-writer" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/ai-writer" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/ai-writer" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/ai-writer" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/ats-resume-checker</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/ats-resume-checker" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/ats-resume-checker" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/ats-resume-checker" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/ats-resume-checker" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/ats-resume-checker" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/ats-resume-checker" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/background-remover</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/background-remover" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/background-remover" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/background-remover" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/background-remover" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/background-remover" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/background-remover" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/email-generator</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/email-generator" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/email-generator" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/email-generator" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/email-generator" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/email-generator" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/email-generator" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/facebook-description</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/facebook-description" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/facebook-description" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/facebook-description" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/facebook-description" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/facebook-description" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/facebook-description" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/hashtag-generator</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/hashtag-generator" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/hashtag-generator" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/hashtag-generator" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/hashtag-generator" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/hashtag-generator" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/hashtag-generator" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/image-compressor</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/image-compressor" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/image-compressor" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/image-compressor" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/image-compressor" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/image-compressor" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/image-compressor" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/image-converter</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/image-converter" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/image-converter" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/image-converter" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/image-converter" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/image-converter" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/image-converter" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/image-resizer</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/image-resizer" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/image-resizer" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/image-resizer" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/image-resizer" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/image-resizer" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/image-resizer" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/instagram-caption</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/instagram-caption" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/instagram-caption" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/instagram-caption" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/instagram-caption" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/instagram-caption" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/instagram-caption" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/keyword-density</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/keyword-density" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/keyword-density" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/keyword-density" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/keyword-density" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/keyword-density" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/keyword-density" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/meta-tag-generator</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/meta-tag-generator" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/meta-tag-generator" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/meta-tag-generator" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/meta-tag-generator" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/meta-tag-generator" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/meta-tag-generator" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/password-generator</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/password-generator" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/password-generator" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/password-generator" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/password-generator" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/password-generator" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/password-generator" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/pdf-converter</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/pdf-converter" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/pdf-converter" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/pdf-converter" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/pdf-converter" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/pdf-converter" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/pdf-converter" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/pdf-merger</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/pdf-merger" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/pdf-merger" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/pdf-merger" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/pdf-merger" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/pdf-merger" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/pdf-merger" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/pdf-splitter</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/pdf-splitter" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/pdf-splitter" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/pdf-splitter" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/pdf-splitter" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/pdf-splitter" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/pdf-splitter" />
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/tools/qr-generator</loc>
+        <lastmod>2026-12-13</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="en" href="https://aitoolsnova.com/tools/qr-generator" />
+        <xhtml:link rel="alternate" hreflang="en-us" href="https://aitoolsnova.com/tools/qr-generator" />
+        <xhtml:link rel="alternate" hreflang="en-gb" href="https://aitoolsnova.com/tools/qr-generator" />
+        <xhtml:link rel="alternate" hreflang="en-ca" href="https://aitoolsnova.com/tools/qr-generator" />
+        <xhtml:link rel="alternate" hreflang="en-in" href="https://aitoolsnova.com/tools/qr-generator" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://aitoolsnova.com/tools/qr-generator" />
+    </url>
 </urlset>
