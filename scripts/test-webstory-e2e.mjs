@@ -84,6 +84,8 @@ const run = () => spawnSync('node', ['scripts/_mock-story-loader.mjs'], {
         GROQ_API_KEY: 'mock-key-for-test',
         SITE_API_FALLBACK: '0',
         AUTO_BLOG_FALLBACK: '0',
+        // Exercise story generation/bookkeeping only; never push from the mock test.
+        NO_PUBLISH: '1',
         HEAL_WORKFLOWS: '0',
         // one story per run so the assertions + the "nothing to do" re-run are
         // deterministic (backfill planning is unit-tested separately)

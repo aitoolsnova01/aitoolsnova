@@ -1132,11 +1132,10 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         *{margin:0;padding:0;box-sizing:border-box}
-        body{font-family:"Inter",sans-serif;background:#F8FAFC;color:#0F172A;line-height:1.8;padding-top:75px}
+        body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#F8FAFC;color:#0F172A;line-height:1.8;padding-top:75px}
         .container{max-width:850px;margin:0 auto;padding:0 20px 60px}
         .header{position:fixed;top:0;left:0;width:100%;height:68px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #E2E8F0;z-index:999;display:flex;align-items:center}
         .header .container{max-width:1320px;width:92%;padding:0;display:flex;align-items:center;justify-content:space-between}
@@ -1503,8 +1502,10 @@ async function publishForDate(todayISO) {
 
     console.log('\n🖼️  Generating hero image (Gemini AI first — Pollinations fallback)...');
     let heroLocal = null;
+    const heroPrompt = `${topic.hero_prompt || topic.title}, real photograph, shot on a DSLR camera, natural light, candid documentary style, shallow depth of field, ultra realistic, no CGI, no illustration, no cartoon, no text, no watermark`;
+    const heroSeed = Array.from(topic.slug).reduce((a, c) => a + c.charCodeAt(0), 0);
+    const heroRemote = `https://image.pollinations.ai/prompt/${encodeURIComponent(heroPrompt)}?width=1600&height=900&seed=${heroSeed}&model=flux&enhance=true&nologo=true&nofeed=true`;
     try {
-        const heroPrompt = `${topic.hero_prompt || topic.title}, real photograph, shot on a DSLR camera, natural light, candid documentary style, shallow depth of field, ultra realistic, no CGI, no illustration, no cartoon, no text, no watermark`;
         const heroDest = path.join(BLOG_DIR, 'img', `${topic.slug}-hero.jpg`);
         await fs.mkdir(path.dirname(heroDest), { recursive: true });
         if (existsSync(heroDest) || await generateGeminiImage(heroPrompt, heroDest, { aspect: '16:9', width: 1600, height: 900 })) {

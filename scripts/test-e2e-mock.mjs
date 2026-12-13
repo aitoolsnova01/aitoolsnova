@@ -29,6 +29,7 @@ const ledgerBackup = await readOr(LEDGER_FILE);
 const statusBackup = await readOr(STATUS_FILE);
 console.log('📦 Backups taken.');
 
+
 // Create a fetch-mock wrapper module
 const mockLoader = path.join(ROOT, 'scripts', '_mock-loader.mjs');
 await fs.writeFile(mockLoader, `
@@ -90,7 +91,14 @@ const r = spawnSync('node', ['scripts/_mock-loader.mjs'], {
     // ALLOW_DUPLICATE_DAY=1 -> attempt today's publish even when the live corpus
     // already has a post dated today, otherwise resolveDates() exits "up to
     // date" and the mock post (which the assertions verify) is never written.
-    env: { ...process.env, GROQ_API_KEY: 'mock-key-for-test', BACKFILL_MAX: '0', ALLOW_DUPLICATE_DAY: '1' },
+    env: {
+        ...process.env,
+        GROQ_API_KEY: 'mock-key-for-test',
+        BACKFILL_MAX: '0',
+        ALLOW_DUPLICATE_DAY: '1',
+        // Exercise generation and local bookkeeping only; never commit/push from this mock.
+        NO_PUBLISH: '1',
+    },
     encoding: 'utf-8',
     cwd: ROOT
 });
