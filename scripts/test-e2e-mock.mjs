@@ -10,6 +10,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 
 const ROOT = path.resolve(process.cwd());
 const BLOGS_HTML = path.join(ROOT, 'blogs.html');
@@ -28,6 +29,12 @@ const readOr = async (f) => (await fs.readFile(f, 'utf-8').catch(() => null));
 const ledgerBackup = await readOr(LEDGER_FILE);
 const statusBackup = await readOr(STATUS_FILE);
 console.log('📦 Backups taken.');
+
+// Route the real publish path to a disposable local bare repository. This test
+// must never push to the checked-out repository origin or its main branch.
+const testRemote = await fs.mkdtemp(path.join(tmpdir(), 'aitoolsnova-ci-remote-'));
+const initRemote = spawnSync('git', ['init', '--bare', testRemote], { encoding: 'utf-8' });
+if (initRemote.status !== 0) throw new Error('Could not initialize isolated test remote: ' + initRemote.stderr);
 
 // Create a fetch-mock wrapper module
 const mockLoader = path.join(ROOT, 'scripts', '_mock-loader.mjs');
@@ -90,7 +97,16 @@ const r = spawnSync('node', ['scripts/_mock-loader.mjs'], {
     // ALLOW_DUPLICATE_DAY=1 -> attempt today's publish even when the live corpus
     // already has a post dated today, otherwise resolveDates() exits "up to
     // date" and the mock post (which the assertions verify) is never written.
-    env: { ...process.env, GROQ_API_KEY: 'mock-key-for-test', BACKFILL_MAX: '0', ALLOW_DUPLICATE_DAY: '1' },
+    env: {
+        ...process.env,
+        GROQ_API_KEY: 'mock-key-for-test',
+        BACKFILL_MAX: '0',
+        ALLOW_DUPLICATE_DAY: '1',
+        // Override origin through Git environment config without editing .git/config.
+        GIT_CONFIG_COUNT: '1',
+        GIT_CONFIG_KEY_0: 'remote.origin.url',
+        GIT_CONFIG_VALUE_0: testRemote,
+    },
     encoding: 'utf-8',
     cwd: ROOT
 });
@@ -171,6 +187,7 @@ for (const [file, backup] of [[LEDGER_FILE, ledgerBackup], [STATUS_FILE, statusB
     else await fs.writeFile(file, backup);
 }
 await fs.unlink(mockLoader).catch(() => {});
+await fs.rm(testRemote, { recursive: true, force: true });
 console.log('\n🧹 Cleanup done. Repo restored to pre-test state.\n');
 
 let pass = 0, fail = 0;
