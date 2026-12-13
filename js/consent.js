@@ -54,8 +54,8 @@
       'padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;' +
       'font-size:.9rem;line-height:1.5;box-shadow:0 -2px 16px rgba(0,0,0,.25)';
     bar.innerHTML =
-      '<span style="flex:1 1 320px;max-width:720px">We use cookies to run analytics and to show adverts that keep this site free. ' +
-      'You can accept, or continue with non-personalised adverts. ' +
+      '<span style="flex:1 1 320px;max-width:720px">We use optional analytics and advertising technologies. ' +
+      'Accept to allow optional storage, or Reject to keep it disabled. Ads may still appear where supported. ' +
       '<a href="/privacy-policy" style="color:#818CF8;text-decoration:underline">Privacy Policy</a></span>' +
       '<span style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<button type="button" id="atn-reject" style="padding:9px 16px;border-radius:8px;border:1px solid #475569;' +
