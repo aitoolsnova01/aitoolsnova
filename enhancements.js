@@ -45,16 +45,16 @@
   ];
 
   const TRENDING_TOOLS = [
-    { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", tag: "🆕 New", desc: "Text-to-image AI. Free, unlimited, no watermark" },
+    { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", tag: "🆕 New", desc: "Text-to-image AI. Provider limits and availability may apply" },
     { name: "AI Chat", url: "tools/ai-chat", icon: "💬", tag: "🔥 Hot", desc: "Free AI chatbot powered by Gemini" },
     { name: "Resume Builder", url: "tools/resume-builder", icon: "📄", tag: "🔥 Hot", desc: "Build professional resume with AI" },
     { name: "Background Remover", url: "tools/background-remover", icon: "✂️", tag: "⚡ Fast", desc: "Remove image backgrounds instantly" },
-    { name: "PDF Converter", url: "tools/pdf-converter", icon: "📚", tag: "🔥 Hot", desc: "Convert PDF to any format" }
+    { name: "PDF Converter", url: "tools/pdf-converter", icon: "📚", tag: "🔥 Hot", desc: "Create PDF files from TXT, JPG and PNG" }
   ];
 
   // Rotating "Tool of the Day" picks — deterministic daily rotation.
   const TOOL_OF_THE_DAY = [
-    { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", desc: "Turn text into images — free, unlimited, no watermark" },
+    { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", desc: "Turn text into images — provider limits and availability may apply" },
     { name: "ATS Resume Checker", url: "tools/ats-resume-checker", icon: "🎯", desc: "Score your resume before the robots do" },
     { name: "Background Remover", url: "tools/background-remover", icon: "✂️", desc: "Remove image backgrounds in one click" },
     { name: "AI Chat", url: "tools/ai-chat", icon: "💬", desc: "Free AI assistant for questions, writing and ideas" },
