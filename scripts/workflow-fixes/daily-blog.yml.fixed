@@ -98,9 +98,14 @@ jobs:
         run: node scripts/generate-blog.mjs --backfill="${BACKFILL_MAX:-2}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"}
 
       - name: Refresh feed.xml from blog/
-        # The feed is generated, not hand-kept: this is what stops RSS going
-        # stale and stops two items sharing one pubDate.
-        run: node scripts/rebuild-feed.mjs
+        # Only rebuild when article files/listing changed; no-content runs must
+        # not create timestamp-only commits or trigger Pages deployments.
+        run: |
+          if git diff --quiet -- blog blogs.html; then
+            echo 'No blog content change; keeping feed.xml untouched.'
+          else
+            node scripts/rebuild-feed.mjs
+          fi
 
       - name: Commit and push (index-safe)
         if: ${{ github.event.inputs.dry_run != 'true' }}

@@ -648,6 +648,23 @@ async function localizeHtmlImages(html) {
     return html;
 }
 
+function storyFallbackSvg({ title, heading, slug, index }) {
+    const digest = crypto.createHash('sha256').update(slug + ':' + index + ':' + heading).digest('hex');
+    const hue = parseInt(digest.slice(0, 6), 16) % 360;
+    const hue2 = (hue + 67 + index * 7) % 360;
+    const safe = value => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').slice(0, 90);
+    const lines = safe(heading).split(' ').reduce((a, w) => { const n=a.length-1; if (!a[n] || (a[n]+' '+w).length>18) a.push(w); else a[n]+=' '+w; return a; }, ['']).filter(Boolean).slice(0,4);
+    const y = 760 - lines.length * 72;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="hsl(${hue},55%,14%)"/><stop offset="1" stop-color="hsl(${hue2},65%,34%)"/></linearGradient><radialGradient id="r"><stop stop-color="hsl(${hue2},90%,70%)" stop-opacity=".42"/><stop offset="1" stop-color="hsl(${hue2},90%,70%)" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#g)"/><circle cx="820" cy="410" r="560" fill="url(#r)"/><path d="M0 1450 Q300 ${1300+index*13} 1080 1500 V1920 H0Z" fill="#020617" opacity=".48"/><text x="84" y="150" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="36" font-weight="700">AIToolsNova · ${index===0?'COVER':`SLIDE ${index}`}</text>${lines.map((line,i)=>`<text x="84" y="${y+i*82}" fill="#fff" font-family="Arial,sans-serif" font-size="64" font-weight="700">${line}</text>`).join('')}<text x="84" y="1740" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="28">${safe(title)}</text><text x="84" y="1820" fill="#94a3b8" font-family="Arial,sans-serif" font-size="24">aitoolsnova.com</text></svg>`;
+}
+
+async function writeStoryFallback({ title, heading, slug, index }) {
+    await fs.mkdir(IMG_DIR, { recursive: true });
+    const file = slug + '-' + (index === 0 ? 'cover' : 's' + index) + '-fallback.svg';
+    await fs.writeFile(path.join(IMG_DIR, file), storyFallbackSvg({ title, heading, slug, index }), 'utf8');
+    return '/web-stories/img/' + file;
+}
+
 // ---------- Build AMP Story HTML ----------
 function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', canonicalTo = '' }, localImgs = {}, dateISO = '') {
     // Extensionless - the .html form 308-redirects on Cloudflare Pages.
@@ -1145,16 +1162,24 @@ async function publishForDate(dateISO) {
             await sleep(1200);
         }
     }
-    // A story must never ship an external image URL. If Gemini is unavailable,
-    // copy a checked-in portrait asset for each missing page; localization is
-    // still attempted below for any legacy remote URLs.
-    const bundled = readdirSync(IMG_DIR).find(f => /\.(jpg|jpeg|png|webp)$/i.test(f));
-    if (bundled) {
-        const fallback = path.join(IMG_DIR, bundled);
-        if (!localImgs.cover) { await fs.copyFile(fallback, path.join(IMG_DIR, `${src.slug}-cover.jpg`)); localImgs.cover = `/web-stories/img/${src.slug}-cover.jpg`; }
-        for (let i = 0; i < story.slides.length; i++) {
-            if (!localImgs.slides[i]) { await fs.copyFile(fallback, path.join(IMG_DIR, `${src.slug}-s${i + 1}.jpg`)); localImgs.slides[i] = `/web-stories/img/${src.slug}-s${i + 1}.jpg`; }
-        }
+    // Each frame gets its own local asset; never copy one bundled photo across slides.
+    if (!localImgs.cover) localImgs.cover = await writeStoryFallback({ title: story.story_title, heading: story.cover_caption || story.story_title, slug: src.slug, index: 0 });
+    for (let i = 0; i < story.slides.length; i++) {
+        if (!localImgs.slides[i]) localImgs.slides[i] = await writeStoryFallback({ title: story.story_title, heading: story.slides[i].heading, slug: src.slug, index: i + 1 });
+    }
+    const frameAssets = [localImgs.cover, ...story.slides.map((_, i) => localImgs.slides[i])];
+    const fingerprints = new Set();
+    for (let i = 0; i < frameAssets.length; i++) {
+        const asset = frameAssets[i];
+        const diskPath = path.join(ROOT, asset.replace(/^\//, ''));
+        const digest = crypto.createHash('sha256').update(await fs.readFile(diskPath)).digest('hex');
+        if (fingerprints.has(digest)) {
+            const replacement = await writeStoryFallback({ title: story.story_title, heading: i === 0 ? (story.cover_caption || story.story_title) : story.slides[i - 1].heading, slug: src.slug, index: i === 0 ? 0 : i });
+            if (i === 0) localImgs.cover = replacement; else localImgs.slides[i - 1] = replacement;
+            const replacementDigest = crypto.createHash('sha256').update(await fs.readFile(path.join(ROOT, replacement.replace(/^\//, '')))).digest('hex');
+            if (fingerprints.has(replacementDigest)) throw new PublishError('Story image bytes repeated after fallback; refusing publication.', { code: 'qa-duplicate-images' });
+            fingerprints.add(replacementDigest);
+        } else fingerprints.add(digest);
     }
 
     const storyDate = storyDateFor(dateISO, src.date);

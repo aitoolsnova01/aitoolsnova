@@ -225,6 +225,15 @@ async function readStoryTitles() {
  * how one article ended up published twice under two URLs with the same headline.
  * Returns the existing slug so the caller can close the day's gap with it.
  */
+function titleSimilarity(a, b) {
+    const stop = new Set(['the','a','an','and','or','for','to','of','in','on','with','by','from','your','you','how','what','why','when','2026','2027','2025','best','top','free','guide']);
+    const words = value => new Set(normalizeTitle(value).split(/\\s+/).filter(w => w.length > 2 && !stop.has(w)));
+    const aa = words(a), bb = words(b);
+    if (aa.size < 4 || bb.size < 4) return 0;
+    const overlap = [...aa].filter(w => bb.has(w)).length;
+    return overlap / new Set([...aa, ...bb]).size;
+}
+
 async function findExistingPostFor(topic) {
     const wantSlug = String(topic.slug || '');
     const wantTitle = normalizeTitle(topic.title || '');
@@ -243,7 +252,7 @@ async function findExistingPostFor(topic) {
             const title = html.match(/<title>([^<]+)/i)?.[1] || '';
             const h1 = html.match(/<h1[^>]*>([^<]+)/i)?.[1] || '';
             const key = normalizeTitle(title) || normalizeTitle(h1);
-            if (wantTitle && key && (key === wantTitle || normalizeTitle(h1) === wantTitle)) {
+            if (wantTitle && key && (key === wantTitle || normalizeTitle(h1) === wantTitle || titleSimilarity(topic.title, title) >= 0.72 || titleSimilarity(topic.title, h1) >= 0.72)) {
                 return { slug, kind, why: 'title' };
             }
         }
@@ -719,15 +728,17 @@ async function generateTopic(existingTitles, history, topicAvoidExtra = []) {
     ];
     const niche = NICHES[Math.floor(Math.random() * NICHES.length)];
 
-    const prompt = `You are an editorial director for AIToolsNova, a blog about free AI tools.
+    const prompt = `You are a rigorous commissioning editor for AIToolsNova. Prioritize distinct reader problems, overlooked use cases, and verifiable usefulness over clickbait.
 
-Suggest ONE unique, engaging, evergreen blog post title for the niche: "${niche}".
+Suggest ONE genuinely distinct editorial concept and title for the niche: "${niche}".
 
 STRICT RULES:
 1. Do NOT repeat or paraphrase any of these EXISTING titles (case-insensitive, semantic match too):
 ${avoidList.map(t => '- ' + t).join('\n')}
 
-2. Title must:
+2. Compare the underlying search intent and reader problem—not only wording—with every avoided title. Reject near-duplicates that merely swap numbers, adjectives, locations, or years.
+
+3. Title must:
    - MUST be 45-58 characters INCLUDING spaces (Google truncates past ~60; the site appends no brand suffix)
    - Include a number, power word, or curiosity gap that makes people NEED to click
    - Feel fresh and on-trend for a worldwide audience (a "2026 / latest" angle is a plus)
@@ -736,7 +747,7 @@ ${avoidList.map(t => '- ' + t).join('\n')}
    - NOT reference specific unverified news/rumors as facts
    - NOT mention any specific individual person's private life
 
-3. Also suggest:
+4. Also suggest:
    - A short slug (lowercase-hyphen-separated, 3-6 words, .html suffix not needed)
    - A category from: "ai", "seo", "social", "productivity", "coding", "image", "writing"
    - A single emoji that visually represents the topic
@@ -789,7 +800,7 @@ async function generateContent(topic) {
             .slice(0, 12).join('\n');
     } catch { existingSlugList = '- best-free-ai-tools-2026\n- ai-trends-2026'; }
 
-        const prompt = `You are an experienced human writer who personally tests free AI tools and writes hands-on guides for AIToolsNova (a free AI tools blog). You write like a real person sharing what they actually tried — never like a content mill or a corporate AI.
+        const prompt = `You are an experienced editorial writer for AIToolsNova (a free AI tools blog). Write in a natural, specific, reader-first voice. Never claim to be human, to have personally tested a tool, or to have performed an action unless the supplied research or run evidence proves it.
 
 Write ONE original article as STRICT JSON only (no markdown fences).
 
@@ -803,15 +814,15 @@ Unique angle (this MUST drive the whole article): ${topic.unique_angle}
 WRITING VOICE (most important — make it read as HUMAN, not AI):
 - Use contractions (you'll, it's, don't, we've) and a natural, slightly informal tone.
 - Vary sentence length: mix short punchy sentences with longer ones.
-- Write in first/second person where natural ("I tested...", "you'll notice...", "here's what surprised me").
+- Use first/second person naturally, but NEVER invent first-person testing, interviews, purchases, benchmarks, or observations. If no test evidence is supplied, describe a reproducible method readers can follow instead.
 - Include small concrete specifics: a realistic step, a trade-off, a "gotcha", a personal opinion. No generic filler that could fit any other article.
 - NEVER use these AI-tell phrases or their variants: "In today's digital world/landscape", "delve", "furthermore", "moreover", "it's important to note", "in conclusion", "game-changer", "unlock your potential", "leverage", "elevate", "seamlessly", "cutting-edge", "revolutionize", "in the realm of", "a testament to". Do NOT start the article with "In today's...".
 - Do not pad with the same sentence rephrased. Every paragraph must add new information.
-- No fake statistics, no fabricated user testimonials, no guaranteed income/rankings.
+- No fake statistics, fabricated user testimonials, fabricated hands-on tests, invented quotes, or guaranteed income/rankings. Label estimates and disclose uncertainty; do not present generated examples as real cases.
 
 REQUIREMENTS:
 - Simple clear English (global US/UK/CA/India readers).
-- Fresh angle, written from a first-person "I actually tried this" perspective.
+- Fresh angle grounded in verifiable facts, transparent limitations, and a practical reader-use case. First-person claims require actual evidence.
 - Body ~1900-2400 words total across intro+sections+conclusion.
 - Exactly 6 H2 sections (benefit-driven titles, no clickbait). The section set MUST include: (a) a hands-on walkthrough with real numbers, steps, and named tools; (b) an honest "Downsides / when it's NOT worth it" section; (c) a "Comparison verdict" section that picks a clear winner.
 - Exactly 5 FAQs (question phrasing a real person would type).
@@ -1572,6 +1583,31 @@ async function publishForDate(todayISO) {
         const used = Object.values(sectionLocals);
         if (new Set(used).size !== used.length) {
             throw new PublishError('Section image uniqueness invariant violated — refusing to publish duplicate section images.', { code: 'qa-duplicate-images' });
+        }
+    }
+    // Byte-level duplicate guard across the existing blog image library and this post.
+    {
+        const imgDir = path.join(BLOG_DIR, 'img');
+        const currentNames = new Set([path.basename(heroLocal?.rel || ''), ...Object.values(sectionLocals).map(v => path.basename(v))]);
+        const seen = new Set();
+        for (const file of await fs.readdir(imgDir)) {
+            if (!/\.(jpg|jpeg|png|webp)$/i.test(file) || currentNames.has(file)) continue;
+            try { seen.add(crypto.createHash('sha256').update(await fs.readFile(path.join(imgDir, file))).digest('hex')); } catch {}
+        }
+        const candidates = [{ key: 'hero', rel: heroLocal?.rel, heading: topic.title, index: 0 }, ...Object.entries(sectionLocals).map(([i, rel]) => ({ key: Number(i), rel, heading: content.sections[Number(i)]?.h2 || topic.title, index: Number(i) + 1 }))];
+        for (const item of candidates) {
+            if (!item.rel || !item.rel.startsWith('/blog/img/')) continue;
+            const abs = path.join(ROOT, item.rel.replace(/^\//, ''));
+            let digest = '';
+            try { digest = crypto.createHash('sha256').update(await fs.readFile(abs)).digest('hex'); } catch {}
+            if (digest && !seen.has(digest)) { seen.add(digest); continue; }
+            const base = item.key === 'hero' ? topic.slug + '-hero-unique' : topic.slug + '-section-' + item.index + '-unique';
+            const uniqueName = await writeBrandedSectionImage({ imgDir, baseName: base, heading: item.heading, slug: topic.slug, index: item.index + 100 });
+            const replacementRel = '/blog/img/' + uniqueName;
+            if (item.key === 'hero') heroLocal = { rel: replacementRel, abs: SITE_URL + replacementRel }; else sectionLocals[item.key] = replacementRel;
+            const replacementDigest = crypto.createHash('sha256').update(await fs.readFile(path.join(imgDir, uniqueName))).digest('hex');
+            if (seen.has(replacementDigest)) throw new PublishError('Blog image bytes repeated after fallback; refusing publication.', { code: 'qa-duplicate-images' });
+            seen.add(replacementDigest);
         }
     }
 
