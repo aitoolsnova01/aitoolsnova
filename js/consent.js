@@ -1,7 +1,6 @@
 /* Cookie consent for AdSense and Analytics.
-   Uses Google Consent Mode v2, which is required for serving personalised ads
-   to users in the EEA, UK and Switzerland. Defaults to denied until the visitor
-   chooses, then updates the existing gtag instance in place. */
+   Non-essential advertising and analytics storage default to denied until the
+   visitor makes a choice, then Consent Mode is updated in place. */
 (function () {
   'use strict';
   var KEY = 'atn_consent_v1';
@@ -28,13 +27,11 @@
     return;
   }
 
-  // Analytics is allowed by default so Google Analytics keeps receiving data
-  // for visitors who do not touch the banner. Only ad-related storage stays
-  // denied until the visitor chooses (AdSense compliance). The Reject button
-  // turns analytics off too.
+  // Do not enable non-essential analytics or advertising storage before the
+  // visitor chooses. Accept grants the optional categories; Reject denies them.
   gtag('consent', 'default', {
     ad_storage: 'denied', ad_user_data: 'denied',
-    ad_personalization: 'denied', analytics_storage: 'granted',
+    ad_personalization: 'denied', analytics_storage: 'denied',
     wait_for_update: 500
   });
 
@@ -79,7 +76,7 @@
     if (old) old.remove();
     gtag('consent', 'default', {
       ad_storage: 'denied', ad_user_data: 'denied',
-      ad_personalization: 'denied', analytics_storage: 'granted',
+      ad_personalization: 'denied', analytics_storage: 'denied',
       wait_for_update: 500
     });
     render();
