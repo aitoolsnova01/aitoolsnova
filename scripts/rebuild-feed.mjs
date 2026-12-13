@@ -139,8 +139,18 @@ ${body}
 export async function buildFeed({ root = process.cwd(), write = true, now = new Date() } = {}) {
     const feedPath = path.join(root, 'feed.xml');
     const items = collectFeedItems(root);
-    const text = renderFeed(items, now);
+    let text = renderFeed(items, now);
     const before = existsSync(feedPath) ? readFileSync(feedPath, 'utf8') : '';
+    // Preserve lastBuildDate on no-op runs. A timestamp-only rewrite used to
+    // create empty commits and trigger needless Cloudflare deployments.
+    if (before) {
+        const oldItems = (before.match(/<item>[\s\S]*?<\/item>/g) || []).join('\n');
+        const newItems = (text.match(/<item>[\s\S]*?<\/item>/g) || []).join('\n');
+        const oldBuild = /<lastBuildDate>([^<]+)<\/lastBuildDate>/.exec(before)?.[1];
+        if (oldBuild && oldItems === newItems) {
+            text = text.replace(/<lastBuildDate>[^<]*<\/lastBuildDate>/, `<lastBuildDate>${esc(oldBuild)}</lastBuildDate>`);
+        }
+    }
     const missing = items.slice(0, 5).map(i => i.url).filter(u => !before.includes(u));
     const times = (before.match(/<pubDate>([^<]+)<\/pubDate>/g) || []);
     const duplicateTimes = times.length - new Set(times).size;
