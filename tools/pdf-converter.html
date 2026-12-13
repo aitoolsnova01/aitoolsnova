@@ -109,7 +109,7 @@
                     <div class="drop-zone" id="dropZone">
                         <p style="font-size:2.5rem;margin-bottom:8px;">📄</p>
                         <p><strong>Click to upload</strong> or drag &amp; drop</p>
-                        <p style="font-size:0.85rem;color:var(--text2);margin-top:6px;">Supports DOC, DOCX, TXT, JPG, PNG</p>
+                        <p style="font-size:0.85rem;color:var(--text2);margin-top:6px;">Supports TXT, JPG, JPEG and PNG</p>
                         <input type="file" id="fileInput" accept=".txt,.jpg,.jpeg,.png" />
                     </div>
                     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
@@ -317,6 +317,14 @@
             fileInput.addEventListener('change', e => { if(e.target.files.length) handleFile(e.target.files[0]); });
 
             function handleFile(file) {
+                const allowed = /\.(txt|jpe?g|png)$/i.test(file.name);
+                if (!allowed) {
+                    currentFile = null;
+                    fileInput.value = '';
+                    outputContent.textContent = 'Unsupported file type. Choose a TXT, JPG or PNG file. Word DOC/DOCX files are not supported.';
+                    outputBox.classList.add('show');
+                    return;
+                }
                 currentFile = file;
                 outputContent.innerHTML = `✅ File loaded: <strong>${file.name}</strong> (${(file.size/1024).toFixed(1)} KB)`;
                 outputBox.classList.add('show');
