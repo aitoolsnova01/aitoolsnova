@@ -163,10 +163,10 @@
     var score = Math.round(100 * gotTotal / maxTotal);
 
     var grade =
-      score >= 80 ? 'Excellent — likely to pass most ATS screens.' :
-      score >= 65 ? 'Good — a few fixes will make it ATS-strong.' :
-      score >= 50 ? 'Average — address the suggestions below.' :
-      'At risk — restructure using the suggestions below.';
+      score >= 80 ? 'Strong heuristic result — review the suggestions below.' :
+      score >= 65 ? 'Moderate heuristic result — review the suggested improvements.' :
+      score >= 50 ? 'Developing heuristic result — address the main gaps below.' :
+      'Needs review — use the checklist below to improve clarity and structure.';
 
     return {
       score: score,
