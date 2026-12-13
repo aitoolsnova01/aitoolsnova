@@ -12,6 +12,12 @@
 # NOTE: Pages _redirects cannot match on hostname. The www -> apex 301 must be
 # created as a Cloudflare **Redirect Rule** in the dashboard (see CLOUDFLARE-GSC-ADSENSE.md).
 
+# ---- Retired simulated tools: no live weather data ----
+/tools/rain-calculator                 /tools                            301
+/tools/rain-calculator.html            /tools                            301
+/tools/snow-calculator                 /tools                            301
+/tools/snow-calculator.html            /tools                            301
+
 # ---- Bot / scanner 404 noise (24h CF analytics) ----
 /.env                                  /                                 301
 /.env.*                                /                                 301
