@@ -22,7 +22,7 @@
 
     
     <meta property="og:title" content="AI Image Generator - Free Text to Image Tool (No Signup)" />
-    <meta property="og:description" content="Generate stunning AI images from text prompts for FREE. Multiple styles, sizes & aspect ratios. No signup, no watermark." />
+    <meta property="og:description" content="Create AI images from text prompts. External provider availability and usage terms apply." />
     <meta property="og:url" content="https://aitoolsnova.com/tools/ai-image-generator" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://aitoolsnova.com/images/og/og-design.jpg" />
@@ -430,7 +430,7 @@
                 resultImg.style.display='none';
                 outputActions.style.display='none';
                 loader.style.display='';
-                loaderText.textContent = '⏳ Generating your image... (5-10 seconds)';
+                loaderText.textContent = '⏳ Requesting an image from the provider. Generation time may vary...';
                 generateBtn.disabled = true;
 
                 const [w, h] = (ratioSel.value || '1024x1024').split('x');
