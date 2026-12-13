@@ -326,13 +326,13 @@
                     return;
                 }
                 currentFile = file;
-                outputContent.innerHTML = `✅ File loaded: <strong>${file.name}</strong> (${(file.size/1024).toFixed(1)} KB)`;
+                outputContent.textContent = `✅ File loaded: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
                 outputBox.classList.add('show');
             }
 
             convertBtn.addEventListener('click', async function() {
                 if(!currentFile) { alert('Upload a file first.'); return; }
-                if(typeof PDFLib === 'undefined') { outputContent.innerHTML = '⚠️ PDF engine still loading, please try again in a moment.'; return; }
+                if(typeof PDFLib === 'undefined') { outputContent.textContent = '⚠️ PDF engine still loading, please try again in a moment.'; return; }
 
                 convertBtn.disabled = true;
                 const label = convertBtn.textContent;
@@ -361,8 +361,8 @@
                         if (/\.txt$/i.test(currentFile.name)) {
                             const readable = text.replace(/[^\x09\x0A\x0D\x20-\x7E]+/g, ' ')
                                                  .replace(/\s{2,}/g, ' ').trim();
-                            text = readable.length > 40 ? readable
-                                 : 'This Word file could not be read in the browser. Save it as .txt or a PDF and try again.';
+                            text = readable.length > 0 ? readable
+                                 : 'This text file appears to be empty or could not be read.';
                         }
                         if (!text.trim()) text = '(empty file)';
 
@@ -396,11 +396,11 @@
                     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(()=>URL.revokeObjectURL(url), 30000);
 
-                    outputContent.innerHTML = '✅ Converted to PDF &mdash; downloaded as <strong>' + name +
-                        '</strong> (' + Math.max(1, Math.round(blob.size/1024)) + ' KB, ' + doc.getPageCount() +
+                    outputContent.textContent = '✅ Converted to PDF — downloaded as ' + name +
+                        ' (' + Math.max(1, Math.round(blob.size/1024)) + ' KB, ' + doc.getPageCount() +
                         ' page' + (doc.getPageCount()>1?'s':'') + ')';
                 } catch(err) {
-                    outputContent.innerHTML = '❌ ' + (err && err.message ? err.message : 'Could not convert this file.');
+                    outputContent.textContent = '❌ ' + (err && err.message ? err.message : 'Could not convert this file.');
                 } finally {
                     convertBtn.disabled = false; convertBtn.textContent = label;
                 }
