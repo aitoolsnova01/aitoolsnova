@@ -9,7 +9,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PDF Converter - Free Online PDF Converter Tool | AIToolsNova</title>
-    <meta name="description" content="Convert documents to PDF instantly with our free PDF Converter. Supports DOC, DOCX, TXT, JPG, and PNG. No signup required." />
+    <meta name="description" content="Convert TXT, JPG and PNG files into downloadable PDF documents in your browser. Word DOC and DOCX files are not supported. No signup required." />
     <meta name="keywords" content="PDF converter, convert to PDF, DOC to PDF, JPG to PDF, PDF creator, free PDF converter" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#4F46E5" />
@@ -17,7 +17,7 @@
 
     
     <meta property="og:title" content="PDF Converter - Free Online PDF Converter Tool | AIToolsNova" />
-    <meta property="og:description" content="Convert documents to PDF instantly with our free PDF Converter. Supports DOC, DOCX, TXT, JPG, and PNG." />
+    <meta property="og:description" content="Convert TXT, JPG and PNG files into PDF documents in your browser. Word DOC and DOCX files are not supported." />
     <meta property="og:url" content="https://aitoolsnova.com/tools/pdf-converter" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://aitoolsnova.com/images/og/og-tools.jpg" />
@@ -29,7 +29,7 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "PDF Converter",
-        "description": "Convert documents to PDF instantly with our free PDF Converter. Supports DOC, DOCX, TXT, JPG, and PNG.",
+        "description": "Convert TXT, JPG and PNG files into PDF documents in your browser. Word DOC and DOCX files are not supported.",
         "url": "https://aitoolsnova.com/tools/pdf-converter",
         "applicationCategory": "UtilityApplication",
         "operatingSystem": "All",
@@ -110,7 +110,7 @@
                         <p style="font-size:2.5rem;margin-bottom:8px;">📄</p>
                         <p><strong>Click to upload</strong> or drag &amp; drop</p>
                         <p style="font-size:0.85rem;color:var(--text2);margin-top:6px;">Supports DOC, DOCX, TXT, JPG, PNG</p>
-                        <input type="file" id="fileInput" accept=".doc,.docx,.txt,.jpg,.jpeg,.png" />
+                        <input type="file" id="fileInput" accept=".txt,.jpg,.jpeg,.png" />
                     </div>
                     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
                         <button class="tool-btn" id="convertPdf">⬇️ Convert to PDF</button>
@@ -130,7 +130,7 @@
                 <p><strong>PDF Converter</strong> is a free online tool that converts various document formats to PDF. Whether you need to convert a Word document, text file, or image to PDF, our PDF Converter makes it quick and easy.</p>
 
                 <div class="highlight-box">
-                    <p><strong>💡 Key Feature:</strong> Convert DOC, DOCX, TXT, JPG, and PNG to PDF in seconds — completely free and no signup required.</p>
+                    <p><strong>💡 Key Feature:</strong> Convert TXT, JPG and PNG to PDF in seconds — completely free and no signup required.</p>
                 </div>
 
                 <h2>How to Use PDF Converter</h2>
@@ -165,7 +165,7 @@
 
                 <div class="faq-box">
                     <h4>Q2: What file formats are supported?</h4>
-                    <p>DOC, DOCX, TXT, JPG, and PNG formats are supported.</p>
+                    <p>TXT, JPG and PNG formats are supported.</p>
                 </div>
 
                 <div class="faq-box">
@@ -346,12 +346,11 @@
                         const page = doc.addPage([A4W, A4H]);
                         page.drawImage(img, { x: (A4W - w)/2, y: (A4H - h)/2, width: w, height: h });
                     } else {
-                        // Text-based input: .txt reads directly. .doc/.docx are ZIP or binary
-                        // containers, so we extract what readable text we can rather than
-                        // pretending to do a full Word conversion.
+                        // Plain-text input only. Word files are intentionally excluded because
+                        // extracting their binary/container contents is not a faithful conversion.
                         let text = '';
                         try { text = await currentFile.text(); } catch(e) { text = ''; }
-                        if (/\.(docx?|rtf)$/i.test(currentFile.name)) {
+                        if (/\.txt$/i.test(currentFile.name)) {
                             const readable = text.replace(/[^\x09\x0A\x0D\x20-\x7E]+/g, ' ')
                                                  .replace(/\s{2,}/g, ' ').trim();
                             text = readable.length > 40 ? readable
