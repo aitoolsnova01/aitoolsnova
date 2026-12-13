@@ -225,6 +225,15 @@ async function readStoryTitles() {
  * how one article ended up published twice under two URLs with the same headline.
  * Returns the existing slug so the caller can close the day's gap with it.
  */
+function titleSimilarity(a, b) {
+    const stop = new Set(['the','a','an','and','or','for','to','of','in','on','with','by','from','your','you','how','what','why','when','2026','2027','2025','best','top','free','guide']);
+    const words = value => new Set(normalizeTitle(value).split(/\\s+/).filter(w => w.length > 2 && !stop.has(w)));
+    const aa = words(a), bb = words(b);
+    if (aa.size < 4 || bb.size < 4) return 0;
+    const overlap = [...aa].filter(w => bb.has(w)).length;
+    return overlap / new Set([...aa, ...bb]).size;
+}
+
 async function findExistingPostFor(topic) {
     const wantSlug = String(topic.slug || '');
     const wantTitle = normalizeTitle(topic.title || '');
@@ -243,7 +252,7 @@ async function findExistingPostFor(topic) {
             const title = html.match(/<title>([^<]+)/i)?.[1] || '';
             const h1 = html.match(/<h1[^>]*>([^<]+)/i)?.[1] || '';
             const key = normalizeTitle(title) || normalizeTitle(h1);
-            if (wantTitle && key && (key === wantTitle || normalizeTitle(h1) === wantTitle)) {
+            if (wantTitle && key && (key === wantTitle || normalizeTitle(h1) === wantTitle || titleSimilarity(topic.title, title) >= 0.72 || titleSimilarity(topic.title, h1) >= 0.72)) {
                 return { slug, kind, why: 'title' };
             }
         }
