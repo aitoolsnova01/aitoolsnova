@@ -1502,8 +1502,10 @@ async function publishForDate(todayISO) {
 
     console.log('\n🖼️  Generating hero image (Gemini AI first — Pollinations fallback)...');
     let heroLocal = null;
+    const heroPrompt = `${topic.hero_prompt || topic.title}, real photograph, shot on a DSLR camera, natural light, candid documentary style, shallow depth of field, ultra realistic, no CGI, no illustration, no cartoon, no text, no watermark`;
+    const heroSeed = Array.from(topic.slug).reduce((a, c) => a + c.charCodeAt(0), 0);
+    const heroRemote = `https://image.pollinations.ai/prompt/${encodeURIComponent(heroPrompt)}?width=1600&height=900&seed=${heroSeed}&model=flux&enhance=true&nologo=true&nofeed=true`;
     try {
-        const heroPrompt = `${topic.hero_prompt || topic.title}, real photograph, shot on a DSLR camera, natural light, candid documentary style, shallow depth of field, ultra realistic, no CGI, no illustration, no cartoon, no text, no watermark`;
         const heroDest = path.join(BLOG_DIR, 'img', `${topic.slug}-hero.jpg`);
         await fs.mkdir(path.dirname(heroDest), { recursive: true });
         if (existsSync(heroDest) || await generateGeminiImage(heroPrompt, heroDest, { aspect: '16:9', width: 1600, height: 900 })) {
