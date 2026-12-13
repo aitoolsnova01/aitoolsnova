@@ -86,10 +86,9 @@ jobs:
           STORY_CANONICAL: 'auto'
         run: node scripts/generate-webstory.mjs --backfill="${BACKFILL_MAX:-2}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"}
 
-      - name: Refresh feed.xml from blog/
-        # Cheap and idempotent; keeps RSS listing the newest post with its own
-        # timestamp instead of rotting at a hand-written 06:00:00 GMT.
-        run: node scripts/rebuild-feed.mjs
+      - name: Keep RSS feed untouched
+        # This workflow publishes stories only. Blog Auto-Publish owns feed.xml.
+        run: echo 'RSS is rebuilt by the blog workflow when blog content changes.'
 
       - name: Commit and push (index-safe, workflow paths excluded)
         if: ${{ github.event.inputs.dry_run != 'true' }}
