@@ -1263,6 +1263,11 @@ async function driftCount() {
 }
 
 async function main() {
+    // Publishing is gated here, not at module import, so pure helpers remain testable.
+    if (!ARGS.bool('check', false) && !ARGS.bool('dry-run', process.env.DRY_RUN === '1') && process.env.EDITORIAL_APPROVED !== '1') {
+        annotate('notice', 'Automatic web-story publishing paused', 'Editorial approval is required before AI-generated stories can be published.');
+        throw new Error('Editorial approval required. Set EDITORIAL_APPROVED=1 only after a human has reviewed the source article, facts, images and rights.');
+    }
     console.log('🚀 AIToolsNova - Web Story Auto-Publish');
     if (ARGS.flags.check) return runCheck();
 

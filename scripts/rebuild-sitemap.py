@@ -2,25 +2,63 @@
 """Rebuild canonical sitemap.xml (no redirect-alias stubs)."""
 from pathlib import Path
 import re
-from datetime import date
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://aitoolsnova.com'
-TODAY = date.today().isoformat()
 SKIP = {'.git', 'frontend', 'node_modules', 'test_reports', 'backend', 'memory', 'data', 'functions', 'scripts', 'tests', '.emergent', '.github'}
 EXCLUDE_NAMES = {'404.html', 'blog.html', 'search.html', 'home.html', 'terms.html'}
+RETIRED_TOOLS = {
+    'age-calculator', 'rain-calculator', 'snow-calculator', 'sleep-calculator',
+    'meta-tag-generator', 'keyword-density', 'robots-generator', 'sitemap-generator',
+    'facebook-description', 'youtube-title', 'youtube-description',
+    'qr-generator', 'password-generator', 'background-remover',
+}
+
+def redirected_paths() -> set[str]:
+    sources = set()
+    redirects_file = ROOT / '_redirects'
+    if not redirects_file.exists():
+        return sources
+    for line in redirects_file.read_text(encoding='utf-8', errors='replace').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        parts = line.split()
+        if len(parts) < 3 or parts[-1] not in {'301', '302', '308'}:
+            continue
+        source = parts[0].lstrip('/')
+        if '*' in source or ':' in source:
+            continue
+        sources.add(source)
+    return sources
+
+REDIRECTED_PATHS = redirected_paths()
+
 EXCLUDE_TOOL_ALIASES = {
     'bg-remover.html', 'remove-bg.html', 'compressor.html', 'qr.html', 'pdf.html',
     'chat.html', 'writer.html', 'resume.html',
 }
 
 def excluded(p: Path) -> bool:
+    rel = p.relative_to(ROOT).as_posix()
+    slug = rel[:-5] if rel.endswith('.html') else rel
+    if slug in REDIRECTED_PATHS: return True
     if p.name in EXCLUDE_NAMES: return True
     if p.name.startswith('google') and p.name.endswith('.html'): return True
     if p.parent.name == 'tools' and p.name in EXCLUDE_TOOL_ALIASES: return True
+    if p.parent.name == 'tools' and p.stem in RETIRED_TOOLS: return True
+    if p.parent.name == 'web-stories':
+        story = p.read_text(encoding='utf-8', errors='replace')
+        canonical = re.search(r"""<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']""", story, re.I)
+        expected = f"{SITE}/" + (rel[:-5] if rel.endswith('.html') else rel)
+        if canonical and canonical.group(1).rstrip('/') != expected.rstrip('/'):
+            return True
     try:
         head = p.read_text(encoding='utf-8', errors='replace')[:600]
         if 'location.replace' in head and 'noindex' in head:
+            return True
+        if re.search(r'<meta[^>]*name=[\"]?robots[\"]?[^>]*content=[\"]?noindex', head, re.I):
             return True
     except Exception:
         pass
@@ -54,8 +92,15 @@ def main():
                 pr, cf = '0.3', 'yearly'
             else:
                 pr, cf = '0.6', 'monthly'
-        mtime = date.fromtimestamp(p.stat().st_mtime).isoformat()
-        pages.append((url, rel, pr, cf, mtime))
+        try:
+            result = subprocess.run(
+                ['git', 'log', '-1', '--format=%cs', '--', rel],
+                cwd=ROOT, capture_output=True, text=True, check=True,
+            )
+            lastmod = result.stdout.strip() or None
+        except (OSError, subprocess.CalledProcessError):
+            lastmod = None
+        pages.append((url, rel, pr, cf, lastmod))
     seen = {it[0]: it for it in pages}
     pages = sorted(seen.values(), key=lambda x: (-float(x[2]), x[0]))
 
@@ -77,27 +122,16 @@ def main():
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
-        '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
-        '        xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+        '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
         '',
-        f'    <!-- FULL CANONICAL SITEMAP for GSC — {TODAY} -->',
+        '    <!-- Canonical sitemap; lastmod values come from Git commit dates when available. -->',
         '    <!-- AUTO-BLOG-SITEMAP-START -->',
     ]
     for url, rel, pr, cf, mtime in pages:
-        lastmod = TODAY if rel in ('index.html', 'tools.html', 'blogs.html', 'web-stories.html') else mtime
-        lines += [
-            '    <url>',
-            f'        <loc>{url}</loc>',
-            f'        <lastmod>{lastmod}</lastmod>',
-            f'        <changefreq>{cf}</changefreq>',
-            f'        <priority>{pr}</priority>',
-            f'        <xhtml:link rel="alternate" hreflang="en" href="{url}" />',
-            f'        <xhtml:link rel="alternate" hreflang="en-us" href="{url}" />',
-            f'        <xhtml:link rel="alternate" hreflang="en-gb" href="{url}" />',
-            f'        <xhtml:link rel="alternate" hreflang="en-ca" href="{url}" />',
-            f'        <xhtml:link rel="alternate" hreflang="en-in" href="{url}" />',
-            f'        <xhtml:link rel="alternate" hreflang="x-default" href="{url}" />',
-        ]
+        lines += ['    <url>', f'        <loc>{url}</loc>']
+        if mtime:
+            lines.append(f'        <lastmod>{mtime}</lastmod>')
+        lines += [f'        <changefreq>{cf}</changefreq>', f'        <priority>{pr}</priority>']
         for img in images_for(rel):
             lines += ['        <image:image>', f'            <image:loc>{img}</image:loc>', '        </image:image>']
         lines.append('    </url>')
