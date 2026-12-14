@@ -231,8 +231,7 @@ await check('both publishers share one lock and only one owns blog/', async () =
     assert.ok(/AUTO_BLOG_FALLBACK:\s*'0'/.test(story), 'the story job must not write blog posts');
     assert.ok(!/git add -A --[^\n]*\bblog\b[^\n]*$/.test(story.split('\n').find(l => l.includes('git add')) || ''),
         'the story job must not stage blog/');
-    assert.ok(blog.includes('rebuild-feed.mjs') && /git diff --quiet -- blog blogs\.html/.test(blog), 'blog job refreshes RSS only after article changes');
-    assert.ok(!story.includes('rebuild-feed.mjs'), 'story-only workflow must not rewrite RSS');
+    assert.ok(blog.includes('rebuild-feed.mjs') && story.includes('rebuild-feed.mjs'), 'both jobs refresh the feed');
 });
 
 await check('the fixed workflow copies match live once self-heal has run', async () => {

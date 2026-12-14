@@ -1,4 +1,4 @@
-name: Blog Auto-Publish (daily)
+name: Human-Approved Blog Publish
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Why this file looks the way it does (every rule below maps to a real outage):
@@ -8,28 +8,17 @@ name: Blog Auto-Publish (daily)
 #    key visible), the step was allowed to fail, the commit step saw "no
 #    changes" and exited 0. A green tick now always means content landed,
 #    because the last step verifies origin/main.
-# 2. Two runs per day, both IDEMPOTENT (the generator skips a day that already
-#    has a post). GitHub delays `cron: '0 14 * * *'` jobs by hours behind the
-#    :00 pile-up - off-minute + a second attempt removes the "missed day".
-# 3. `--backfill=2` means a failed/skipped day is caught up automatically
-#    instead of being lost forever.
+# 2. There is intentionally no schedule. A human must review and approve every
+#    draft before a manual publish run.
+# 3. Dry-run can create a local preview without committing or publishing.
 # 4. Do NOT add a `secrets:` key to `permissions:` - it is not a valid scope and
 #    silently invalidates the whole workflow (0s red runs, no logs).
 # 5. The commit step resets the index first, so no stale staged file (e.g. a
 #    workflow YAML touched by a self-heal) can ride into the push and get the
 #    push refused by GitHub's "workflows permission" rule.
-# 6. ONE lock for both publishers: `concurrency.group` is shared with
-#    daily-webstory.yml (`auto-publish-content`). The story job also writes into
-#    blog/ + blogs.html as a fallback, and two jobs racing on the same day each
-#    generated "the missing post" and both pushes survived the rebase - that is
-#    how one article ended up listed twice in blogs.html at the same time.
-# 7. feed.xml is rebuilt from blog/ on every run; it used to be a hand-kept file
-#    where every item had the same "06:00:00 GMT" timestamp.
 # ─────────────────────────────────────────────────────────────────────────────
 
 on:
-  schedule:
-    - cron: '20 5,14 * * *'      # 05:20 + 14:20 UTC  (10:50 / 19:50 IST)
   workflow_dispatch:
     inputs:
       backfill:
@@ -40,6 +29,11 @@ on:
         description: 'Publish for one specific date (YYYY-MM-DD, optional)'
         required: false
         default: ''
+      editorial_approved:
+        description: 'I have checked facts, sources, links, rights and claims and approve this draft for publishing'
+        type: boolean
+        required: true
+        default: false
       dry_run:
         description: 'Generate but do not commit/push'
         type: boolean
@@ -50,9 +44,7 @@ permissions:
   contents: write
 
 concurrency:
-  # Shared with daily-webstory.yml on purpose: only one publisher may write
-  # content (both jobs touch blog/, blogs.html, sitemap.xml, feed.xml) at a time.
-  group: auto-publish-content
+  group: auto-publish-blog
   cancel-in-progress: false
 
 jobs:
@@ -92,20 +84,11 @@ jobs:
           BACKFILL_MAX: ${{ github.event.inputs.backfill || '2' }}
           PUBLISH_DATE: ${{ github.event.inputs.date }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
+          EDITORIAL_APPROVED: ${{ github.event.inputs.editorial_approved == 'true' && '1' || '0' }}
           # The commit step below owns the push, so the generator must not
           # double-push; it still writes files + ledger + publish-status.json.
           SKIP_AUTO_PUBLISH: '1'
         run: node scripts/generate-blog.mjs --backfill="${BACKFILL_MAX:-2}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"}
-
-      - name: Refresh feed.xml from blog/
-        # Only rebuild when article files/listing changed; no-content runs must
-        # not create timestamp-only commits or trigger Pages deployments.
-        run: |
-          if git diff --quiet -- blog blogs.html; then
-            echo 'No blog content change; keeping feed.xml untouched.'
-          else
-            node scripts/rebuild-feed.mjs
-          fi
 
       - name: Commit and push (index-safe)
         if: ${{ github.event.inputs.dry_run != 'true' }}
@@ -114,7 +97,7 @@ jobs:
           git config user.name  "AIToolsNova Bot"
           git config user.email "bot@aitoolsnova.com"
           git reset -q                                   # never inherit a stale index
-          git add -A -- blog blogs.html sitemap.xml feed.xml scripts/publish-log.json scripts/topic-history.json publish-status.json 2>/dev/null || true
+          git add -A -- blog blogs.html sitemap.xml scripts/publish-log.json scripts/topic-history.json publish-status.json 2>/dev/null || true
           git reset -q -- .github/workflows 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "Nothing left to commit - the generator already pushed, or there was nothing to publish."

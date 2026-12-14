@@ -69,6 +69,7 @@ const WANT_SLIDES = 10;
 
 const ROOT = path.resolve(process.cwd());
 const BLOG_DIR = path.join(ROOT, 'blog');
+const APPROVED_STORY_SOURCES = path.join(ROOT, 'scripts', 'story-approved-sources.json');
 const STORIES_DIR = path.join(ROOT, 'web-stories');
 const SITEMAP_XML = path.join(ROOT, 'sitemap.xml');
 const STORIES_INDEX = path.join(ROOT, 'web-stories.html');
@@ -133,6 +134,21 @@ export function storiesCoveredSources(storiesDir = STORIES_DIR, blogDir = BLOG_D
     return covered;
 }
 
+function readApprovedStorySources() {
+    let parsed;
+    try {
+        parsed = JSON.parse(readFileSync(APPROVED_STORY_SOURCES, 'utf8'));
+    } catch {
+        throw new PublishError('Missing or invalid scripts/story-approved-sources.json; publishing is disabled until reviewed source articles are listed.', { code: 'no-approved-sources' });
+    }
+    const list = Array.isArray(parsed) ? parsed : parsed.sources;
+    if (!Array.isArray(list)) {
+        throw new PublishError('story-approved-sources.json must be an array of reviewed blog slugs.', { code: 'no-approved-sources' });
+    }
+    return new Set(list.filter(x => typeof x === 'string').map(x => x.trim()).filter(Boolean));
+}
+
+
 async function pickSourceBlog(preferDate = '') {
     /**
      * Sort by the article's OWN publish date, not by file mtime.
@@ -145,11 +161,13 @@ async function pickSourceBlog(preferDate = '') {
         .map(f => ({ f, date: blogDate(path.join(BLOG_DIR, f)) }))
         .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.f.localeCompare(a.f));
 
-    // Blogs that already have a story are skipped, newest first.
+    // Only explicitly reviewed source articles may be used for publication.
+    // Already-covered sources are skipped; sequel/duplicate fallback is disabled.
+    const approved = readApprovedStorySources();
     const covered = storiesCoveredSources();
     for (const { f, date } of files) {
         const slug = f.replace(/\.html$/, '');
-        if (covered.has(slug)) continue;
+        if (!approved.has(slug) || covered.has(slug)) continue;
         if (existsSync(path.join(STORIES_DIR, `${slug}.html`))) continue;
         const html = await fs.readFile(path.join(BLOG_DIR, f), 'utf-8');
         const src = describeSource(slug, html, date);
@@ -159,18 +177,8 @@ async function pickSourceBlog(preferDate = '') {
         src.slug = storySlugFor(slug);
         return src;
     }
-    // Every blog already has a story: make a "part 2" of the newest one (or of
-    // the article published on the date we are catching up), instead of failing.
-    if (!files.length) throw new PublishError('No blog posts found in blog/ - cannot build a story', { code: 'no-source' });
-    const chosen = (preferDate ? files.find(x => x.date === preferDate) : null) || files[0];
-    const html = await fs.readFile(path.join(BLOG_DIR, chosen.f), 'utf-8');
-    const blogSlug = chosen.f.replace(/\.html$/, '');
-    const src = describeSource(blogSlug, html, chosen.date || isoDate());
-    // "part 2" of an article that already has a story: unique slug, unique URL,
-    // and still traceable to the same source via the provenance meta tag.
-    src.slug = `${storySlugFor(blogSlug)}-2-${Date.now().toString(36).slice(-4)}`;
-    src.isSequel = true;
-    return src;
+    // No eligible source means a clean no-op; never republish an old article as a sequel.
+    return null;
 }
 
 /** /web-stories/<article>-story - never the bare article slug. */
@@ -1125,6 +1133,10 @@ async function publishForDate(dateISO) {
     await fs.mkdir(STORIES_DIR, { recursive: true });
 
     const src = await pickSourceBlog(dateISO);
+    if (!src) {
+        console.log('No approved, unpublished source article is available. Skipping this date without publishing.');
+        return { date: dateISO, status: 'no-approved-source' };
+    }
     console.log(`📖 Source blog: ${src.sourceFile}`);
     console.log(`🎯 Slug: ${src.slug}`);
 
@@ -1263,6 +1275,11 @@ async function driftCount() {
 }
 
 async function main() {
+    // Publishing is gated here, not at module import, so pure helpers remain testable.
+    if (!ARGS.bool('check', false) && !ARGS.bool('dry-run', process.env.DRY_RUN === '1') && process.env.EDITORIAL_APPROVED !== '1') {
+        annotate('notice', 'Automatic web-story publishing paused', 'Editorial approval is required before AI-generated stories can be published.');
+        throw new Error('Editorial approval required. Set EDITORIAL_APPROVED=1 only after a human has reviewed the source article, facts, images and rights.');
+    }
     console.log('🚀 AIToolsNova - Web Story Auto-Publish');
     if (ARGS.flags.check) return runCheck();
 
