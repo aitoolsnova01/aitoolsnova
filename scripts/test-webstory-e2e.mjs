@@ -45,11 +45,11 @@ const story = {
   story_title: 'Mock Story 10 AI Hacks For Test Only',
   meta_description: 'A mock web story used only by the automated pipeline test. Nothing here is published for real.',
   cover_caption: 'Ten mock AI hacks for the test pipeline only.',
-  cover_image_prompt: 'photorealistic laptop on a desk',
+  cover_image_prompt: 'stylised editorial illustration laptop on a desk',
   slides: Array.from({ length: 10 }, (_, i) => ({
     heading: 'Mock Tip ' + (i + 1),
     caption: 'Mock caption number ' + (i + 1) + ' with enough words to look like a real slide for the pipeline test.',
-    image_prompt: 'photorealistic office scene ' + (i + 1)
+    image_prompt: 'stylised editorial illustration office scene ' + (i + 1)
   })),
   cta_line: 'Try the free AI tools on AIToolsNova.'
 };
@@ -67,6 +67,7 @@ globalThis.fetch = async (url, opts) => {
   if (u.includes('pollinations')) return new Response('not-an-image', { status: 500 });
   return realFetch(url, opts);
 };
+process.env.EDITORIAL_APPROVED = '1'; // explicit test-only approval before importing the guarded generator
 const mod = await import('./generate-webstory.mjs');
 try {
   await mod.main();
@@ -84,12 +85,12 @@ const run = () => spawnSync('node', ['scripts/_mock-story-loader.mjs'], {
         GROQ_API_KEY: 'mock-key-for-test',
         SITE_API_FALLBACK: '0',
         AUTO_BLOG_FALLBACK: '0',
-        // Exercise story generation/bookkeeping only; never push from the mock test.
-        NO_PUBLISH: '1',
+        SKIP_AUTO_PUBLISH: '1', // exercise local generation without pushing to production
         HEAL_WORKFLOWS: '0',
         // one story per run so the assertions + the "nothing to do" re-run are
         // deterministic (backfill planning is unit-tested separately)
         BACKFILL_MAX: '0',
+        EDITORIAL_APPROVED: '1',
     },
 });
 
@@ -110,7 +111,7 @@ const checks = [
     ['a story file was written', !!storyFile, newStories.join(',')],
     ['story uses amp-story + 12 pages', /<amp-story /.test(storyHtml) && (storyHtml.match(/amp-story-page id=/g) || []).length === 12,
         `${(storyHtml.match(/amp-story-page id=/g) || []).length} pages`],
-    ['story carries AdSense + GA tags', storyHtml.includes('ca-pub-2278101269918728') && storyHtml.includes('G-KJ0WTD0R0M')],
+    ['story does not load ads or analytics without consent integration', !storyHtml.includes('amp-story-auto-ads') && !storyHtml.includes('amp-analytics') && !storyHtml.includes('ca-pub-2278101269918728')],
     ['story has no hot-linked images', !/image\.pollinations\.ai/.test(storyHtml.split('\n').filter(l => l.includes('src=')).join('\n'))],
     ['sitemap.xml lists the new story', !!storyFile && sitemapNow.includes(`/web-stories/${newStories[0].replace('.html', '')}`)],
     ['web-stories.html lists the new story', !!storyFile && indexNow.includes(newStories[0].replace('.html', ''))],

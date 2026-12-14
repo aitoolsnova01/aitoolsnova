@@ -1,0 +1,55 @@
+name: Repair legacy blog consent loaders
+
+on:
+  push:
+    branches: [main, hardening/global-seo-api-2026-12-07]
+    paths:
+      - ".github/workflows/repair-blog-consent-loaders.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repair-blog-consent-loaders
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout branch without third-party Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+
+      - name: Repair legacy blog script tags
+        run: |
+          set -euo pipefail
+          python3 scripts/repair-blog-consent-loaders.py
+          python3 scripts/repair-blog-consent-loaders.py --check
+          python3 -m py_compile scripts/repair-blog-consent-loaders.py
+
+      - name: Commit and push repaired blog pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "AIToolsNova Maintenance Bot"
+          git config user.email "bot@aitoolsnova.com"
+          git reset -q
+          git add -- blog/*.html
+          if git diff --cached --quiet; then
+            echo "No legacy blog loader repairs were needed."
+            exit 0
+          fi
+          git commit -m "fix(blog): repair malformed consent and AdSense loaders"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $AUTH" push origin HEAD:refs/heads/hardening/global-seo-api-2026-12-07

@@ -12,12 +12,6 @@
 # NOTE: Pages _redirects cannot match on hostname. The www -> apex 301 must be
 # created as a Cloudflare **Redirect Rule** in the dashboard (see CLOUDFLARE-GSC-ADSENSE.md).
 
-# ---- Retired simulated tools: no live weather data ----
-/tools/rain-calculator                 /tools                            301
-/tools/rain-calculator.html            /tools                            301
-/tools/snow-calculator                 /tools                            301
-/tools/snow-calculator.html            /tools                            301
-
 # ---- Bot / scanner 404 noise (24h CF analytics) ----
 /.env                                  /                                 301
 /.env.*                                /                                 301
@@ -58,6 +52,8 @@
 /search/*                              /tools                            301
 
 /tools/                                /tools                           301
+/tools/background-remover                  /tools 301
+/tools/background-remover.html             /tools 301
 /blogs/                                /blogs                           301
 /blog/                                 /blogs                           301
 
@@ -74,8 +70,8 @@
 # Legacy policy + tool that moved
 /privacy.html                          /privacy-policy                  301
 /privacy                               /privacy-policy                  301
-/sitemap-generator                     /tools/sitemap-generator         301
-/sitemap-generator.html                /tools/sitemap-generator         301
+/sitemap-generator                     /tools                            301
+/sitemap-generator.html                /tools                            301
 
 # Old calculator/converter URLs that no longer exist -> tools hub (kills hard 404)
 /unit-converter.html                   /tools                           301
@@ -150,11 +146,40 @@
 /tools/resume.html                      /tools/resume-builder               301
 /tools/compressor                       /tools/image-compressor             301
 /tools/compressor.html                  /tools/image-compressor             301
-/tools/bg-remover                       /tools/background-remover           301
-/tools/bg-remover.html                  /tools/background-remover           301
-/tools/remove-bg                        /tools/background-remover           301
-/tools/remove-bg.html                   /tools/background-remover           301
+/tools/bg-remover /tools 301
+/tools/bg-remover.html /tools 301
+/tools/remove-bg /tools 301
+/tools/remove-bg.html /tools 301
 
+# Retired low-demand tools: send old URLs to the nearest active destination.
+# Keep these explicit rules above the generic .html cleanup rule.
+/tools/age-calculator                    /tools                            301
+/tools/age-calculator.html               /tools                            301
+/tools/rain-calculator                   /tools                            301
+/tools/rain-calculator.html              /tools                            301
+/tools/snow-calculator                   /tools                            301
+/tools/snow-calculator.html              /tools                            301
+/tools/sleep-calculator                  /tools                            301
+/tools/sleep-calculator.html             /tools                            301
+/tools/meta-tag-generator                /tools                            301
+/tools/meta-tag-generator.html           /tools                            301
+/tools/keyword-density                   /tools                            301
+/tools/keyword-density.html              /tools                            301
+/tools/robots-generator                  /tools                            301
+/tools/robots-generator.html             /tools                            301
+/tools/sitemap-generator                 /tools                            301
+/tools/sitemap-generator.html            /tools                            301
+/tools/facebook-description              /tools/instagram-caption          301
+/tools/facebook-description.html         /tools/instagram-caption          301
+/tools/youtube-title                     /tools/youtube-kit                 301
+/tools/youtube-title.html                /tools/youtube-kit                 301
+/tools/youtube-description               /tools/youtube-kit                 301
+/tools/youtube-description.html          /tools/youtube-kit                 301
+
+/tools/qr-generator                      /tools                            301
+/tools/qr-generator.html                 /tools                            301
+/tools/password-generator                /tools                            301
+/tools/password-generator.html           /tools                            301
 # Blog / tools / stories / compare .html → extensionless
 /blog/*.html                           /blog/:splat                      301
 /tools/*.html                          /tools/:splat                     301
@@ -195,7 +220,7 @@
 /images/logo.png                       /images/publisher-logo.png        301
 
 # Tool short aliases / old names
-/tools/background-remove               /tools/background-remover         301
+/tools/background-remove /tools 301
 /tools/compress-image                  /tools/image-compressor           301
 /tools/qr-code                         /tools/qr-generator               301
 /tools/merge-pdf                       /tools/pdf-merger                 301
@@ -224,3 +249,30 @@
 # >>> auto-dedupe redirects (scripts/dedupe-listings.mjs)
 /web-stories/ai-tool-privacy-checklist-before-upload       /web-stories/ai-upload-privacy-checks                 301
 # <<< auto-dedupe redirects
+
+
+# Consolidate overlapping editorial topics into the strongest current guide
+/blog/ai-coding-assistants                       /blog/ai-coding-assistants-2026            301
+/blog/ai-coding-hacks-developers                 /blog/ai-coding-assistants-2026            301
+/blog/ai-tools-coding-beginners                  /blog/ai-coding-assistants-2026            301
+/blog/ai-language-learning-tools-2026            /blog/ai-language-learning-2026-tools      301
+/blog/ai-language-learning-tools                 /blog/ai-language-learning-2026-tools      301
+/blog/ai-design-hacks-brand-impact-2026          /blog/ai-design-hacks-2026                 301
+/blog/ai-generated-illustrations-tricks          /blog/ai-image-generator-tools             301
+/blog/ai-generated-portrait-tips                 /blog/ai-image-generator-tools             301
+/blog/ai-image-design-pro-tips                   /blog/ai-image-generator-tools             301
+/blog/ai-logo-maker-tools                        /blog/ai-generated-logos-design-secrets    301
+/blog/how-to-make-money-ai-tools                 /blog/ai-tools-earn-money-online           301
+/blog/ai-freelance-passive-income                /blog/ai-tools-earn-money-online           301
+/blog/ai-side-hustle-2026                        /blog/ai-tools-earn-money-online           301
+/blog/cutting-edge-ai-tools-small-business       /blog/ai-tools-small-businesses            301
+/blog/must-have-ai-tools-us-small-business       /blog/ai-tools-small-businesses            301
+/blog/ai-industry-mustread-updates               /blog/ai-trends-2026                       301
+/blog/verified-ai-trends-2026                    /blog/ai-trends-2026                       301
+/blog/top-100-ai-tools-2026                      /blog/best-free-ai-tools-2026              301
+/blog/ai-resume-job-hunt-tools                   /blog/ai-resume-builder-tools              301
+/blog/ai-tools-digital-marketing                 /blog/ai-tools-social-media                301
+/blog/social-media-strategy                      /blog/ai-tools-social-media                301
+/blog/ai-tools-freelancers                       /blog/ai-tools-earn-money-online           301
+
+/blog/verified-ai-trends-2026.html         /blog/ai-trends-2026                         301

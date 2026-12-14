@@ -9,7 +9,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Image Converter - Free Online Image Format Converter</title>
-    <meta name="description" content="Convert images between JPG, PNG, and WebP formats instantly with our free Image Converter. No signup required. Fast and easy." />
+    <meta name="description" content="Convert JPG, PNG and WebP images in your browser. Supported output formats are JPG, PNG and WebP; file and browser limits apply." />
     <meta name="keywords" content="image converter, convert image, JPG to PNG, PNG to JPG, WebP converter, image format converter" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#4F46E5" />
@@ -44,16 +44,8 @@
     </script>
 
     
-    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
     <link rel="dns-prefetch" href="https://www.google-analytics.com">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2278101269918728" crossorigin="anonymous"></script>
-    <script>
-      (adsbygoogle = window.adsbygoogle || []).push({
-        google_ad_client: "ca-pub-2278101269918728",
-        enable_page_level_ads: true
-      });
-    </script>
     <script src="/js/consent.js?v=20260819c"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ0WTD0R0M"></script>
     <script>
@@ -104,7 +96,7 @@
         <section class="tool-hero">
             <div class="container">
                 <h1>🔄 Image Converter</h1>
-                <p>Convert JPG, PNG, and WebP formats instantly — completely free.</p>
+                <p>Convert JPG, PNG and WebP formats in your browser.</p>
             </div>
         </section>
 
@@ -114,7 +106,7 @@
                     <div class="drop-zone" id="dropZone">
                         <p style="font-size:2.5rem;margin-bottom:8px;">🖼️</p>
                         <p><strong>Click to upload</strong> or drag &amp; drop</p>
-                        <input type="file" id="fileInput" accept="image/*">
+                        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
                     </div>
                     <label for="formatSelect">Output Format</label>
                     <select id="formatSelect">
@@ -140,7 +132,7 @@
                 <p><strong>Image Converter</strong> is a free online tool that lets you convert images between JPG, PNG, and WebP formats instantly. Whether you need to convert a PNG to JPG for web use, or a JPG to WebP for better compression, our Image Converter makes it quick and easy.</p>
 
                 <div class="highlight-box">
-                    <p><strong>💡 Key Feature:</strong> Convert between JPG, PNG, and WebP formats with a single click — completely free and no signup required.</p>
+                    <p><strong>💡 Key Feature:</strong> Convert between JPG, PNG, and WebP formats with a single click — free to use at present and no signup required.</p>
                 </div>
 
                 <h2>How to Use Image Converter</h2>
@@ -156,7 +148,7 @@
                     <li><strong>Format Flexibility:</strong> Convert between JPG, PNG, and WebP formats.</li>
                     <li><strong>Web Optimization:</strong> Use WebP for smaller file sizes on websites.</li>
                     <li><strong>Compatibility:</strong> Convert to formats that work with any application.</li>
-                    <li><strong>100% Free:</strong> No limits, no signup, no hidden charges.</li>
+                    <li><strong>free to use:</strong> usage limits may apply, no signup, no hidden charges.</li>
                 </ul>
 
                 <h2>Example Use Cases</h2>
@@ -171,7 +163,7 @@
 
                 <div class="faq-box">
                     <h4>Q1: Is Image Converter free?</h4>
-                    <p>Yes, Image Converter is completely free with no limits.</p>
+                    <p>Yes, Image Converter is free to use; usage limits may vary by tool.</p>
                 </div>
 
                 <div class="faq-box">
@@ -196,7 +188,7 @@
                     <ul>
                         <li><a href="image-compressor">Image Compressor</a></li>
                         <li><a href="image-resizer">Image Resizer</a></li>
-                        <li><a href="background-remover">Background Remover</a></li>
+                        
                         <li><a href="../tools">View All Tools →</a></li>
                     </ul>
                 </div>
@@ -217,7 +209,7 @@
             <div class="container">
                 <div style="max-width:780px;margin:auto;padding:30px;text-align:center;background:rgba(255,255,255,.06);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);border-radius:24px;">
                     <h2 style="color:#fff;font-size:clamp(1.8rem,3vw,2.4rem);margin-bottom:10px;">❤️ Support AIToolsNova</h2>
-                    <p style="color:rgba(255,255,255,.8);max-width:550px;margin:0 auto 20px;">Help us keep every tool free forever.</p>
+                    <p style="color:rgba(255,255,255,.8);max-width:550px;margin:0 auto 20px;">Help support hosting, maintenance and continued improvements.</p>
                     <a href="https://paypal.me/mohd0787" target="_blank" rel="noopener noreferrer" class="tool-btn" style="background:#fff;color:var(--primary);box-shadow:0 8px 20px rgba(0,0,0,.1);">Donate with PayPal</a>
                 </div>
             </div>
@@ -322,7 +314,8 @@
             fileInput.addEventListener('change', e => { if(e.target.files.length) handleFile(e.target.files[0]); });
 
             function handleFile(file) {
-                if(!file.type.startsWith('image/')) return alert('Please upload an image.');
+                if (!(/^image\/(jpeg|png|webp)$/i.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name || ''))) return alert('Upload a JPG, PNG or WebP image.');
+                if (file.size > 15 * 1024 * 1024) return alert('Maximum image size is 15 MB.');
                 currentFile = file;
                 const reader = new FileReader();
                 reader.onload = e => { previewImg.src = e.target.result; previewArea.classList.add('show'); };
@@ -331,15 +324,19 @@
 
             convertBtn.addEventListener('click', function() {
                 if(!currentFile) return alert('Upload an image first.');
-                const format = formatSelect.value;
+                const format = ['image/jpeg','image/png','image/webp'].includes(formatSelect.value) ? formatSelect.value : 'image/png';
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
                 const img = new Image();
                 img.onload = function() {
+                    if (img.width > 6000 || img.height > 6000 || img.width * img.height > 25000000) {
+                        alert('Image dimensions exceed the 6,000 px per side or 25-megapixel limit.');
+                        return;
+                    }
                     canvas.width = img.width;
                     canvas.height = img.height;
                     ctx.drawImage(img, 0, 0);
-                    const ext = format.split('/')[1];
+                    const ext = format === 'image/jpeg' ? 'jpg' : format.split('/')[1];
                     const link = document.createElement('a');
                     link.download = 'converted.' + ext;
                     link.href = canvas.toDataURL(format, 0.92);

@@ -38,16 +38,8 @@
     </script>
 
     
-    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
     <link rel="dns-prefetch" href="https://www.google-analytics.com">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2278101269918728" crossorigin="anonymous"></script>
-    <script>
-      (adsbygoogle = window.adsbygoogle || []).push({
-        google_ad_client: "ca-pub-2278101269918728",
-        enable_page_level_ads: true
-      });
-    </script>
     <script src="/js/consent.js?v=20260819c"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ0WTD0R0M"></script>
     <script>
@@ -99,7 +91,7 @@
         <section class="tool-hero">
             <div class="container">
                 <h1>🔗 PDF Merger</h1>
-                <p>Merge multiple PDFs into one file — completely free.</p>
+                <p>Merge multiple PDFs into one file — free to use at present.</p>
             </div>
         </section>
 
@@ -131,7 +123,7 @@
                 <p><strong>PDF Merger</strong> is a free online tool that lets you combine multiple PDF files into a single document. Whether you need to merge invoices, reports, or any other PDF files, our PDF Merger makes it quick and easy.</p>
 
                 <div class="highlight-box">
-                    <p><strong>💡 Key Feature:</strong> Merge multiple PDF files into one document in your browser. The practical file count depends on your device memory.</p>
+                    <p><strong>💡 Key Feature:</strong> Merge subject to provider usage limits PDF files into one document in seconds — free to use at present and no signup required.</p>
                 </div>
 
                 <h2>How to Use PDF Merger</h2>
@@ -147,7 +139,7 @@
                     <li><strong>Organize Documents:</strong> Combine related PDFs into one file.</li>
                     <li><strong>Save Time:</strong> Merge documents in seconds.</li>
                     <li><strong>Professional Look:</strong> Create professional, unified documents.</li>
-                    <li><strong>Free access:</strong> No account is required. Very large files or batches may exceed available browser memory.</li>
+                    <li><strong>free to use:</strong> usage limits may apply, no signup, no hidden charges.</li>
                 </ul>
 
                 <h2>Example Use Cases</h2>
@@ -162,12 +154,12 @@
 
                 <div class="faq-box">
                     <h4>Q1: Is PDF Merger free?</h4>
-                    <p>PDF Merger is free to access without an account. Processing capacity depends on your device and browser memory.</p>
+                    <p>Yes, PDF Merger is free to use; usage limits may vary by tool.</p>
                 </div>
 
                 <div class="faq-box">
                     <h4>Q2: How many files can I merge?</h4>
-                    <p>You can select multiple PDF files. Very large files or large batches may exceed available browser memory.</p>
+                    <p>You can merge subject to provider usage limits PDF files at once.</p>
                 </div>
 
                 <div class="faq-box">
@@ -206,7 +198,7 @@
             <div class="container">
                 <div style="max-width:780px;margin:auto;padding:30px;text-align:center;background:rgba(255,255,255,.06);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);border-radius:24px;">
                     <h2 style="color:#fff;font-size:clamp(1.8rem,3vw,2.4rem);margin-bottom:10px;">❤️ Support AIToolsNova</h2>
-                    <p style="color:rgba(255,255,255,.8);max-width:550px;margin:0 auto 20px;">Help us keep every tool free forever.</p>
+                    <p style="color:rgba(255,255,255,.8);max-width:550px;margin:0 auto 20px;">Help us keep every tool free to use at present.</p>
                     <a href="https://paypal.me/mohd0787" target="_blank" rel="noopener noreferrer" class="tool-btn" style="background:#fff;color:var(--primary);box-shadow:0 8px 20px rgba(0,0,0,.1);">Donate with PayPal</a>
                 </div>
             </div>
@@ -318,36 +310,49 @@
             fileInput.addEventListener('change', e => { if(e.target.files.length) addFiles(e.target.files); });
 
             function addFiles(newFiles) {
-                for(let f of newFiles) {
-                    if(f.type === 'application/pdf' && !files.some(ex => ex.name === f.name && ex.size === f.size)) {
-                        files.push(f);
+                let rejected = 0;
+                for (const file of newFiles) {
+                    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+                    if (!isPdf || file.size > 25 * 1024 * 1024) { rejected++; continue; }
+                    if (files.some(existing => existing.name === file.name && existing.size === file.size)) continue;
+                    if (files.length >= 10 || files.reduce((sum, item) => sum + item.size, 0) + file.size > 40 * 1024 * 1024) {
+                        rejected++;
+                        continue;
                     }
+                    files.push(file);
                 }
                 renderFileList();
+                fileInput.value = '';
+                if (rejected) {
+                    outputBox.classList.add('show');
+                    outputContent.textContent = 'Some files were skipped. Add up to 10 PDFs, 25 MB each, with a 40 MB combined limit.';
+                }
             }
 
             function renderFileList() {
-                if(!files.length) { fileList.innerHTML = ''; return; }
-                let html = '';
-                files.forEach((f, i) => {
-                    html += `<div class="file-item">
-                        <span>📄 ${f.name} (${(f.size/1024).toFixed(1)} KB)</span>
-                        <span class="remove" data-index="${i}">✕</span>
-                    </div>`;
-                });
-                fileList.innerHTML = html;
-                document.querySelectorAll('.remove').forEach(el => {
-                    el.addEventListener('click', function() {
-                        const idx = parseInt(this.dataset.index);
-                        files.splice(idx, 1);
+                fileList.replaceChildren();
+                files.forEach((file, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'file-item';
+                    const label = document.createElement('span');
+                    label.textContent = 'PDF ' + (index + 1) + ': ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'remove';
+                    remove.textContent = 'Remove';
+                    remove.setAttribute('aria-label', 'Remove ' + file.name);
+                    remove.addEventListener('click', () => {
+                        files.splice(index, 1);
                         renderFileList();
                     });
+                    row.append(label, remove);
+                    fileList.append(row);
                 });
             }
 
             mergeBtn.addEventListener('click', async function() {
                 if(files.length < 2) { alert('Add at least two PDF files to merge.'); return; }
-                if(typeof PDFLib === 'undefined') { outputContent.innerHTML = '⚠️ PDF engine still loading, please try again in a moment.'; return; }
+                if(typeof PDFLib === 'undefined') { outputContent.textContent = 'PDF engine still loading. Please try again in a moment.'; return; }
 
                 mergeBtn.disabled = true;
                 const label = mergeBtn.textContent;
@@ -357,7 +362,7 @@
                     const out = await PDFLib.PDFDocument.create();
                     let totalPages = 0;
                     for (let i = 0; i < files.length; i++) {
-                        outputContent.innerHTML = '⏳ Merging file ' + (i+1) + ' of ' + files.length + '...';
+                        outputContent.textContent = 'Merging file ' + (i+1) + ' of ' + files.length + '...';
                         const doc = await PDFLib.PDFDocument.load(await files[i].arrayBuffer(), { ignoreEncryption: true });
                         const pages = await out.copyPages(doc, doc.getPageIndices());
                         pages.forEach(p => out.addPage(p));
@@ -369,10 +374,9 @@
                     a.href = url; a.download = 'merged.pdf'; document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(()=>URL.revokeObjectURL(url), 30000);
 
-                    outputContent.innerHTML = '✅ Merged ' + files.length + ' files into one PDF with ' + totalPages +
-                        ' pages &mdash; downloaded as <strong>merged.pdf</strong> (' + Math.max(1, Math.round(blob.size/1024)) + ' KB)';
+                    outputContent.textContent = 'Merged ' + files.length + ' files into one PDF with ' + totalPages + ' pages. Downloaded as merged.pdf (' + Math.max(1, Math.round(blob.size/1024)) + ' KB).';
                 } catch(err) {
-                    outputContent.innerHTML = '❌ ' + (err && err.message ? err.message : 'Could not merge these files. One may be password protected.');
+                    outputContent.textContent = 'Could not merge these files: ' + (err && err.message ? err.message : 'One may be password protected.');
                 } finally {
                     mergeBtn.disabled = false; mergeBtn.textContent = label;
                 }
@@ -381,9 +385,9 @@
             clearBtn.addEventListener('click', function() {
                 files = [];
                 fileInput.value = '';
-                fileList.innerHTML = '';
+                fileList.replaceChildren();
                 outputBox.classList.remove('show');
-                outputContent.innerHTML = '';
+                outputContent.textContent = '';
             });
 
             console.log('🔗 PDF Merger loaded.');

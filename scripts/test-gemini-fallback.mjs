@@ -123,7 +123,7 @@ function installFetch(handler) {
   const { res, data } = await run(
     '10.0.0.1',
     { message: 'What is 2+2?', tool: 'chat' },
-    makeEnv({ GEMINI_MODEL: 'gemini-2.0-flash-lite' })
+    makeEnv({ GEMINI_MODEL: 'gemini-3.7-flash' })
   );
   check('HTTP 200 returned', res.status === 200, `got ${res.status}`);
   check('reply is correct', data.reply === '4', JSON.stringify(data.reply));
@@ -132,37 +132,37 @@ function installFetch(handler) {
   check('all 4 Gemini models tried before fallback', gemCalls.length === 4, `got ${gemCalls.length}`);
   check(
     'Gemini chain order is env→2.5→2.0→latest',
-    ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'].every((m) =>
+    ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'].every((m) =>
       gemCalls.some((c) => c.url.includes(`/models/${m}:`))
     ),
     gemCalls.map((c) => c.url.split('/models/')[1]?.split(':')[0]).join(',')
   );
-  check('env GEMINI_MODEL tried first', gemCalls[0]?.url.includes('/models/gemini-2.0-flash-lite:'), gemCalls[0]?.url);
+  check('env GEMINI_MODEL tried first', gemCalls[0]?.url.includes('/models/gemini-3.7-flash:'), gemCalls[0]?.url);
   check('Groq tried gpt-oss-120b first', calls.find((c) => c.url.includes('api.groq.com'))?.body?.model === 'openai/gpt-oss-120b');
 }
 
 // =============================================================================
-// TEST 2: Gemini 404 on gemini-2.5-flash, EMPTY response on gemini-2.0-flash
-//         -> gemini-flash-latest answers -> 200 via third Gemini model
+// TEST 2: Gemini 404 on gemini-3.8-flash, EMPTY response on gemini-3.5-flash
+//         -> gemini-3.5-flash-lite answers -> 200 via third Gemini model
 // =============================================================================
 {
   console.log('\n--- Test 2: Gemini 404/empty -> next Gemini model ---');
   installFetch((u) => {
-    if (u.includes('/models/gemini-2.5-flash:')) {
-      return jsonResponse({ error: { message: `Model not found for gemini-2.5-flash (404)` } }, 404);
+    if (u.includes('/models/gemini-3.8-flash:')) {
+      return jsonResponse({ error: { message: `Model not found for gemini-3.8-flash (404)` } }, 404);
     }
-    if (u.includes('/models/gemini-2.0-flash:')) {
+    if (u.includes('/models/gemini-3.5-flash:')) {
       return jsonResponse({ candidates: [] }); // 200 but empty
     }
-    if (u.includes('/models/gemini-flash-latest:')) {
-      return geminiOk('Answer from gemini-flash-latest');
+    if (u.includes('/models/gemini-3.5-flash-lite:')) {
+      return geminiOk('Answer from gemini-3.5-flash-lite');
     }
     return jsonResponse({}, 500);
   });
   const { res, data } = await run('10.0.0.2', { message: 'hi', tool: 'chat' }, makeEnv());
   check('HTTP 200 after Gemini model fallback', res.status === 200, `got ${res.status}`);
-  check('reply from third Gemini model', data.reply === 'Answer from gemini-flash-latest', JSON.stringify(data.reply));
-  check('provider names winning model', data.provider === 'gemini:gemini-flash-latest', data.provider);
+  check('reply from third Gemini model', data.reply === 'Answer from gemini-3.5-flash-lite', JSON.stringify(data.reply));
+  check('provider names winning model', data.provider === 'gemini:gemini-3.5-flash-lite', data.provider);
   const gemCalls = calls.filter((c) => c.url.includes('generativelanguage'));
   check('exactly 3 Gemini calls (404, empty, ok)', gemCalls.length === 3, `got ${gemCalls.length}`);
 }
@@ -185,17 +185,19 @@ function installFetch(handler) {
   const { res, data } = await run(
     '10.0.0.3',
     { message: 'hello', tool: 'seo' },
-    makeEnv({ GEMINI_API_KEY: '', GROQ_MODEL: 'llama-3.1-8b-instant' })
+    makeEnv({ GEMINI_API_KEY: '', GROQ_MODEL: 'qwen/qwen3.8-27b' })
   );
   check('HTTP 200 via DeepSeek', res.status === 200, `got ${res.status}`);
   check('reply from DeepSeek', data.reply === 'DeepSeek to the rescue', JSON.stringify(data.reply));
   check('provider is deepseek', data.provider === 'deepseek', data.provider);
+  const deepseekCall = calls.find((c) => c.url.includes('api.deepseek.com'));
+  check('current DeepSeek model ID used', deepseekCall?.body?.model === 'deepseek-flash', deepseekCall?.body?.model);
   const groqCalls = calls.filter((c) => c.url.includes('api.groq.com'));
   const groqModels = groqCalls.map((c) => c.body?.model);
   check('every Groq model retried once on 429 (3 models x 2 attempts = 6)', groqCalls.length === 6, `got ${groqCalls.length}: ${groqModels}`);
   check(
     'Groq chain order: gpt-oss-120b, gpt-oss-20b, configured GROQ_MODEL',
-    groqModels[0] === 'openai/gpt-oss-120b' && groqModels[2] === 'openai/gpt-oss-20b' && groqModels[4] === 'llama-3.1-8b-instant',
+    groqModels[0] === 'openai/gpt-oss-120b' && groqModels[2] === 'openai/gpt-oss-20b' && groqModels[4] === 'qwen/qwen3.8-27b',
     groqModels.join(',')
   );
   check('no Gemini call when key missing', calls.every((c) => !c.url.includes('generativelanguage')));
@@ -260,15 +262,15 @@ function installFetch(handler) {
   const empty = await run('10.0.0.5', { message: '', tool: 'chat' }, makeEnv());
   check('empty message -> 400', empty.res.status === 400, `got ${empty.res.status}`);
 
-  // Rate limit: 45/min per IP. 1 request already consumed above for this IP
-  // (the empty-message one), so 44 more pass, then the 46th is blocked.
+  // Rate limit: 30/min per IP. 1 request already consumed above for this IP
+  // (the empty-message one), so 29 more pass, then the 31st is blocked.
   installFetch(() => geminiOk('ok'));
-  for (let i = 0; i < 44; i++) {
+  for (let i = 0; i < 29; i++) {
     const r = await run('10.0.0.5', { message: 'ping', tool: 'chat' }, makeEnv());
     if (r.res.status !== 200) { check('rate limit not tripped early', false, `req ${i + 2} -> ${r.res.status}`); break; }
   }
   const limited = await run('10.0.0.5', { message: 'ping', tool: 'chat' }, makeEnv());
-  check('46th request in window -> 429 rate limited', limited.res.status === 429, `got ${limited.res.status}`);
+  check('31st request in window -> 429 rate limited', limited.res.status === 429, `got ${limited.res.status}`);
   const other = await run('10.0.0.6', { message: 'ping', tool: 'chat' }, makeEnv());
   check('different IP unaffected by rate limit', other.res.status === 200, `got ${other.res.status}`);
 }
@@ -280,6 +282,7 @@ function installFetch(handler) {
 {
   console.log('\n--- Test 6: Workers AI binding works with no external keys ---');
   let bindingCalled = 0;
+  const systemPrompts = [];
   const envBinding = makeEnv({
     GEMINI_API_KEY: '',
     GROQ_API_KEY: '',
@@ -291,6 +294,8 @@ function installFetch(handler) {
         bindingCalled++;
         check('binding called with a @cf model', String(model).startsWith('@cf/'), model);
         check('messages passed through', Array.isArray(payload?.messages) && payload.messages.length > 0);
+        const system = payload.messages.find((message) => message.role === 'system')?.content || '';
+        systemPrompts.push(system);
         return { response: 'answer-from-workers-ai' };
       },
     },
@@ -303,6 +308,14 @@ function installFetch(handler) {
   check('provider reported as cloudflare', String(data.provider).startsWith('cloudflare'), data.provider);
   check('no external network fetch was made', calls.length === 0, `${calls.length} fetches`);
   check('env.AI.run was actually invoked', bindingCalled > 0);
+
+  const codeResult = await run('10.0.0.8', { message: 'Debug this JavaScript function', tool: 'code' }, envBinding);
+  check('code assistant tool accepted by API', codeResult.res.status === 200);
+  check('code assistant specialist prompt selected', systemPrompts.some((prompt) => prompt.includes('senior software engineer')));
+
+  const summaryResult = await run('10.0.0.9', { message: 'Summarize this short report', tool: 'summarizer' }, envBinding);
+  check('summarizer tool accepted by API', summaryResult.res.status === 200);
+  check('summarizer specialist prompt selected', systemPrompts.some((prompt) => prompt.includes('summarizing only the source text') || prompt.includes('Summarize only the text supplied')));
 }
 
 console.log(`\n🎉 All ${passed} assertions passed. Provider fallback chain is resilient.`);

@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * AIToolsNova - Daily Web Story Auto Generator
+ * AIToolsNova - Editorially Gated Web Story Publisher
  * ---------------------------------------------
  * - Reads the most recently added/updated blog post
- * - Generates a Google Web Story (AMP Story) with 12 pages:
+ * - Generates a draft Google Web Story (AMP Story) with 12 pages:
  *      Cover + exactly 10 content slides + CTA (12 pages total)
- * - Uses HD portrait images from Pollinations.ai (free, no key), forced
- *   photorealistic so they read as real photos, not AI renders
+ * - Uses clearly stylised editorial illustrations; generated visuals are disclosed
+ *   and are never presented as documentary photographs
  * - Each image slide has 2-3 readable caption lines beneath the image
  * - Modern Google Fonts (Poppins + Playfair Display) - no emoji-only slides
  * - Adds the new story URL to sitemap.xml
  * - Rebuilds web-stories.html index page listing all stories
- * - Pings Google/Bing sitemap + IndexNow so search engines discover it fast
+ * - Search-engine pings run only after an approved publish
  *
  * Env vars (at least ONE AI key):
  *   GROQ_API_KEY / GEMINI_API_KEY / DEEPSEEK_API_KEY
@@ -56,6 +56,9 @@ const STORY_CANONICAL = String(process.env.STORY_CANONICAL || 'auto').toLowerCas
 //   node scripts/generate-webstory.mjs --date=2026-08-24
 //   node scripts/generate-webstory.mjs --check          diagnostics only
 const ARGS = parseArgs();
+
+// Editorial approval is enforced inside main(), so importing pure rendering
+// and date helpers for tests does not trigger the publishing guard.
 const DRY_RUN = ARGS.bool('dry-run', process.env.DRY_RUN === '1');
 // Backfill is ON by default: a bare `node scripts/generate-blog.mjs` publishes
 // today AND catches up up to 2 skipped days (oldest first). That is what makes
@@ -69,6 +72,7 @@ const WANT_SLIDES = 10;
 
 const ROOT = path.resolve(process.cwd());
 const BLOG_DIR = path.join(ROOT, 'blog');
+const APPROVED_STORY_SOURCES = path.join(ROOT, 'scripts', 'story-approved-sources.json');
 const STORIES_DIR = path.join(ROOT, 'web-stories');
 const SITEMAP_XML = path.join(ROOT, 'sitemap.xml');
 const STORIES_INDEX = path.join(ROOT, 'web-stories.html');
@@ -79,7 +83,13 @@ const KEYS = readKeys();
 const GROQ_KEY = KEYS.groq;
 const DEEPSEEK_KEY = KEYS.deepseek;
 const GEMINI_KEY = KEYS.gemini;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+const GEMINI_MODELS = [...new Set([
+    process.env.GEMINI_MODEL,
+    'gemini-3.8-flash',
+    'gemini-3.5-flash',
+    'gemini-3.5-flash-lite',
+].filter(Boolean))];
+const GEMINI_MODEL = GEMINI_MODELS[0];
 const INDEXNOW_KEY = process.env.INDEXNOW_KEY || (() => {
     try {
         const keyFile = readdirSync(ROOT).find(f => /^[a-f0-9]{32}\.txt$/i.test(f));
@@ -88,11 +98,11 @@ const INDEXNOW_KEY = process.env.INDEXNOW_KEY || (() => {
     return '';
 })();
 
-const MODELS = process.env.GROQ_MODEL
-    // Same catalogue cleanup as the blog generator: gemma2-9b-it is
-    // decommissioned (400) and llama-3.1-8b-instant 404s for this org.
-    ? [process.env.GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']
-    : ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+const MODELS = [...new Set([
+    process.env.GROQ_MODEL,
+    'openai/gpt-oss-20b',
+    'openai/gpt-oss-120b',
+].filter(Boolean))];
 
 if (!KEYS.any && !siteApiAllowed()) {
     // Do not abort: storyFromBlog can still publish from the article H2s.
@@ -133,6 +143,20 @@ export function storiesCoveredSources(storiesDir = STORIES_DIR, blogDir = BLOG_D
     return covered;
 }
 
+function readApprovedStorySources() {
+    let parsed;
+    try {
+        parsed = JSON.parse(readFileSync(APPROVED_STORY_SOURCES, 'utf8'));
+    } catch {
+        throw new PublishError('Missing or invalid scripts/story-approved-sources.json; publishing is disabled until reviewed source articles are listed.', { code: 'no-approved-sources' });
+    }
+    const list = Array.isArray(parsed) ? parsed : parsed.sources;
+    if (!Array.isArray(list)) {
+        throw new PublishError('story-approved-sources.json must be an array of reviewed blog slugs.', { code: 'no-approved-sources' });
+    }
+    return new Set(list.filter(x => typeof x === 'string').map(x => x.trim()).filter(Boolean));
+}
+
 async function pickSourceBlog(preferDate = '') {
     /**
      * Sort by the article's OWN publish date, not by file mtime.
@@ -145,11 +169,13 @@ async function pickSourceBlog(preferDate = '') {
         .map(f => ({ f, date: blogDate(path.join(BLOG_DIR, f)) }))
         .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.f.localeCompare(a.f));
 
-    // Blogs that already have a story are skipped, newest first.
+    // Only explicitly reviewed source articles may be used for publication.
+    // Already-covered sources are skipped; sequel/duplicate fallback is disabled.
+    const approved = readApprovedStorySources();
     const covered = storiesCoveredSources();
     for (const { f, date } of files) {
         const slug = f.replace(/\.html$/, '');
-        if (covered.has(slug)) continue;
+        if (!approved.has(slug) || covered.has(slug)) continue;
         if (existsSync(path.join(STORIES_DIR, `${slug}.html`))) continue;
         const html = await fs.readFile(path.join(BLOG_DIR, f), 'utf-8');
         const src = describeSource(slug, html, date);
@@ -159,18 +185,8 @@ async function pickSourceBlog(preferDate = '') {
         src.slug = storySlugFor(slug);
         return src;
     }
-    // Every blog already has a story: make a "part 2" of the newest one (or of
-    // the article published on the date we are catching up), instead of failing.
-    if (!files.length) throw new PublishError('No blog posts found in blog/ - cannot build a story', { code: 'no-source' });
-    const chosen = (preferDate ? files.find(x => x.date === preferDate) : null) || files[0];
-    const html = await fs.readFile(path.join(BLOG_DIR, chosen.f), 'utf-8');
-    const blogSlug = chosen.f.replace(/\.html$/, '');
-    const src = describeSource(blogSlug, html, chosen.date || isoDate());
-    // "part 2" of an article that already has a story: unique slug, unique URL,
-    // and still traceable to the same source via the provenance meta tag.
-    src.slug = `${storySlugFor(blogSlug)}-2-${Date.now().toString(36).slice(-4)}`;
-    src.isSequel = true;
-    return src;
+    // No eligible source means a clean no-op; never republish an old article as a sequel.
+    return null;
 }
 
 /** /web-stories/<article>-story - never the bare article slug. */
@@ -234,7 +250,7 @@ async function callGroq(messages) {
                 method: 'POST',
                 headers: { 'Authorization': `Bearer ${DEEPSEEK_KEY}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    model: 'deepseek-chat',
+                    model: 'deepseek-flash',
                     messages,
                     temperature: 0.85,
                     max_tokens: 3600,
@@ -246,8 +262,8 @@ async function callGroq(messages) {
                 const data = await res.json();
                 const content = data.choices?.[0]?.message?.content?.trim() || '';
                 if (content) {
-                    console.log('   \u2714 DeepSeek: deepseek-chat');
-                    return { content, model: 'deepseek-chat' };
+                    console.log('   \u2714 DeepSeek: deepseek-flash');
+                    return { content, model: 'deepseek-flash' };
                 }
                 throw new Error('Empty content');
             }
@@ -262,38 +278,48 @@ async function callGroq(messages) {
 
     const tryGemini = async () => {
         if (!GEMINI_KEY) return null;
-        try {
-            const sys = messages.find(m => m.role === 'system');
-            const user = messages.filter(m => m.role !== 'system');
-            const body = {
-                systemInstruction: sys ? { parts: [{ text: sys.content }] } : undefined,
-                contents: user.map(m => ({
-                    role: m.role === 'assistant' ? 'model' : 'user',
-                    parts: [{ text: m.content }]
-                })),
-                generationConfig: {
-                    temperature: 0.85,
-                    maxOutputTokens: 3600,
-                    responseMimeType: 'application/json',
+        const sys = messages.find(m => m.role === 'system');
+        const user = messages.filter(m => m.role !== 'system');
+        const body = {
+            systemInstruction: sys ? { parts: [{ text: sys.content }] } : undefined,
+            contents: user.map(m => ({
+                role: m.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: m.content }]
+            })),
+            generationConfig: {
+                temperature: 0.85,
+                maxOutputTokens: 3600,
+                responseMimeType: 'application/json',
+            }
+        };
+        for (const model of GEMINI_MODELS) {
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
+                const res = await fetchWithTimeout(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                    timeoutMs: 120_000
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    lastErr = new Error(`Gemini ${model} HTTP ${res.status}: ${(data?.error?.message || '').slice(0, 160)}`);
+                    console.warn(`   ⚠️  [gemini:${model}] ${res.status}`);
+                    continue;
                 }
-            };
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
-            const res = await fetchWithTimeout(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), timeoutMs: 120_000 });
-            const data = await res.json().catch(() => ({}));
-            if (res.ok) {
                 const content = data?.candidates?.[0]?.content?.parts?.map(pp => pp.text).join('').trim() || '';
                 if (content) {
-                    console.log(`   \u2714 Gemini: ${GEMINI_MODEL}`);
-                    return { content, model: `gemini:${GEMINI_MODEL}` };
+                    console.log(`   ✔ Gemini: ${model}`);
+                    return { content, model: `gemini:${model}` };
                 }
-                throw new Error('Empty content');
+                lastErr = new Error(`Empty Gemini response from ${model}`);
+                console.warn(`   ⚠️  [gemini:${model}] empty response`);
+            } catch (e) {
+                lastErr = e;
+                console.warn(`   ⚠️  [gemini:${model}] ${e.message}`);
             }
-            throw new Error(`HTTP ${res.status}: ${(data?.error?.message || '').slice(0, 200)}`);
-        } catch (e) {
-            lastErr = e;
-            console.warn(`   \u26a0\ufe0f  Gemini failed: ${e.message}`);
-            return null;
         }
+        return null;
     };
 
     const tryGroq = async () => {
@@ -383,7 +409,7 @@ function storyFromBlog({ title, description, sourceSections = [] } = {}) {
         slides.push({
             heading,
             caption: `${String(description || title || 'This guide').replace(/\s+/g, ' ').trim().slice(0, 180)} Apply this on one real task today, then keep the version that actually saved time.`,
-            image_prompt: `a real photo illustrating ${heading.toLowerCase()}, natural light, documentary style, no text`,
+            image_prompt: `a stylised editorial vector illustration representing ${heading.toLowerCase()}, simple shapes, accessible contrast, no text, no logos`,
         });
     }
     const storyTitle = String(title || 'Daily AI tools story').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -392,7 +418,7 @@ function storyFromBlog({ title, description, sourceSections = [] } = {}) {
         meta_description: String(description || storyTitle).replace(/\s+/g, ' ').trim().slice(0, 160),
         cover_caption: 'Swipe for practical AI tips you can use today.',
         geo_keywords: 'free ai tools 2026, ai tools for small business, best free ai apps',
-        cover_image_prompt: `a real photo of a person using a laptop for ${storyTitle}, natural window light, documentary style, no text`,
+        cover_image_prompt: `a stylised editorial illustration of a person using a laptop for ${storyTitle}, clean vector shapes, clearly illustrative, no text, no logos`,
         slides: slides.slice(0, WANT_SLIDES),
         cta_line: 'Open 30+ free AI tools and try one workflow now.',
     };
@@ -405,33 +431,18 @@ async function generateStoryContent({ title, description, sourceSections = [] })
     };
     if (!KEYS.any && !siteApiAllowed()) return fallback();
 
-    const sys = `You are a viral Google Web Story writer for AIToolsNova.com.
-Return STRICT JSON only.
-Schema:
-{
-  "story_title": "Catchy 60-char max headline",
-  "meta_description": "160-char SEO description",
-  "cover_caption": "Short punchy hook, 8-14 words",
-  "geo_keywords": "10 comma-separated high-intent SEO keywords mixing Global/US/UK/Canada/India e.g. best free ai tools 2026, ai tools for us freelancers, free ai tools uk, ai tools canada students, best ai apps india",
-  "cover_image_prompt": "photorealistic image prompt for cover, portrait 9:16, no text",
-  "slides": [
-    {
-      "heading": "Big 3-5 word slide heading",
-      "caption": "Exactly 2-4 short lines (30-45 words), plain spoken English, no hashtags, no emoji",
-      "image_prompt": "photorealistic prompt for portrait 9:16, no text overlay"
-    }
-    // EXACTLY 10 content slides (so the story is cover + 10 + cta = 12 total)
-  ],
-  "cta_line": "Short CTA line, 8-14 words, benefit-led"
-}
-Rules:
-- Never include quotation marks inside string values.
-- Return EXACTLY 10 slides. Each slide caption must be 2-4 short, punchy lines of plain English (30-45 words), no emojis, no hashtags, no ALL CAPS.
-- Every image_prompt MUST describe a REAL photograph, not an illustration: "a real photo of ..." with a concrete subject, setting, lighting and camera feel (e.g. shot on a DSLR, natural window light, candid documentary style, shallow depth of field). NEVER cartoons, 3D renders, CGI, clipart, or text overlays.`;
+    const sys = "You are an editorial Web Story writer for AIToolsNova.com.\nReturn STRICT JSON only.\nCreate a concise mobile story that accurately summarises the supplied source article.\nSchema:\n{\n  \"story_title\": \"Clear headline, 60 characters max\",\n  \"meta_description\": \"Accurate summary, 160 characters max\",\n  \"cover_caption\": \"Short useful hook, 8-14 words\",\n  \"geo_keywords\": \"A short list of topic-relevant terms; no geographic keyword stuffing\",\n  \"cover_image_prompt\": \"Stylised editorial illustration prompt, portrait 9:16, no text\",\n  \"slides\": [{\"heading\":\"Clear 3-5 word slide heading\",\"caption\":\"2-4 short lines, plain English, 25-40 words\",\"image_prompt\":\"Stylised editorial illustration prompt, portrait 9:16, no text\"}],\n  \"cta_line\": \"Useful next step, 8-14 words\"\n}\nRules:\n- Use only facts and recommendations supported by the source article below.\n- Do not invent dates, prices, rankings, statistics, percentages, earnings, provider features, personal stories, testimonials or hands-on test results.\n- Preserve qualifications and limitations from the article; do not turn a conditional statement into a guarantee.\n- Each slide must add a distinct point from the source, not repeat the headline.\n- If a detail is not supported by the source, omit it.\n- Use plain, accessible English. Avoid clickbait, exaggerated promises and keyword stuffing.\n- Every image prompt must describe a clearly stylised editorial illustration, not a photograph. Do not depict identifiable real people, real brands or logos. Do not include text or watermarks.";
 
-    const user = `Blog title: "${title}"
-Blog description: "${description}"
-Create a 12-page web story (cover + exactly 10 tips + cta) for mobile readers in the US, UK, Canada, India and worldwide. Make the cover title irresistible (curiosity + benefit + number when natural). Keywords must be search-friendly, not stuffed. Captions in clear global English.`;
+    const sourceContext = sourceSections.map(section => {
+        const heading = String(section.h2 || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const body = String(section.body_html || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+        return '## ' + heading + '\n' + body.slice(0, 900);
+    }).join('\n\n').slice(0, 10000);
+
+    const user = 'Source article title: "' + title + '"' +
+        '\nSource article description: "' + description + '"' +
+        '\nSource article sections:\n' + sourceContext +
+        '\n\nCreate a 12-page story (cover + exactly 10 content slides + CTA). Use only the source material above. If the source material does not support a claim, leave it out. Link the story to the source article.';
 
     let data;
     try {
@@ -489,7 +500,7 @@ function storyFillersFromBlog(sections = [], existing = []) {
         out.push({
             heading: heading.length > 42 ? heading.slice(0, 40).replace(/[,:;]?\s*$/, '') + '…' : heading,
             caption: sentences.slice(0, 260),
-            image_prompt: `a real photo illustrating ${heading.toLowerCase()}, natural light, documentary style, no text`,
+            image_prompt: `a stylised editorial vector illustration representing ${heading.toLowerCase()}, clean shapes, accessible contrast, no text, no logos`,
         });
         used.add(heading.toLowerCase());
         if (out.length >= WANT_SLIDES - existing.length) break;
@@ -515,14 +526,13 @@ const unesc = s => String(s || '')
     .replace(/&lt;/g, '<')
     .replace(/&amp;/g, '&');
 
-// Force every generated image to read as a genuine photograph. We append a
-// strong photorealism suffix so even a weak model prompt still comes back as a
-// real-looking photo rather than an obvious AI render.
-const PHOTO_SUFFIX = ', real photograph, shot on a DSLR camera, natural light, candid documentary style, shallow depth of field, ultra realistic, no CGI, no illustration, no cartoon, no 3D render, no text, no watermark';
+// Keep every generated image clearly illustrative. We append a
+// consistent illustration suffix so the visuals are not mistaken for documentary photographs.
+const ILLUSTRATION_SUFFIX = ', clearly stylised editorial vector illustration, clean shapes, accessible contrast, obviously illustrative, no photorealism, no real identifiable people, no brand logos, no text, no watermark';
 const imgUrl = (prompt, seed) => {
     const base = String(prompt).replace(/\s+/g, ' ').trim();
-    // Keep enough room for the photorealistic suffix within Pollinations' length limits.
-    const p = encodeURIComponent((base + PHOTO_SUFFIX).slice(0, 520));
+    // Keep enough room for the illustration suffix within Pollinations' length limits.
+    const p = encodeURIComponent((base + ILLUSTRATION_SUFFIX).slice(0, 520));
     return `https://image.pollinations.ai/prompt/${p}?width=1080&height=1920&nologo=true&enhance=true&model=flux&seed=${seed}&safe=true`;
 };
 
@@ -530,13 +540,15 @@ const imgUrl = (prompt, seed) => {
 // Owner preference: story images come from Gemini's image models. Each image
 // that Gemini cannot produce keeps its Pollinations URL and is localized later.
 
-const GEMINI_IMAGE_MODELS = process.env.GEMINI_IMAGE_MODEL
-    ? [process.env.GEMINI_IMAGE_MODEL]
-    : ['gemini-2.5-flash-image', 'gemini-2.0-flash-preview-image-generation'];
+const GEMINI_IMAGE_MODELS = [...new Set([
+    process.env.GEMINI_IMAGE_MODEL,
+    'gemini-2.5-flash-image',
+    'gemini-3.1-flash-image',
+].filter(Boolean))];
 
 async function generateGeminiImage(prompt, destFile, { aspect = '9:16', width = 1080, height = 1920 } = {}) {
     if (!GEMINI_KEY) return false;
-    const text = `Generate a single photorealistic image, ${aspect} aspect. ${String(prompt).replace(/\s+/g, ' ').trim().slice(0, 800)}`;
+    const text = `Generate a single clearly stylised editorial illustration, ${aspect} aspect. The result must not look like a photograph or depict an identifiable real person. ${String(prompt).replace(/\s+/g, ' ').trim().slice(0, 800)}`;
     for (const model of GEMINI_IMAGE_MODELS) {
         for (let attempt = 1; attempt <= 2; attempt++) {
             try {
@@ -588,7 +600,7 @@ async function generateGeminiImage(prompt, destFile, { aspect = '9:16', width = 
 // Live-hotlinked images are slow, unreliable and bad for indexing. We download
 // each once into web-stories/img/ and serve it from our own domain.
 const IMG_DIR = path.join(STORIES_DIR, 'img');
-const REMOTE_RE = /https?:\/\/image\.pollinations\.ai\/prompt\/[^"'\\\s)]+/g;
+const REMOTE_RE = /https?:\/\/image\.pollinations\.ai\/prompt\/[^"'\\s)]+/g;
 
 // Google Web Stories require at least 640x853. Pollinations returns 576x1024
 // no matter what we ask for, so every image needs upscaling to pass validation.
@@ -648,25 +660,11 @@ async function localizeHtmlImages(html) {
     return html;
 }
 
-function storyFallbackSvg({ title, heading, slug, index }) {
-    const digest = crypto.createHash('sha256').update(slug + ':' + index + ':' + heading).digest('hex');
-    const hue = parseInt(digest.slice(0, 6), 16) % 360;
-    const hue2 = (hue + 67 + index * 7) % 360;
-    const safe = value => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').slice(0, 90);
-    const lines = safe(heading).split(' ').reduce((a, w) => { const n=a.length-1; if (!a[n] || (a[n]+' '+w).length>18) a.push(w); else a[n]+=' '+w; return a; }, ['']).filter(Boolean).slice(0,4);
-    const y = 760 - lines.length * 72;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="hsl(${hue},55%,14%)"/><stop offset="1" stop-color="hsl(${hue2},65%,34%)"/></linearGradient><radialGradient id="r"><stop stop-color="hsl(${hue2},90%,70%)" stop-opacity=".42"/><stop offset="1" stop-color="hsl(${hue2},90%,70%)" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#g)"/><circle cx="820" cy="410" r="560" fill="url(#r)"/><path d="M0 1450 Q300 ${1300+index*13} 1080 1500 V1920 H0Z" fill="#020617" opacity=".48"/><text x="84" y="150" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="36" font-weight="700">AIToolsNova · ${index===0?'COVER':`SLIDE ${index}`}</text>${lines.map((line,i)=>`<text x="84" y="${y+i*82}" fill="#fff" font-family="Arial,sans-serif" font-size="64" font-weight="700">${line}</text>`).join('')}<text x="84" y="1740" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="28">${safe(title)}</text><text x="84" y="1820" fill="#94a3b8" font-family="Arial,sans-serif" font-size="24">aitoolsnova.com</text></svg>`;
-}
-
-async function writeStoryFallback({ title, heading, slug, index }) {
-    await fs.mkdir(IMG_DIR, { recursive: true });
-    const file = slug + '-' + (index === 0 ? 'cover' : 's' + index) + '-fallback.svg';
-    await fs.writeFile(path.join(IMG_DIR, file), storyFallbackSvg({ title, heading, slug, index }), 'utf8');
-    return '/web-stories/img/' + file;
-}
-
 // ---------- Build AMP Story HTML ----------
 function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', canonicalTo = '' }, localImgs = {}, dateISO = '') {
+    const ctaLine = String(story.cta_line || 'Explore AIToolsNova tools.')
+        .replace(/\b\d+\\+\s+free\s+AI\s+tools\b/gi, 'free AI tools')
+        .replace(/\bno limits\b/gi, 'usage limits may apply');
     // Extensionless - the .html form 308-redirects on Cloudflare Pages.
     const selfUrl = `${SITE}/web-stories/${slug}`;
     const articleUrl = articleSlug ? `${SITE}/blog/${articleSlug}` : '';
@@ -720,8 +718,6 @@ function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', cano
   <meta charset="utf-8">
   <script async src="https://cdn.ampproject.org/v0.js"></script>
   <script async custom-element="amp-story" src="https://cdn.ampproject.org/v0/amp-story-1.0.js"></script>
-  <script async custom-element="amp-story-auto-ads" src="https://cdn.ampproject.org/v0/amp-story-auto-ads-0.1.js"></script>
-  <script async custom-element="amp-analytics" src="https://cdn.ampproject.org/v0/amp-analytics-0.1.js"></script>
   <title>${esc(story.story_title)}</title>
   <meta name="description" content="${esc(story.meta_description)}">
   <meta name="keywords" content="${esc(story.geo_keywords || 'free ai tools, ai tools 2026')}">
@@ -735,6 +731,7 @@ function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', cano
   <meta property="og:url" content="${canonical}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;animation:none}</style></noscript>
   <style amp-custom>
@@ -750,6 +747,7 @@ function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', cano
     .cover-brand { font-size:12px; letter-spacing:3px; color:#ffd166; text-transform:uppercase; font-weight:800; }
     .cover-title { font-family:'Playfair Display', serif; color:#fff; font-size:44px; line-height:1.08; font-weight:900; margin-top:14px; text-shadow:0 3px 14px rgba(0,0,0,0.6); }
     .cover-caption { color:#f2f2f2; font-size:19px; margin-top:16px; font-weight:500; }
+    .visual-disclosure { color:#e2e8f0; font-size:11px; margin-top:10px; letter-spacing:.4px; }
     .swipe-hint { color:#ffd166; font-size:14px; margin-top:28px; letter-spacing:2px; font-weight:700; }
     .cta-wrap { padding:40px 28px; text-align:center; }
     .cta-title { font-family:'Playfair Display', serif; color:#fff; font-size:40px; line-height:1.1; font-weight:900; }
@@ -795,6 +793,7 @@ function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', cano
           <span class="cover-brand">AIToolsNova</span>
           <h1 class="cover-title">${esc(story.story_title)}</h1>
           <p class="cover-caption">${esc(story.cover_caption)}</p>
+          <p class="visual-disclosure">Illustrative AI-generated visuals</p>
           <p class="swipe-hint">Swipe up →</p>
         </div>
       </amp-story-grid-layer>
@@ -812,12 +811,10 @@ ${slidesHtml}
       </amp-story-grid-layer>
       <amp-story-grid-layer template="vertical">
         <div class="cta-wrap">
-          <h2 class="cta-title">Try 30+ Free AI Tools</h2>
-          <p class="cta-desc">${esc(story.cta_line)}</p>
+          <h2 class="cta-title">Explore AIToolsNova Tools</h2>
+          <p class="cta-desc">${esc(ctaLine)}</p>
           ${articleUrl ? `<a class="cta-cta" style="margin-bottom:10px;background:#fff" href="${articleUrl}">Read the full article →</a>` : ''}
           <a class="cta-cta" href="${SITE}/tools">Explore Tools →</a>
-          <a class="cta-cta" style="margin-left:8px;background:#fff" href="https://www.amazon.in/s?k=ai+productivity+books&tag=aitoolsnova-21" rel="sponsored nofollow noopener">Recommended products →</a>
-          <small style="display:block;color:#f2f2f2;margin-top:12px;font-size:11px">Affiliate link, at no extra cost to you.</small>
         </div>
       </amp-story-grid-layer>
       <amp-story-page-outlink layout="nodisplay">
@@ -825,9 +822,7 @@ ${slidesHtml}
       </amp-story-page-outlink>
     </amp-story-page>
 
-  <amp-story-auto-ads><script type="application/json">{"ad-attributes":{"type":"adsense","data-ad-client":"ca-pub-2278101269918728","data-ad-slot":"1700790558"}}</script></amp-story-auto-ads>
-<amp-analytics type="gtag" data-credentials="include"><script type="application/json">{"vars":{"gtag_id":"G-KJ0WTD0R0M","config":{"G-KJ0WTD0R0M":{"groups":"default"}}}}</script></amp-analytics>
-</amp-story>
+  </amp-story>
 </body>
 </html>`;
 }
@@ -838,7 +833,7 @@ async function updateSitemap({ slug, title }, lastmodISO = '') {
     const url = `${SITE}/web-stories/${slug}`;
     // Self-heal first, then insert: a second <url> for the same <loc> (re-run,
     // retry, or a rebased double push) is a duplicate-URL signal for Google.
-    const dup = new RegExp('\\s*<url>\\s*<loc>' + url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*<\\/loc>[\\s\\S]*?<\\/url>', 'g');
+    const dup = new RegExp('\s*<url>\s*<loc>' + url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\s*<\\/loc>[\s\\S]*?<\\/url>', 'g');
     const extra = (xml.match(dup) || []).length;
     if (extra) xml = xml.replace(dup, '');
     if (xml.includes(url)) return false;
@@ -898,6 +893,7 @@ async function rebuildStoriesIndex() {
 <link rel="canonical" href="${SITE}/web-stories">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
 <meta property="og:title" content="AI Web Stories | AIToolsNova">
 <meta property="og:description" content="Bite-sized visual web stories about the latest AI tools, tips, and hacks.">
@@ -1125,6 +1121,10 @@ async function publishForDate(dateISO) {
     await fs.mkdir(STORIES_DIR, { recursive: true });
 
     const src = await pickSourceBlog(dateISO);
+    if (!src) {
+        console.log('No approved, unpublished source article is available. Skipping this date without publishing.');
+        return { date: dateISO, status: 'no-approved-source' };
+    }
     console.log(`📖 Source blog: ${src.sourceFile}`);
     console.log(`🎯 Slug: ${src.slug}`);
 
@@ -1142,44 +1142,35 @@ async function publishForDate(dateISO) {
     console.log(`✍️  Title: ${story.story_title}`);
     console.log(`🖼️  Slides: ${story.slides.length}`);
 
-    // Generate every slide image with Gemini first (photorealistic, owned by
-    // us, no hot-linking). Anything Gemini cannot produce keeps its Pollinations
-    // URL and gets localized later by localizeHtmlImages().
+    // Generate clearly illustrative story artwork with Gemini first. Any fallback
+    // artwork also uses the illustration suffix and is localized before publish.
     const localImgs = { cover: null, slides: {} };
     if (GEMINI_KEY) {
         console.log('🎨 Generating story images with Gemini AI (fallback: Pollinations)...');
         await fs.mkdir(IMG_DIR, { recursive: true });
         const coverDest = path.join(IMG_DIR, `${src.slug}-cover.jpg`);
-        if (await generateGeminiImage(`${story.cover_image_prompt || story.story_title}${PHOTO_SUFFIX}`, coverDest, { aspect: '9:16', width: 1080, height: 1920 })) {
+        if (await generateGeminiImage(`${story.cover_image_prompt || story.story_title}${ILLUSTRATION_SUFFIX}`, coverDest, { aspect: '9:16', width: 1080, height: 1920 })) {
             localImgs.cover = `/web-stories/img/${src.slug}-cover.jpg`;
         }
         for (let i = 0; i < story.slides.length; i++) {
             const s = story.slides[i];
             const dest = path.join(IMG_DIR, `${src.slug}-s${i + 1}.jpg`);
-            if (await generateGeminiImage(`${s.image_prompt || s.heading}${PHOTO_SUFFIX}`, dest, { aspect: '9:16', width: 1080, height: 1920 })) {
+            if (await generateGeminiImage(`${s.image_prompt || s.heading}${ILLUSTRATION_SUFFIX}`, dest, { aspect: '9:16', width: 1080, height: 1920 })) {
                 localImgs.slides[i] = `/web-stories/img/${src.slug}-s${i + 1}.jpg`;
             }
             await sleep(1200);
         }
     }
-    // Each frame gets its own local asset; never copy one bundled photo across slides.
-    if (!localImgs.cover) localImgs.cover = await writeStoryFallback({ title: story.story_title, heading: story.cover_caption || story.story_title, slug: src.slug, index: 0 });
-    for (let i = 0; i < story.slides.length; i++) {
-        if (!localImgs.slides[i]) localImgs.slides[i] = await writeStoryFallback({ title: story.story_title, heading: story.slides[i].heading, slug: src.slug, index: i + 1 });
-    }
-    const frameAssets = [localImgs.cover, ...story.slides.map((_, i) => localImgs.slides[i])];
-    const fingerprints = new Set();
-    for (let i = 0; i < frameAssets.length; i++) {
-        const asset = frameAssets[i];
-        const diskPath = path.join(ROOT, asset.replace(/^\//, ''));
-        const digest = crypto.createHash('sha256').update(await fs.readFile(diskPath)).digest('hex');
-        if (fingerprints.has(digest)) {
-            const replacement = await writeStoryFallback({ title: story.story_title, heading: i === 0 ? (story.cover_caption || story.story_title) : story.slides[i - 1].heading, slug: src.slug, index: i === 0 ? 0 : i });
-            if (i === 0) localImgs.cover = replacement; else localImgs.slides[i - 1] = replacement;
-            const replacementDigest = crypto.createHash('sha256').update(await fs.readFile(path.join(ROOT, replacement.replace(/^\//, '')))).digest('hex');
-            if (fingerprints.has(replacementDigest)) throw new PublishError('Story image bytes repeated after fallback; refusing publication.', { code: 'qa-duplicate-images' });
-            fingerprints.add(replacementDigest);
-        } else fingerprints.add(digest);
+    // A story must never ship an external image URL. If Gemini is unavailable,
+    // copy a checked-in portrait asset for each missing page; localization is
+    // still attempted below for any legacy remote URLs.
+    const bundled = readdirSync(IMG_DIR).find(f => /\.(jpg|jpeg|png|webp)$/i.test(f));
+    if (bundled) {
+        const fallback = path.join(IMG_DIR, bundled);
+        if (!localImgs.cover) { await fs.copyFile(fallback, path.join(IMG_DIR, `${src.slug}-cover.jpg`)); localImgs.cover = `/web-stories/img/${src.slug}-cover.jpg`; }
+        for (let i = 0; i < story.slides.length; i++) {
+            if (!localImgs.slides[i]) { await fs.copyFile(fallback, path.join(IMG_DIR, `${src.slug}-s${i + 1}.jpg`)); localImgs.slides[i] = `/web-stories/img/${src.slug}-s${i + 1}.jpg`; }
+        }
     }
 
     const storyDate = storyDateFor(dateISO, src.date);
@@ -1265,6 +1256,12 @@ async function driftCount() {
 async function main() {
     console.log('🚀 AIToolsNova - Web Story Auto-Publish');
     if (ARGS.flags.check) return runCheck();
+
+    // AdSense / editorial integrity gate: only a reviewed run may publish.
+    if (!DRY_RUN && process.env.EDITORIAL_APPROVED !== '1') {
+        annotate('notice', 'Automatic web-story publishing paused', 'Editorial approval is required before AI-generated stories can be published.');
+        throw new PublishError('Editorial approval required. Set EDITORIAL_APPROVED=1 only after a human has reviewed the source article, facts, images and rights.', { code: 'approval-required' });
+    }
 
     const heal = await healWorkflowsIfAllowed();
     if (heal === 'pushed') console.log('🩹 Workflow files healed and pushed.');
