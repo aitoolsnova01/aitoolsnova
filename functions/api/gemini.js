@@ -7,14 +7,13 @@
 //  - Higher max tokens for long-form tools (writer/resume)
 //  - CORS for same-site + preview; OPTIONS preflight
 //  - Light per-IP rate limit (in-memory, best-effort on Workers)
-//  - Provider order: Gemini (model chain) → Groq (model chain)
-//    → DeepSeek → Cloudflare Workers AI
+//  - Provider order: Cloudflare Workers AI binding → Gemini → Groq → DeepSeek
 //  - EVERY provider/model call is isolated in try/catch: a
 //    timeout, DNS failure, invalid model or network exception on
 //    one call can never abort the whole request — the next
 //    model/provider is always tried
 //  - Gemini model fallback chain: env.GEMINI_MODEL (if set) →
-//    gemini-2.5-flash → gemini-2.0-flash → gemini-flash-latest
+//    gemini-3.8-flash → gemini-3.5-flash → gemini-3.5-flash-lite
 //  - Abort/timeouts so hung providers don't stall the user
 //  - Language mirroring for UK/US/CA/global visitors
 //  - Errors sanitized: keys, bearer tokens and secrets redacted
@@ -93,7 +92,24 @@ You are a YouTube growth strategist.
 
   code: `${BASE_RULES}
 
-You are a senior software engineer. Prefer correct, modern, secure code. Explain briefly, then give the code. Call out edge cases.`,
+You are a senior software engineer and debugging partner.
+- Identify the task, language, assumptions and missing context before writing code.
+- Prefer secure, maintainable, current patterns and minimal dependencies.
+- For debugging, explain the likely cause, then provide a focused fix and a way to verify it.
+- For generated code, include the complete relevant snippet, required setup and a small test/example where useful.
+- Never claim that code was executed, compiled, benchmarked or security-audited unless that actually happened.
+- Flag secrets, injection risks, unsafe input handling and production-readiness concerns.
+- Do not invent APIs, package names or configuration options; state uncertainty clearly.`,
+  
+  summarizer: `${BASE_RULES}
+
+You are a careful editor summarizing user-provided source text.
+- Summarize only the text supplied by the user; do not add outside facts or invented context.
+- Preserve names, dates, numbers, conditions, exceptions, uncertainty and important caveats.
+- Separate facts stated in the source from any interpretation.
+- If the source is incomplete or ambiguous, say what cannot be concluded.
+- Follow the requested format and length; use clear headings or bullets when useful.
+- Do not claim to have read an attachment or webpage unless its content is actually included.`,
 };
 
 function pickPrompt(tool) {
@@ -102,7 +118,8 @@ function pickPrompt(tool) {
 
 function maxTokensFor(tool) {
   const t = String(tool || '').toLowerCase();
-  if (t === 'writer' || t === 'resume') return 3200;
+  if (t === 'writer' || t === 'resume' || t === 'code') return 3200;
+  if (t === 'summarizer') return 2600;
   if (t === 'youtube' || t === 'seo') return 2000;
   return 1800;
 }
@@ -127,6 +144,20 @@ function rateLimit(ip, limit = 40, windowMs = 60_000) {
   return row.n <= limit;
 }
 
+// Prefer Cloudflare's shared Rate Limiting binding when configured. The
+// in-memory limiter remains a best-effort fallback for environments without it.
+async function enforceRateLimit(ip, env) {
+  if (env.API_LIMITER && typeof env.API_LIMITER.limit === 'function') {
+    try {
+      const result = await env.API_LIMITER.limit({ key: ip });
+      return result?.success === true;
+    } catch (e) {
+      console.error('API_LIMITER unavailable; using isolate-local fallback:', classifyError(e));
+    }
+  }
+  return rateLimit(ip, 30, 60_000);
+}
+
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
   // Allow production + Cloudflare Pages preview hosts; block random sites.
@@ -135,8 +166,9 @@ function corsHeaders(request) {
   let allow = !origin || origin === 'https://aitoolsnova.com' || origin === 'https://www.aitoolsnova.com';
   if (!allow && origin) {
     try {
-      const host = new URL(origin).host || '';
-      allow = /\.pages\.dev$/i.test(host) || /\.e2b\.app$/i.test(host);
+      const parsed = new URL(origin);
+      const host = parsed.hostname.toLowerCase();
+      allow = parsed.protocol === 'https:' && (host === 'aitoolsnova.pages.dev' || host.endsWith('.aitoolsnova.pages.dev'));
     } catch {
       allow = false;
     }
@@ -223,20 +255,35 @@ export async function onRequest(context) {
     return json({ error: 'Method not allowed' }, 405, request);
   }
 
-  const ip =
-    request.headers.get('CF-Connecting-IP') ||
-    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
-    'unknown';
+  // CF-Connecting-IP is set by Cloudflare. Do not trust client-supplied X-Forwarded-For.
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
 
-  if (!rateLimit(ip, 45, 60_000)) {
+  if (!(await enforceRateLimit(ip, env))) {
     return json({ error: 'Too many requests. Please wait a minute and try again.' }, 429, request);
   }
 
   try {
-    const body = await request.json();
+    const contentType = request.headers.get('Content-Type') || '';
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
+      return json({ error: 'Content-Type must be application/json.' }, 415, request);
+    }
+    const declaredLength = Number(request.headers.get('Content-Length') || 0);
+    if (declaredLength > 32_768) return json({ error: 'Request too large (max 32 KB).' }, 413, request);
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 32_768) {
+      return json({ error: 'Request too large (max 32 KB).' }, 413, request);
+    }
+    let body;
+    try { body = JSON.parse(rawBody); } catch { return json({ error: 'Invalid JSON body.' }, 400, request); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return json({ error: 'Request body must be a JSON object.' }, 400, request);
+    }
     const message = String(body.message || body.prompt || '').trim();
-    const tool = body.tool || 'chat';
-    const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
+    const requestedTool = String(body.tool || 'chat').toLowerCase();
+    const tool = Object.prototype.hasOwnProperty.call(TOOL_PROMPTS, requestedTool) ? requestedTool : 'chat';
+    const history = Array.isArray(body.history) ? body.history.slice(-10).filter((m) =>
+      m && typeof m === 'object' && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string'
+    ).map((m) => ({ role: m.role, content: m.content.slice(0, 3000) })) : [];
 
     if (!message) return json({ error: 'Message is required' }, 400, request);
     if (message.length > 12000) {
@@ -276,7 +323,7 @@ export async function onRequest(context) {
     // 404/timeout while the pinned models still answer).
     const geminiChain = [
       ...new Set(
-        [env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest']
+        [env.GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']
           .filter(Boolean)
           .map((m) => String(m).trim())
           .filter(Boolean)
@@ -308,7 +355,6 @@ export async function onRequest(context) {
         env.CLOUDFLARE_MODEL,
         '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
         '@cf/meta/llama-3.1-8b-instruct-fast',
-        '@cf/meta/llama-3.1-8b-instruct',
       ].filter(Boolean);
       let lastErr = 'No model succeeded';
       for (const model of [...new Set(models)]) {
@@ -365,7 +411,7 @@ export async function onRequest(context) {
         method: 'POST',
         headers: { Authorization: `Bearer ${deepseekKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'deepseek-chat',
+          model: env.DEEPSEEK_MODEL || 'deepseek-flash',
           messages,
           temperature: 0.35,
           max_tokens,
@@ -436,8 +482,8 @@ export async function onRequest(context) {
 
     // 0) Cloudflare Workers AI native binding (env.AI) — tried FIRST. It needs
     //    no external API key and runs inside this account, so it keeps the site
-    //    tools AND the daily auto-publish alive even if Gemini/Groq/DeepSeek
-    //    keys are missing, revoked or rate-limited.
+    //    tools and human-approved publishing workflows alive even if optional
+    //    Gemini/Groq/DeepSeek keys are missing, revoked or rate-limited.
     {
       const cloudflare = await tryCall(() => callCloudflare());
       if (cloudflare.ok) return json({ reply: cloudflare.reply, provider: cloudflare.provider || 'cloudflare' }, 200, request);

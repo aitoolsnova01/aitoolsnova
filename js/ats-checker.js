@@ -163,10 +163,10 @@
     var score = Math.round(100 * gotTotal / maxTotal);
 
     var grade =
-      score >= 80 ? 'Strong heuristic result — review the suggestions below.' :
-      score >= 65 ? 'Moderate heuristic result — review the suggested improvements.' :
-      score >= 50 ? 'Developing heuristic result — address the main gaps below.' :
-      'Needs review — use the checklist below to improve clarity and structure.';
+      score >= 80 ? 'Strong checklist coverage — this is not a prediction of an employer ATS result.' :
+      score >= 65 ? 'Good checklist coverage — review the suggestions and the actual job requirements.' :
+      score >= 50 ? 'Several checklist items need attention — review the suggestions below.' :
+      'Many checklist items are missing — review the suggestions below.';
 
     return {
       score: score,

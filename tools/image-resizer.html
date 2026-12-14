@@ -9,7 +9,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Image Resizer - Free Online Image Resizing Tool</title>
-    <meta name="description" content="Resize any image to your desired dimensions with our free Image Resizer. Perfect for social media, websites, and presentations. No signup required." />
+    <meta name="description" content="Resize JPG, PNG and WebP images in your browser. Output dimensions are limited to 4,096 pixels per side and 16 megapixels." />
     <meta name="keywords" content="image resizer, resize image, image dimensions, social media image, photo resizer" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#4F46E5" />
@@ -44,16 +44,8 @@
     </script>
 
     
-    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
     <link rel="dns-prefetch" href="https://www.google-analytics.com">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2278101269918728" crossorigin="anonymous"></script>
-    <script>
-      (adsbygoogle = window.adsbygoogle || []).push({
-        google_ad_client: "ca-pub-2278101269918728",
-        enable_page_level_ads: true
-      });
-    </script>
     <script src="/js/consent.js?v=20260819c"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ0WTD0R0M"></script>
     <script>
@@ -104,7 +96,7 @@
         <section class="tool-hero">
             <div class="container">
                 <h1>📐 Image Resizer</h1>
-                <p>Resize any image to your desired dimensions quickly — completely free.</p>
+                <p>Resize supported images within the 4,096-pixel and 16-megapixel output limits.</p>
             </div>
         </section>
 
@@ -114,7 +106,7 @@
                     <div class="drop-zone" id="dropZone">
                         <p style="font-size:2.5rem;margin-bottom:8px;">🖼️</p>
                         <p><strong>Click to upload</strong> or drag &amp; drop</p>
-                        <input type="file" id="fileInput" accept="image/*">
+                        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
                         <div><label for="widthInput">Width (px)</label><input type="number" id="widthInput" value="800" min="10" max="5000"></div>
@@ -135,10 +127,10 @@
             <div class="container">
 
                 <h2>What is Image Resizer?</h2>
-                <p><strong>Image Resizer</strong> is a free online tool that lets you resize images to any dimensions you need. Whether you're preparing images for social media, websites, presentations, or print, our Image Resizer makes it easy to get the perfect size.</p>
+                <p><strong>Image Resizer</strong> is a free online tool that lets you resize images within the supported pixel and file-size limits. Whether you're preparing images for social media, websites, presentations, or print, our Image Resizer makes it easy to get the perfect size.</p>
 
                 <div class="highlight-box">
-                    <p><strong>💡 Key Feature:</strong> Resize images to exact pixel dimensions, maintain aspect ratio, and download instantly — completely free.</p>
+                    <p><strong>💡 Key Feature:</strong> Resize images to exact pixel dimensions, set output dimensions, and download instantly — free to use at present.</p>
                 </div>
 
                 <h2>How to Use Image Resizer</h2>
@@ -154,7 +146,7 @@
                     <li><strong>Perfect for Social Media:</strong> Resize images for Instagram, Facebook, Twitter, and more.</li>
                     <li><strong>Website Optimization:</strong> Create images in the exact dimensions needed for your site.</li>
                     <li><strong>Print Ready:</strong> Resize images for printing at any size.</li>
-                    <li><strong>100% Free:</strong> No limits, no signup, no hidden charges.</li>
+                    <li><strong>free to use:</strong> usage limits may apply, no signup, no hidden charges.</li>
                 </ul>
 
                 <h2>Example Use Cases</h2>
@@ -169,7 +161,7 @@
 
                 <div class="faq-box">
                     <h4>Q1: Is Image Resizer free?</h4>
-                    <p>Yes, Image Resizer is completely free with no limits.</p>
+                    <p>Yes, Image Resizer is free to use; usage limits may vary by tool.</p>
                 </div>
 
                 <div class="faq-box">
@@ -194,7 +186,7 @@
                     <ul>
                         <li><a href="image-compressor">Image Compressor</a></li>
                         <li><a href="image-converter">Image Converter</a></li>
-                        <li><a href="background-remover">Background Remover</a></li>
+                        
                         <li><a href="../tools">View All Tools →</a></li>
                     </ul>
                 </div>
@@ -215,7 +207,7 @@
             <div class="container">
                 <div style="max-width:780px;margin:auto;padding:30px;text-align:center;background:rgba(255,255,255,.06);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);border-radius:24px;">
                     <h2 style="color:#fff;font-size:clamp(1.8rem,3vw,2.4rem);margin-bottom:10px;">❤️ Support AIToolsNova</h2>
-                    <p style="color:rgba(255,255,255,.8);max-width:550px;margin:0 auto 20px;">Help us keep every tool free forever.</p>
+                    <p style="color:rgba(255,255,255,.8);max-width:550px;margin:0 auto 20px;">Help support hosting, maintenance and continued improvements.</p>
                     <a href="https://paypal.me/mohd0787" target="_blank" rel="noopener noreferrer" class="tool-btn" style="background:#fff;color:var(--primary);box-shadow:0 8px 20px rgba(0,0,0,.1);">Donate with PayPal</a>
                 </div>
             </div>
@@ -322,7 +314,8 @@
             fileInput.addEventListener('change', e => { if(e.target.files.length) handleFile(e.target.files[0]); });
 
             function handleFile(file) {
-                if(!file.type.startsWith('image/')) return alert('Please upload an image.');
+                if (!(/^image\/(jpeg|png|webp)$/i.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name || ''))) return alert('Upload a JPG, PNG or WebP image.');
+                if (file.size > 15 * 1024 * 1024) return alert('Maximum image size is 15 MB.');
                 currentFile = file;
                 const reader = new FileReader();
                 reader.onload = e => { previewImg.src = e.target.result; previewArea.classList.add('show'); };
@@ -331,17 +324,25 @@
 
             resizeBtn.addEventListener('click', function() {
                 if(!currentFile) return alert('Upload an image first.');
-                const w = parseInt(widthInput.value) || 800;
-                const h = parseInt(heightInput.value) || 600;
+                const w = parseInt(widthInput.value, 10);
+                const h = parseInt(heightInput.value, 10);
+                if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 4096 || h > 4096 || w * h > 16777216) {
+                    return alert('Enter width and height from 1 to 4096 pixels, with a maximum of 16 megapixels.');
+                }
                 const canvas = document.createElement('canvas');
                 canvas.width = w; canvas.height = h;
                 const ctx = canvas.getContext('2d');
                 const img = new Image();
                 img.onload = function() {
+                    if (img.width > 6000 || img.height > 6000 || img.width * img.height > 25000000) {
+                        alert('Image dimensions exceed the 6,000 px per side or 25-megapixel limit.');
+                        return;
+                    }
                     ctx.drawImage(img, 0, 0, w, h);
                     const link = document.createElement('a');
-                    link.download = 'resized_' + currentFile.name;
-                    link.href = canvas.toDataURL('image/jpeg', 0.92);
+                    const ext = currentFile.type === 'image/png' ? 'png' : 'jpg';
+                    link.download = 'resized_' + currentFile.name.replace(/\.[^.]+$/, '') + '.' + ext;
+                    link.href = canvas.toDataURL(currentFile.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.92);
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);

@@ -57,12 +57,6 @@
   Cache-Control: no-store, max-age=0
   Access-Control-Allow-Origin: *
 
-# ---- Background Remover needs cross-origin isolation for multithreaded WASM ----
-# 'credentialless' keeps third-party scripts (AdSense, GA) working, unlike
-# 'require-corp' which would break them.
-/tools/background-remover*
-  Cross-Origin-Embedder-Policy: credentialless
-  Cross-Origin-Opener-Policy: same-origin
 
 /blog/img/*
   Cache-Control: public, max-age=31536000, immutable

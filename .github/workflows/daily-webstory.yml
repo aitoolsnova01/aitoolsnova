@@ -1,6 +1,7 @@
-name: Web Story Auto-Publish (daily)
+name: Daily Reviewed Web Story Publish
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Daily schedule publishes one story only from the reviewed-source allowlist. Manual runs still require explicit editorial approval.
 # Same anti-"green-but-empty" policy as daily-blog.yml, plus the fix for the
 # specific reason this job was RED every day since it existed:
 #
@@ -14,20 +15,13 @@ name: Web Story Auto-Publish (daily)
 # content commit, the generator only touches .github/workflows when a
 # WORKFLOW_PAT secret exists, and the last step verifies origin/main.
 #
-# A story is derived from the newest article, and this job NO LONGER writes the
-# blog on its own (AUTO_BLOG_FALLBACK=0). It used to: "today's blog is missing"
-# is normal 85 minutes before the blog job runs, so both jobs generated the same
-# day's article and both pushes survived the rebase -> one post, listed twice,
-# same timestamp. blog/ belongs to the blog job; a genuine multi-day outage is
-# caught by that job's own --backfill=2.
-#
-# Stories also stopped copying the article URL tail (/web-stories/<article-slug>)
-# and the article's date: both are fixed in scripts/generate-webstory.mjs.
+# Stories are selected only from scripts/story-approved-sources.json. When the
+# reviewed queue is empty, the scheduled run exits cleanly without a duplicate.
 # ─────────────────────────────────────────────────────────────────────────────
 
 on:
   schedule:
-    - cron: '45 6,16 * * *'      # 06:45 + 16:45 UTC, away from the :00 queue
+    - cron: '30 2 * * *' # 08:00 Asia/Kolkata
   workflow_dispatch:
     inputs:
       backfill:
@@ -38,6 +32,11 @@ on:
         description: 'Publish for one specific date (YYYY-MM-DD, optional)'
         required: false
         default: ''
+      editorial_approved:
+        description: 'I have reviewed the source article, facts, images and rights and approve this story'
+        type: boolean
+        required: true
+        default: false
       dry_run:
         description: 'Generate but do not commit/push'
         type: boolean
@@ -48,8 +47,7 @@ permissions:
   contents: write
 
 concurrency:
-  # Shared with daily-blog.yml - see rule 6 there. One content writer at a time.
-  group: auto-publish-content
+  group: auto-publish-webstory
   cancel-in-progress: false
 
 jobs:
@@ -57,47 +55,57 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+      - name: Checkout without third-party Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          node --version
+          npm --version
 
       - name: Install sharp (story image upscaling; optional)
         run: npm install --no-save sharp || echo "::warning title=sharp install failed::story images stay at native size"
 
       - name: Generate and publish the story
+        id: generate
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
           WORKFLOW_PAT: ${{ secrets.WORKFLOW_PAT }}
-          BACKFILL_MAX: ${{ github.event.inputs.backfill || '2' }}
+          BACKFILL_MAX: ${{ github.event_name == 'schedule' && '0' || github.event.inputs.backfill || '2' }}
           PUBLISH_DATE: ${{ github.event.inputs.date }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
+          EDITORIAL_APPROVED: ${{ github.event_name == 'schedule' && '1' || (github.event.inputs.editorial_approved == 'true' && '1' || '0') }}
           SKIP_AUTO_PUBLISH: '1'
-          # The blog job owns blog/; this job only ever writes web-stories/.
           AUTO_BLOG_FALLBACK: '0'
-          # A story canonicalizes to its article whenever the AI kept the
-          # article headline (auto). `always` = every story, `self` = old way.
-          STORY_CANONICAL: 'auto'
-        run: node scripts/generate-webstory.mjs --backfill="${BACKFILL_MAX:-2}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"}
+        run: |
+          set -euo pipefail
+          node scripts/generate-webstory.mjs --backfill="${BACKFILL_MAX:-0}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"} 2>&1 | tee /tmp/webstory.log
+          if grep -q "No approved, unpublished source article is available" /tmp/webstory.log; then
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=No reviewed story source::No approved, unpublished source article remains. No duplicate story was created."
+          else
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Keep RSS feed untouched
-        # This workflow publishes stories only. Blog Auto-Publish owns feed.xml.
-        run: echo 'RSS is rebuilt by the blog workflow when blog content changes.'
-
-      - name: Commit and push (index-safe, workflow paths excluded)
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+      - name: Commit and push (index-safe, authenticated)
+        if: ${{ steps.generate.outputs.published == 'true' && github.event.inputs.dry_run != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_PAT: ${{ secrets.WORKFLOW_PAT }}
         run: |
           set -euo pipefail
           git config user.name  "AIToolsNova Bot"
           git config user.email "bot@aitoolsnova.com"
           git reset -q
-          git add -A -- web-stories web-stories.html blogs.html sitemap.xml feed.xml \
+          git add -A -- web-stories web-stories.html blog blogs.html sitemap.xml \
                         scripts/publish-log.json scripts/topic-history.json publish-status.json 2>/dev/null || true
           git reset -q -- .github/workflows 2>/dev/null || true
           if git diff --staged --quiet; then
@@ -105,20 +113,34 @@ jobs:
             exit 0
           fi
           git commit -qm "content(webstory): auto-publish $(date -u +%Y-%m-%d)"
+          GH_AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          PAT_AUTH=""
+          if [ -n "$WORKFLOW_PAT" ]; then
+            PAT_AUTH="$(printf 'x-access-token:%s' "$WORKFLOW_PAT" | base64 -w0)"
+          fi
           for i in 1 2 3; do
-            if git push origin HEAD:refs/heads/main; then echo "Pushed."; exit 0; fi
+            if [ -n "$PAT_AUTH" ] && git -c "http.extraheader=AUTHORIZATION: basic $PAT_AUTH" push origin HEAD:refs/heads/main; then
+              echo "Pushed with repository PAT."
+              exit 0
+            fi
+            if git -c "http.extraheader=AUTHORIZATION: basic $GH_AUTH" push origin HEAD:refs/heads/main; then
+              echo "Pushed with GitHub Actions token."
+              exit 0
+            fi
             echo "push attempt $i failed - rebasing onto origin/main..."
-            git fetch --depth=50 origin main && git rebase --autostash origin/main || git rebase --abort || true
+            git -c "http.extraheader=AUTHORIZATION: basic $GH_AUTH" fetch --depth=50 origin main
+            git rebase --autostash origin/main || git rebase --abort || true
             sleep $((i*10))
           done
-          echo "::error title=Story push failed::3 push attempts failed. Check Settings -> Actions -> Workflow permissions = Read and write."
+          echo "::error title=Story push failed::3 push attempts failed. Check repository Actions permissions and the optional WORKFLOW_PAT secret."
           exit 1
 
       - name: Verify the story is really on main
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ steps.generate.outputs.published == 'true' && github.event.inputs.dry_run != 'true' }}
         run: node scripts/verify-publish.mjs --kind=webstory --max-age-days=3
 
       - name: Ping search engines
+        if: ${{ steps.generate.outputs.published == 'true' && github.event.inputs.dry_run != 'true' }}
         continue-on-error: true
         run: |
           curl -s --max-time 20 "https://www.google.com/ping?sitemap=https://aitoolsnova.com/sitemap.xml" || true

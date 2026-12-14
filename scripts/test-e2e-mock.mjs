@@ -29,7 +29,6 @@ const ledgerBackup = await readOr(LEDGER_FILE);
 const statusBackup = await readOr(STATUS_FILE);
 console.log('📦 Backups taken.');
 
-
 // Create a fetch-mock wrapper module
 const mockLoader = path.join(ROOT, 'scripts', '_mock-loader.mjs');
 await fs.writeFile(mockLoader, `
@@ -68,6 +67,16 @@ globalThis.fetch = async (url, opts) => {
             { q: 'Will it appear live?', a: 'No, mock posts are cleaned up immediately.' }
           ],
           conclusion_html: '<p>Mock conclusion paragraph 1.</p><p>Mock conclusion paragraph 2.</p>',
+          internal_links: [
+            { anchor: 'Best free AI tools', slug: 'best-free-ai-tools-2026' },
+            { anchor: 'AI productivity tools', slug: 'ai-productivity-tools' },
+            { anchor: 'AI tools for students', slug: 'ai-tools-for-students' }
+          ],
+          sources: [
+            { title: 'SEO Starter Guide', publisher: 'Google Search Central', url: 'https://developers.google.com/search/docs/fundamentals/seo-starter-guide', accessed_date: '2026-12-14' },
+            { title: 'AI Risk Management Framework', publisher: 'National Institute of Standards and Technology', url: 'https://www.nist.gov/itl/ai-risk-management-framework', accessed_date: '2026-12-14' }
+          ],
+          affiliate_picks: [],
           related_tools: ['ai-chat.html','ai-writer.html','ai-image-generator.html','youtube-kit.html'],
           related_blogs: ['best-free-ai-tools-2026.html','top-100-ai-tools-2026.html','ai-productivity-tools.html']
         })}}]
@@ -91,14 +100,7 @@ const r = spawnSync('node', ['scripts/_mock-loader.mjs'], {
     // ALLOW_DUPLICATE_DAY=1 -> attempt today's publish even when the live corpus
     // already has a post dated today, otherwise resolveDates() exits "up to
     // date" and the mock post (which the assertions verify) is never written.
-    env: {
-        ...process.env,
-        GROQ_API_KEY: 'mock-key-for-test',
-        BACKFILL_MAX: '0',
-        ALLOW_DUPLICATE_DAY: '1',
-        // Exercise generation and local bookkeeping only; never commit/push from this mock.
-        NO_PUBLISH: '1',
-    },
+    env: { ...process.env, GROQ_API_KEY: 'mock-key-for-test', BACKFILL_MAX: '0', ALLOW_DUPLICATE_DAY: '1', EDITORIAL_APPROVED: '1', SKIP_AUTO_PUBLISH: '1' },
     encoding: 'utf-8',
     cwd: ROOT
 });
@@ -121,6 +123,7 @@ if (mockFile) {
         ['Contains hero <img> tag',            content.includes('class="hero-image"')],
         ['Contains Article JSON-LD',           content.includes('"@type": "Article"')],
         ['Contains FAQPage JSON-LD',           content.includes('"@type": "FAQPage"')],
+        ['Contains source references',             content.includes('Google Search Central') && content.includes('National Institute of Standards and Technology')],
         ['Contains at least 5 H2 sections',   (content.match(/<h2>/g) || []).length >= 5],
         ['Contains all 7 mock sections',       content.includes('Section 7')],
         ['File size > 8KB',                    content.length > 8000]

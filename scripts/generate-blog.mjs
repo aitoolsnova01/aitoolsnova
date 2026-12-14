@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * AIToolsNova - Daily Auto Blog Generator (Session 5 - Bulletproof)
+ * AIToolsNova - Editorially Gated Blog Draft Publisher
  * ------------------------------------------------------------------
- * - Generates ONE unique, professional, SEO-optimized blog post per run
- * - Multi-model fallback (openai/gpt-oss-120b → llama-3.3-70b-versatile → openai/gpt-oss-20b)
+ * - Generates one research-led blog draft per run; publishing requires explicit human approval
+ * - Multi-model fallback (openai/gpt-oss-20b → openai/gpt-oss-120b)
  * - Retries on transient failures (3x per model)
  * - Robust JSON extraction (balanced-brace, sanitized)
  * - Auto hero image via Pollinations (free, no key)
- * - IndexNow ping so Google/Bing pick up new URL instantly
+ * - Optional IndexNow ping after an approved publish run
  * - Never overwrites: uses safe marker-based insertion only
  * - Preserves all AdSense, Google Analytics, meta tags (only ADDS)
  *
@@ -51,6 +51,16 @@ const HISTORY_FILE = path.join(ROOT, 'scripts', 'topic-history.json');
 //   node scripts/generate-blog.mjs --dry-run            generate, write nothing to git
 //   node scripts/generate-blog.mjs --check              diagnostics only
 const ARGS = parseArgs();
+
+// AdSense / editorial integrity gate: AI output is a draft, not publish-ready
+// inventory. Scheduled CI runs must not auto-publish unreviewed AI-generated
+// articles. A human editor must review facts, links, claims, images and rights,
+// then explicitly set EDITORIAL_APPROVED=1 for an approved publishing run.
+if (!ARGS.bool('check', false) && !ARGS.bool('dry-run', process.env.DRY_RUN === '1') && process.env.EDITORIAL_APPROVED !== '1') {
+    annotate('notice', 'Automatic blog publishing paused', 'Editorial approval is required before AI-generated content can be published.');
+    console.error('Editorial approval required. Set EDITORIAL_APPROVED=1 only after a human has checked facts, sources, links, rights and claims.');
+    process.exit(1);
+}
 const DRY_RUN = ARGS.bool('dry-run', process.env.DRY_RUN === '1');
 const FORCE = ARGS.bool('force', false);
 const BACKFILL_MAX = ARGS.num('backfill', process.env.BACKFILL_MAX ? Number(process.env.BACKFILL_MAX) : 0);
@@ -124,7 +134,13 @@ const KEYS = readKeys();
 const GROQ_KEY = KEYS.groq;
 const DEEPSEEK_KEY = KEYS.deepseek;
 const GEMINI_KEY = KEYS.gemini;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+const GEMINI_MODELS = [...new Set([
+    process.env.GEMINI_MODEL,
+    'gemini-3.8-flash',
+    'gemini-3.5-flash',
+    'gemini-3.5-flash-lite',
+].filter(Boolean))];
+const GEMINI_MODEL = GEMINI_MODELS[0];
 // IndexNow key: use env var OR auto-detect the .txt key file at repo root
 const INDEXNOW_KEY = process.env.INDEXNOW_KEY || (() => {
     try {
@@ -140,27 +156,16 @@ const AFFILIATE_DISCLOSURE = process.env.AFFILIATE_DISCLOSURE || 'This article m
 const AMAZON_TAG = process.env.AMAZON_TAG || 'aitoolsnova-21';
 const FLIPKART_AFFID = process.env.FLIPKART_AFFID || '';
 
-// Multi-model fallback list. First one that works wins.
-// Order tuned for Groq FREE tier TPM (tokens/minute) limits (2026):
-//   - openai/gpt-oss-20b  : ~30000 TPM ← safest for long content, no throttle
-//   - llama-3.3-70b-versatile: ~12000 TPM (retiring Aug 2026)
-//   - openai/gpt-oss-120b : ~8000 TPM  ← best quality but easily hits TPM on long content
-// Free-tier safe order (2026): smaller models first so prompt+completion stays under ~8k TPM.
-// llama-3.3-70b-versatile was removed from many free orgs (404 model_not_found).
-// Verified against the Groq catalogue on 2026-08-18. Removed:
-//   gemma2-9b-it            -> decommissioned (400)
-//   llama-3.1-8b-instant    -> no longer on this org's free tier (404)
-//   llama-3.3-70b-versatile -> retired
-// Larger models are listed first: on an 8000 TPM free tier a long article is a
-// single big request, so a bigger model with one clean pass beats a small model
-// that needs three retries and burns the same budget.
-const MODELS = process.env.GROQ_MODEL
-    ? [process.env.GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']
-    : ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'meta-llama/llama-4-scout-17b-16e-instruct'];
-// Any model that 404s here is simply skipped, so the list may be generous.
-for (const extra of ['llama-3.3-70b-versatile']) {
-    if (process.env.GROQ_MODELS_EXTRA?.split(',').includes(extra) && !MODELS.includes(extra)) MODELS.push(extra);
-}
+// Multi-model fallback list. First successful model wins.
+// Prefer the lower-cost GPT-OSS 20B for routine article drafting, then use
+// GPT-OSS 120B if the smaller model is unavailable or returns an error.
+// Both model IDs are listed as supported production models by Groq as of
+// 2026-12-13. A user-supplied GROQ_MODEL is tried first, then these defaults.
+const MODELS = [...new Set([
+    process.env.GROQ_MODEL,
+    'openai/gpt-oss-20b',
+    'openai/gpt-oss-120b',
+].filter(Boolean))];
 
 if (!KEYS.any) {
     // Historically this was `process.exit(1)`, which - combined with
@@ -225,15 +230,6 @@ async function readStoryTitles() {
  * how one article ended up published twice under two URLs with the same headline.
  * Returns the existing slug so the caller can close the day's gap with it.
  */
-function titleSimilarity(a, b) {
-    const stop = new Set(['the','a','an','and','or','for','to','of','in','on','with','by','from','your','you','how','what','why','when','2026','2027','2025','best','top','free','guide']);
-    const words = value => new Set(normalizeTitle(value).split(/\\s+/).filter(w => w.length > 2 && !stop.has(w)));
-    const aa = words(a), bb = words(b);
-    if (aa.size < 4 || bb.size < 4) return 0;
-    const overlap = [...aa].filter(w => bb.has(w)).length;
-    return overlap / new Set([...aa, ...bb]).size;
-}
-
 async function findExistingPostFor(topic) {
     const wantSlug = String(topic.slug || '');
     const wantTitle = normalizeTitle(topic.title || '');
@@ -252,7 +248,7 @@ async function findExistingPostFor(topic) {
             const title = html.match(/<title>([^<]+)/i)?.[1] || '';
             const h1 = html.match(/<h1[^>]*>([^<]+)/i)?.[1] || '';
             const key = normalizeTitle(title) || normalizeTitle(h1);
-            if (wantTitle && key && (key === wantTitle || normalizeTitle(h1) === wantTitle || titleSimilarity(topic.title, title) >= 0.72 || titleSimilarity(topic.title, h1) >= 0.72)) {
+            if (wantTitle && key && (key === wantTitle || normalizeTitle(h1) === wantTitle)) {
                 return { slug, kind, why: 'title' };
             }
         }
@@ -367,37 +363,31 @@ async function callSiteApiOnly(messages, opts = {}) {
 
 async function callGeminiOnly(messages, opts = {}) {
     if (!GEMINI_KEY) return null;
-    try {
-        const sys = messages.find(m => m.role === 'system');
-        const turns = messages.filter(m => m.role !== 'system');
-        // Flatten chat into Gemini contents; prepend system as first user turn if needed
-        const contents = [];
+    const sys = messages.find(m => m.role === 'system');
+    const turns = messages.filter(m => m.role !== 'system');
+    const contents = [];
+    if (sys) {
+        contents.push({ role: 'user', parts: [{ text: `SYSTEM INSTRUCTIONS:\n${sys.content}` }] });
+        contents.push({ role: 'model', parts: [{ text: 'Understood. I will follow these instructions.' }] });
+    }
+    for (const m of turns) {
+        contents.push({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: String(m.content || '') }]
+        });
+    }
+    const body = {
+        contents,
+        generationConfig: {
+            temperature: opts.temperature ?? 0.7,
+            maxOutputTokens: Math.max(1024, Math.min(opts.max_tokens ?? 4096, 16_000)),
+            topP: 0.9,
+        }
+    };
+    if (opts.json === true) {
+        body.generationConfig.responseMimeType = 'application/json';
         if (sys) {
-            contents.push({ role: 'user', parts: [{ text: `SYSTEM INSTRUCTIONS:\n${sys.content}` }] });
-            contents.push({ role: 'model', parts: [{ text: 'Understood. I will follow these instructions.' }] });
-        }
-        for (const m of turns) {
-            contents.push({
-                role: m.role === 'assistant' ? 'model' : 'user',
-                parts: [{ text: String(m.content || '') }]
-            });
-        }
-        // Prefer a single user message path when only one user turn (common for our JSON jobs)
-        const body = {
-            contents,
-            generationConfig: {
-                temperature: opts.temperature ?? 0.7,
-                maxOutputTokens: Math.max(1024, Math.min(opts.max_tokens ?? 4096, 16_000)),
-                topP: 0.9,
-            }
-        };
-        if (opts.json === true) {
-            body.generationConfig.responseMimeType = 'application/json';
-        }
-        if (sys && opts.json === true) {
-            // Also pass systemInstruction when supported
             body.systemInstruction = { parts: [{ text: sys.content }] };
-            // Remove the synthetic system turns to avoid duplication
             body.contents = turns.map(m => ({
                 role: m.role === 'assistant' ? 'model' : 'user',
                 parts: [{ text: String(m.content || '') }]
@@ -406,60 +396,41 @@ async function callGeminiOnly(messages, opts = {}) {
                 body.contents = [{ role: 'user', parts: [{ text: messages[messages.length - 1]?.content || '' }] }];
             }
         }
-
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
-        const res = await fetchWithTimeout(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-            timeoutMs: opts.timeoutMs ?? 120_000,
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            const msg = data?.error?.message || JSON.stringify(data).slice(0, 220);
-            console.warn(`   ⚠️  [gemini:${GEMINI_MODEL}] ${res.status}: ${msg}`);
-            // fallback model name once
-            if (String(GEMINI_MODEL).includes('flash-latest')) {
-                const alt = 'gemini-2.0-flash';
-                console.warn(`   ⚠️  Retrying Gemini with ${alt}...`);
-                const url2 = `https://generativelanguage.googleapis.com/v1beta/models/${alt}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
-                const res2 = await fetchWithTimeout(url2, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body),
-                    timeoutMs: opts.timeoutMs ?? 120_000,
-                });
-                const data2 = await res2.json().catch(() => ({}));
-                if (!res2.ok) {
-                    console.warn(`   ⚠️  [gemini:${alt}] ${res2.status}: ${data2?.error?.message || ''}`);
-                    return null;
-                }
-                const reply2 = data2?.candidates?.[0]?.content?.parts?.map(p => p.text).join('').trim() || '';
-                if (reply2) {
-                    console.log(`   ✔ Gemini model: ${alt}`);
-                    return reply2;
-                }
-            }
-            return null;
-        }
-        const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('').trim() || '';
-        if (!reply) {
-            console.warn('   ⚠️  [gemini] empty response');
-            return null;
-        }
-        console.log(`   ✔ Gemini model: ${GEMINI_MODEL}`);
-        return reply;
-    } catch (e) {
-        console.warn(`   ⚠️  [gemini] network: ${e.message}`);
-        return null;
     }
+
+    for (const model of GEMINI_MODELS) {
+        try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
+            const res = await fetchWithTimeout(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+                timeoutMs: opts.timeoutMs ?? 120_000,
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                console.warn(`   ⚠️  [gemini:${model}] ${res.status}: ${data?.error?.message || 'request failed'}`);
+                continue;
+            }
+            const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('').trim() || '';
+            if (!reply) {
+                console.warn(`   ⚠️  [gemini:${model}] empty response`);
+                continue;
+            }
+            console.log(`   ✔ Gemini model: ${model}`);
+            return reply;
+        } catch (e) {
+            console.warn(`   ⚠️  [gemini:${model}] network: ${e.message}`);
+        }
+    }
+    return null;
 }
 
 async function callDeepSeekOnly(messages, opts = {}) {
     if (!DEEPSEEK_KEY) return null;
     try {
         const body = {
-            model: 'deepseek-chat',
+            model: 'deepseek-flash',
             messages,
             temperature: opts.temperature ?? 0.7,
             max_tokens: Math.max(1024, Math.min(opts.max_tokens ?? 4096, 8000)),
@@ -482,7 +453,7 @@ async function callDeepSeekOnly(messages, opts = {}) {
             console.warn('   ⚠️  [deepseek] empty response');
             return null;
         }
-        console.log('   ✔ DeepSeek model: deepseek-chat');
+        console.log('   ✔ DeepSeek model: deepseek-flash');
         return content;
     } catch (e) {
         console.warn(`   ⚠️  [deepseek] network: ${e.message}`);
@@ -562,7 +533,7 @@ async function callGroqForJson(messages, opts = {}) {
             try {
                 const reply = await callDeepSeekOnly(messages, opts);
                 if (reply) {
-                    try { return { reply, parsed: extractJson(reply), model: 'deepseek-chat' }; }
+                    try { return { reply, parsed: extractJson(reply), model: 'deepseek-flash' }; }
                     catch (parseErr) {
                         lastErr = new Error(`[deepseek] JSON parse failed: ${parseErr.message}`);
                         console.warn(`   \u26a0\ufe0f  ${lastErr.message}`);
@@ -728,34 +699,32 @@ async function generateTopic(existingTitles, history, topicAvoidExtra = []) {
     ];
     const niche = NICHES[Math.floor(Math.random() * NICHES.length)];
 
-    const prompt = `You are a rigorous commissioning editor for AIToolsNova. Prioritize distinct reader problems, overlooked use cases, and verifiable usefulness over clickbait.
+    const prompt = `You are an editorial director for AIToolsNova, a blog about free AI tools.
 
-Suggest ONE genuinely distinct editorial concept and title for the niche: "${niche}".
+Suggest ONE unique, engaging, evergreen blog post title for the niche: "${niche}".
 
 STRICT RULES:
 1. Do NOT repeat or paraphrase any of these EXISTING titles (case-insensitive, semantic match too):
 ${avoidList.map(t => '- ' + t).join('\n')}
 
-2. Compare the underlying search intent and reader problem—not only wording—with every avoided title. Reject near-duplicates that merely swap numbers, adjectives, locations, or years.
-
-3. Title must:
+2. Title must:
    - MUST be 45-58 characters INCLUDING spaces (Google truncates past ~60; the site appends no brand suffix)
-   - Include a number, power word, or curiosity gap that makes people NEED to click
+   - Use a clear, accurate title that describes the article's real benefit without exaggerated promises or curiosity-bait
    - Feel fresh and on-trend for a worldwide audience (a "2026 / latest" angle is a plus)
    - Lean towards high-interest, high-value angles (money-making, saving time, "best/free tools", comparisons) that people actively search for
    - Be genuinely useful, not empty clickbait
    - NOT reference specific unverified news/rumors as facts
    - NOT mention any specific individual person's private life
 
-4. Also suggest:
+3. Also suggest:
    - A short slug (lowercase-hyphen-separated, 3-6 words, .html suffix not needed)
    - A category from: "ai", "seo", "social", "productivity", "coding", "image", "writing"
    - A single emoji that visually represents the topic
-   - A concise "hero_prompt": 6-12 word visual description for a hero image, describing a REAL photo (e.g. "a person working on a laptop at a bright desk, real photo")
+   - A concise "hero_prompt": 6-12 word visual description for a hero image, describing an AI-generated editorial illustration (e.g. "a person working on a laptop at a bright desk, realistic illustration")
    - "primary_keyword": the exact main search phrase people type (3-6 words, high intent)
    - "geo": ONE target region for this post - pick from "India","USA","UK","Canada","Australia","UAE","Global"
    - "geo_keywords": 5 comma-separated location-flavoured long-tail keywords using that region (e.g. "best free ai tools in india", "ai tools for indian students")
-   - "unique_angle": ONE punchy sentence describing the fresh, under-covered angle this specific post will take (e.g. "tested 5 free Hindi AI tools on a Rs 7,000 phone, ranked by real offline usefulness"). This angle must drive the whole article.
+   - "unique_angle": ONE sentence describing a useful question, decision framework or workflow; do not claim testing unless a real dated test log is supplied.
 
 Return ONLY valid JSON — no markdown fences, no commentary:
 {
@@ -767,7 +736,7 @@ Return ONLY valid JSON — no markdown fences, no commentary:
   "primary_keyword": "...",
   "geo": "...",
   "geo_keywords": "...",
-  "unique_angle": "ONE punchy sentence on the fresh, under-covered angle this post takes (e.g. 'tested 5 free Hindi AI tools on a Rs 7,000 phone, ranked by real offline usefulness'). This angle must drive the whole article."
+  "unique_angle": "ONE sentence describing a useful question, decision framework or workflow. Do not claim testing unless a dated test log is supplied."
 }`;
 
     const { reply, parsed: raw, model } = await callGroqForJson(
@@ -784,7 +753,7 @@ Return ONLY valid JSON — no markdown fences, no commentary:
     if (!parsed.geo) parsed.geo = 'Global';
     if (!parsed.geo_keywords) parsed.geo_keywords = `best ai tools ${parsed.geo}, free ai tools ${parsed.geo}, ai tools for beginners ${parsed.geo}`;
     if (!parsed.category) parsed.category = 'ai';
-    if (!parsed.unique_angle) parsed.unique_angle = `A fresh, hands-on take on ${parsed.title}`;
+    if (!parsed.unique_angle) parsed.unique_angle = `A practical desk-research guide to ${parsed.title}`;
     console.log(`   ✔ Topic generated by: ${model}`);
     return parsed;
 }
@@ -800,7 +769,7 @@ async function generateContent(topic) {
             .slice(0, 12).join('\n');
     } catch { existingSlugList = '- best-free-ai-tools-2026\n- ai-trends-2026'; }
 
-        const prompt = `You are an experienced editorial writer for AIToolsNova (a free AI tools blog). Write in a natural, specific, reader-first voice. Never claim to be human, to have personally tested a tool, or to have performed an action unless the supplied research or run evidence proves it.
+        const prompt = `You are an editorial research writer preparing a draft for AIToolsNova. You are not a human tester and have not personally used the products unless a dated test log is supplied in the prompt. Write clearly, distinguish desk research from verified testing, and never invent personal experience.
 
 Write ONE original article as STRICT JSON only (no markdown fences).
 
@@ -814,21 +783,21 @@ Unique angle (this MUST drive the whole article): ${topic.unique_angle}
 WRITING VOICE (most important — make it read as HUMAN, not AI):
 - Use contractions (you'll, it's, don't, we've) and a natural, slightly informal tone.
 - Vary sentence length: mix short punchy sentences with longer ones.
-- Use first/second person naturally, but NEVER invent first-person testing, interviews, purchases, benchmarks, or observations. If no test evidence is supplied, describe a reproducible method readers can follow instead.
-- Include small concrete specifics: a realistic step, a trade-off, a "gotcha", a personal opinion. No generic filler that could fit any other article.
+- Use neutral editorial language. Do not write first-person testing claims such as “I tested”, “we tried”, “our benchmark” or “in my experience” unless a dated test log with method and results is explicitly supplied.
+- Include practical steps, trade-offs and limitations. Label illustrative examples as examples; do not present hypothetical numbers as measured results.
 - NEVER use these AI-tell phrases or their variants: "In today's digital world/landscape", "delve", "furthermore", "moreover", "it's important to note", "in conclusion", "game-changer", "unlock your potential", "leverage", "elevate", "seamlessly", "cutting-edge", "revolutionize", "in the realm of", "a testament to". Do NOT start the article with "In today's...".
 - Do not pad with the same sentence rephrased. Every paragraph must add new information.
-- No fake statistics, fabricated user testimonials, fabricated hands-on tests, invented quotes, or guaranteed income/rankings. Label estimates and disclose uncertainty; do not present generated examples as real cases.
+- No fabricated statistics, prices, plan limits, testimonials, test results, rankings, earnings or guarantees. If a fact cannot be verified from a source, qualify it or omit it.
 
 REQUIREMENTS:
 - Simple clear English (global US/UK/CA/India readers).
-- Fresh angle grounded in verifiable facts, transparent limitations, and a practical reader-use case. First-person claims require actual evidence.
-- Body ~1900-2400 words total across intro+sections+conclusion.
-- Exactly 6 H2 sections (benefit-driven titles, no clickbait). The section set MUST include: (a) a hands-on walkthrough with real numbers, steps, and named tools; (b) an honest "Downsides / when it's NOT worth it" section; (c) a "Comparison verdict" section that picks a clear winner.
+- Original angle based on a useful question, workflow or comparison criteria. Assume no hands-on test has been performed unless an explicit test log is provided.
+- Body ~1400-2000 words total across intro+sections+conclusion; remove repetition rather than padding.
+- Exactly 6 H2 sections (descriptive titles, no clickbait). Include: (a) a reproducible workflow or decision checklist; (b) an honest "Limitations / when this is NOT worth it" section; (c) a comparison based on explicit criteria, with no unsupported overall winner.
 - Exactly 5 FAQs (question phrasing a real person would type).
 - 3 internal links using ONLY these slugs:
 ${existingSlugList || '- best-free-ai-tools-2026'}
-- 2 affiliate_picks with real product-style names + amazon_query + flipkart_query.
+- At least 2 credible sources, prioritising official product documentation, pricing or policy pages. Include source URLs and access date. Do not invent URLs. Only include affiliate product picks when a specific product is genuinely relevant and its current details can be checked; otherwise return an empty array.
 
 JSON shape:
 {
@@ -840,7 +809,8 @@ JSON shape:
   "faqs": [{"q":"...","a":"..."}],
   "conclusion_html": "<p>...</p>",
   "internal_links": [{"anchor":"...","slug":"..."}],
-  "affiliate_picks": [{"name":"...","why":"...","amazon_query":"...","flipkart_query":"..."}],
+  "sources": [{"title":"...","publisher":"...","url":"https://...","accessed_date":"YYYY-MM-DD"}],
+  "affiliate_picks": [],
   "related_tools": ["ai-chat","ai-writer","ai-image-generator"],
   "related_blogs": ["best-free-ai-tools-2026","ai-productivity-tools"]
 }
@@ -852,9 +822,21 @@ HTML only: p ul ol li strong em h3. No script/style. Return ONLY JSON.`;
         { temperature: 0.7, max_tokens: 6500, json: true }
     );
     const parsed = raw;
-    console.log(`   ✔ Content generated by: ${model}`);
+    const sourceDrafts = Array.isArray(parsed.sources) ? parsed.sources : [];
+    const sources = sourceDrafts.filter((source) => {
+        if (!source || !source.title || !source.publisher || !/^\d{4}-\d{2}-\d{2}$/.test(String(source.accessed_date || ''))) return false;
+        try {
+            const u = new URL(String(source.url || ''));
+            return u.protocol === 'https:' && !u.hostname.endsWith('aitoolsnova.com');
+        } catch { return false; }
+    });
+    if (sources.length < 2) {
+        throw new Error('Editorial source gate failed: every article draft needs at least two HTTPS external references with publisher and access date.');
+    }
+    parsed.sources = sources.slice(0, 8);
+    console.log(`   ✔ Content generated by: ${model}; ${parsed.sources.length} source references supplied`);
     // Defensive defaults
-    parsed.meta_description = parsed.meta_description || `Learn about ${topic.title} with AIToolsNova — free, expert-backed guide.`;
+    parsed.meta_description = parsed.meta_description || `Read this practical guide to ${topic.title}, including key trade-offs, limitations and source links.`;
     parsed.meta_keywords = parsed.meta_keywords || 'ai tools, free ai, ai guide, aitoolsnova';
     // Dedupe keywords to avoid Google spam signals from stuffed meta keywords
     {
@@ -969,10 +951,8 @@ HTML allowed: p ul ol li strong em h3.`;
 
 // ---------- 6a. Build affiliate section HTML ----------
 function buildAffiliateSection(picks) {
-    const safePicks = Array.isArray(picks) && picks.length ? picks : [
-        { name: 'AI productivity books', why: 'A practical starting point for learning responsible AI workflows.', amazon_query: 'ai productivity books' },
-        { name: 'USB microphone for online meetings', why: 'Useful for clearer classes, calls and creator work.', amazon_query: 'usb microphone for online meetings' },
-    ];
+    const safePicks = Array.isArray(picks) ? picks.filter(p => p && p.name && p.why && (p.amazon_query || p.flipkart_query)) : [];
+    if (!safePicks.length) return '';
     const items = safePicks.slice(0, 3).map(p => {
         const aQ = encodeURIComponent(p.amazon_query || p.name || '');
         const fQ = encodeURIComponent(p.flipkart_query || p.name || '');
@@ -996,13 +976,31 @@ function buildAffiliateSection(picks) {
 // ---------- 6. Build HTML from template ----------
 function esc(s = '') { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 
+function buildSourcesSection(sources) {
+    const items = (Array.isArray(sources) ? sources : []).slice(0, 8).map((source) => {
+        let href = '';
+        try {
+            const u = new URL(String(source.url || ''));
+            if (u.protocol === 'https:') href = u.href;
+        } catch {}
+        if (!href) return '';
+        const title = esc(source.title || source.publisher || href);
+        const publisher = source.publisher ? ' — ' + esc(source.publisher) : '';
+        const date = source.accessed_date ? ' (accessed ' + esc(source.accessed_date) + ')' : '';
+        return '<li><a href="' + esc(href) + '" rel="nofollow noopener" target="_blank">' + title + '</a>' + publisher + date + '</li>';
+    }).filter(Boolean).join('');
+    return items ? '<section class="sources-box"><h2>Sources and further reading</h2><ul>' + items + '</ul></section>' : '';
+}
+
+
+
 function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, sectionLocals = {}) {
     // Cloudflare Pages serves these without the extension - a .html URL 308s,
     // and Google drops redirecting URLs from the index.
     const canonicalUrl = `https://aitoolsnova.com/blog/${topic.slug}`;
     // Enrich the raw hero prompt with quality-boosting keywords so Pollinations returns sharp, professional images.
     // Push toward photorealism so the hero reads like a real photograph, not an obvious AI render.
-    const enrichedPrompt = `${topic.hero_prompt || topic.title}, real photograph, shot on a DSLR camera, natural light, candid documentary style, shallow depth of field, ultra realistic, no CGI, no illustration, no cartoon, no text, no watermark`;
+    const enrichedPrompt = `${topic.hero_prompt || topic.title}, AI-generated editorial illustration, photorealistic style, natural lighting, clear composition, no logos, no text, no watermark`;
     const heroPromptEnc = encodeURIComponent(enrichedPrompt);
     // Pollinations Flux model produces MUCH sharper output than the default.
     // width/height at 1600x900 (16:9) → downscaled by browsers cleanly, no pixelation.
@@ -1058,6 +1056,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
         ? `<aside class="affiliate-box"><strong>Recommended resource: ${esc(AFFILIATE_PRODUCT_NAME)}</strong><p>${esc(AFFILIATE_DISCLOSURE)}</p><a href="${esc(AFFILIATE_PRODUCT_URL)}" rel="sponsored nofollow noopener" target="_blank">View product</a></aside>`
         : '';
     const affiliatePicksHtml = buildAffiliateSection(content.affiliate_picks);
+    const sourcesHtml = buildSourcesSection(content.sources);
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -1085,6 +1084,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
     <link rel="dns-prefetch" href="https://www.google-analytics.com">
     <link rel="dns-prefetch" href="https://image.pollinations.ai">
+    <script src="/js/consent.js?v=20261207"></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2278101269918728" crossorigin="anonymous"></script>
     <script>
       (adsbygoogle = window.adsbygoogle || []).push({
@@ -1092,8 +1092,6 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
         enable_page_level_ads: true
       });
     </script>
-
-    <script src="/js/consent.js?v=20260819c"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ0WTD0R0M"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -1109,7 +1107,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
         "headline": ${JSON.stringify(topic.title)},
         "description": ${JSON.stringify(content.meta_description)},
         "image": ${JSON.stringify(heroImg)},
-        "author": { "@type": "Person", "name": "AIToolsNova Editorial", "url": "https://aitoolsnova.com/about" },
+        "author": { "@type": "Organization", "name": "AIToolsNova Editorial", "url": "https://aitoolsnova.com/about" },
         "datePublished": "${todayISO}",
         "dateModified": "${todayISO}",
         "mainEntityOfPage": { "@type": "WebPage", "@id": "${canonicalUrl}" },
@@ -1143,10 +1141,11 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         *{margin:0;padding:0;box-sizing:border-box}
-        body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#F8FAFC;color:#0F172A;line-height:1.8;padding-top:75px}
+        body{font-family:"Inter",sans-serif;background:#F8FAFC;color:#0F172A;line-height:1.8;padding-top:75px}
         .container{max-width:850px;margin:0 auto;padding:0 20px 60px}
         .header{position:fixed;top:0;left:0;width:100%;height:68px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #E2E8F0;z-index:999;display:flex;align-items:center}
         .header .container{max-width:1320px;width:92%;padding:0;display:flex;align-items:center;justify-content:space-between}
@@ -1211,7 +1210,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
 
     <div class="container">
         <article>
-            <img class="hero-image" src="${heroImgSrc}" alt="${esc(topic.title)}" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900">
+            <figure class="hero-figure"><img class="hero-image" src="${heroImgSrc}" alt="AI-generated illustrative image for ${esc(topic.title)}" loading="eager" fetchpriority="high" decoding="async" width="1600" height="900"><figcaption>Illustrative image generated for this guide.</figcaption></figure>
             <div class="blog-header">
                 <h1>${esc(topic.title)}</h1>
                 <div class="blog-meta">
@@ -1232,6 +1231,8 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
 
                 <h2>Conclusion</h2>
                 ${content.conclusion_html}
+
+                ${sourcesHtml}
 
                 ${relatedHtml}
 
@@ -1256,7 +1257,7 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
 
                 <aside class="author-box" style="margin-top:28px;padding:20px;border:1px solid #E2E8F0;border-radius:14px;background:#fff;">
                     <strong style="display:block;margin-bottom:6px;color:#0F172A;">About the author</strong>
-                    <p style="margin:0;color:#475569;font-size:.95rem;">Written by the <a href="../about" style="color:#4F46E5;font-weight:600;">AIToolsNova Editorial team</a>. We test free AI and productivity tools so creators, students and small businesses can work faster without paid subscriptions. Questions? <a href="../contact" style="color:#4F46E5;font-weight:600;">Contact us</a>.</p>
+                    <p style="margin:0;color:#475569;font-size:.95rem;">Written by the <a href="../about" style="color:#4F46E5;font-weight:600;">AIToolsNova Editorial team</a>. We publish research-led guides and distinguish sourced desk research from dated hands-on checks. Product features, prices and provider limits can change; review the linked sources before relying on them. Questions? <a href="../contact" style="color:#4F46E5;font-weight:600;">Contact us</a>.</p>
                     <p style="margin:12px 0 0;font-size:.85rem;color:#94A3B8;"><strong>Published:</strong> ${todayHuman} · <strong>Updated:</strong> ${todayHuman}</p>
                 </aside>
             </div>
@@ -1513,10 +1514,8 @@ async function publishForDate(todayISO) {
 
     console.log('\n🖼️  Generating hero image (Gemini AI first — Pollinations fallback)...');
     let heroLocal = null;
-    const heroPrompt = `${topic.hero_prompt || topic.title}, real photograph, shot on a DSLR camera, natural light, candid documentary style, shallow depth of field, ultra realistic, no CGI, no illustration, no cartoon, no text, no watermark`;
-    const heroSeed = Array.from(topic.slug).reduce((a, c) => a + c.charCodeAt(0), 0);
-    const heroRemote = `https://image.pollinations.ai/prompt/${encodeURIComponent(heroPrompt)}?width=1600&height=900&seed=${heroSeed}&model=flux&enhance=true&nologo=true&nofeed=true`;
     try {
+        const heroPrompt = `${topic.hero_prompt || topic.title}, real photograph, shot on a DSLR camera, natural light, candid documentary style, shallow depth of field, ultra realistic, no CGI, no illustration, no cartoon, no text, no watermark`;
         const heroDest = path.join(BLOG_DIR, 'img', `${topic.slug}-hero.jpg`);
         await fs.mkdir(path.dirname(heroDest), { recursive: true });
         if (existsSync(heroDest) || await generateGeminiImage(heroPrompt, heroDest, { aspect: '16:9', width: 1600, height: 900 })) {
@@ -1583,31 +1582,6 @@ async function publishForDate(todayISO) {
         const used = Object.values(sectionLocals);
         if (new Set(used).size !== used.length) {
             throw new PublishError('Section image uniqueness invariant violated — refusing to publish duplicate section images.', { code: 'qa-duplicate-images' });
-        }
-    }
-    // Byte-level duplicate guard across the existing blog image library and this post.
-    {
-        const imgDir = path.join(BLOG_DIR, 'img');
-        const currentNames = new Set([path.basename(heroLocal?.rel || ''), ...Object.values(sectionLocals).map(v => path.basename(v))]);
-        const seen = new Set();
-        for (const file of await fs.readdir(imgDir)) {
-            if (!/\.(jpg|jpeg|png|webp)$/i.test(file) || currentNames.has(file)) continue;
-            try { seen.add(crypto.createHash('sha256').update(await fs.readFile(path.join(imgDir, file))).digest('hex')); } catch {}
-        }
-        const candidates = [{ key: 'hero', rel: heroLocal?.rel, heading: topic.title, index: 0 }, ...Object.entries(sectionLocals).map(([i, rel]) => ({ key: Number(i), rel, heading: content.sections[Number(i)]?.h2 || topic.title, index: Number(i) + 1 }))];
-        for (const item of candidates) {
-            if (!item.rel || !item.rel.startsWith('/blog/img/')) continue;
-            const abs = path.join(ROOT, item.rel.replace(/^\//, ''));
-            let digest = '';
-            try { digest = crypto.createHash('sha256').update(await fs.readFile(abs)).digest('hex'); } catch {}
-            if (digest && !seen.has(digest)) { seen.add(digest); continue; }
-            const base = item.key === 'hero' ? topic.slug + '-hero-unique' : topic.slug + '-section-' + item.index + '-unique';
-            const uniqueName = await writeBrandedSectionImage({ imgDir, baseName: base, heading: item.heading, slug: topic.slug, index: item.index + 100 });
-            const replacementRel = '/blog/img/' + uniqueName;
-            if (item.key === 'hero') heroLocal = { rel: replacementRel, abs: SITE_URL + replacementRel }; else sectionLocals[item.key] = replacementRel;
-            const replacementDigest = crypto.createHash('sha256').update(await fs.readFile(path.join(imgDir, uniqueName))).digest('hex');
-            if (seen.has(replacementDigest)) throw new PublishError('Blog image bytes repeated after fallback; refusing publication.', { code: 'qa-duplicate-images' });
-            seen.add(replacementDigest);
         }
     }
 

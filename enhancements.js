@@ -19,18 +19,23 @@
 
   // ---------- Related Content Data ----------
   const RELATED_TOOLS = [
-    { name: "AI Image Generator", url: "ai-image-generator", icon: "🎨", desc: "Text to image AI" },
-    { name: "AI Chat", url: "ai-chat", icon: "💬", desc: "Chat with AI assistant" },
-    { name: "AI Writer", url: "ai-writer", icon: "✍️", desc: "Generate articles" },
-    { name: "Email Generator", url: "email-generator", icon: "📧", desc: "Professional emails" },
-    { name: "Resume Builder", url: "resume-builder", icon: "📄", desc: "AI resume maker" },
-    { name: "Image Compressor", url: "image-compressor", icon: "🖼️", desc: "Compress images" },
-    { name: "Image Resizer", url: "image-resizer", icon: "📐", desc: "Resize photos" },
-    { name: "PDF Merger", url: "pdf-merger", icon: "📚", desc: "Merge PDFs" },
-    { name: "QR Generator", url: "qr-generator", icon: "📱", desc: "Create QR codes" },
-    { name: "Password Generator", url: "password-generator", icon: "🔐", desc: "Secure passwords" },
-    { name: "Keyword Density", url: "keyword-density", icon: "📊", desc: "SEO analysis" },
-    { name: "Background Remover", url: "background-remover", icon: "✂️", desc: "Remove BG" }
+    {"name":"AI Chat","url":"ai-chat","icon":"💬","desc":"AI assistant for questions and everyday tasks"},
+    {"name":"AI Writer","url":"ai-writer","icon":"✍️","desc":"Draft and edit content"},
+    {"name":"AI Code Assistant","url":"ai-code-assistant","icon":"💻","desc":"Explain and improve code"},
+    {"name":"Text Summarizer","url":"text-summarizer","icon":"📝","desc":"Summarize long text"},
+    {"name":"AI Image Generator","url":"ai-image-generator","icon":"🎨","desc":"Generate images from prompts"},
+    {"name":"Resume Builder","url":"resume-builder","icon":"📄","desc":"Create a resume draft"},
+    {"name":"ATS Resume Checker","url":"ats-resume-checker","icon":"🎯","desc":"Review resume structure"},
+    {"name":"Email Generator","url":"email-generator","icon":"📧","desc":"Draft professional emails"},
+    {"name":"Social Media Caption Studio","url":"instagram-caption","icon":"📸","desc":"Write social captions"},
+    {"name":"Hashtag Idea Generator","url":"hashtag-generator","icon":"#️⃣","desc":"Generate relevant hashtag ideas"},
+    {"name":"YouTube Kit","url":"youtube-kit","icon":"🎬","desc":"Prepare YouTube titles and descriptions"},
+    {"name":"Image Compressor","url":"image-compressor","icon":"🖼️","desc":"Reduce image file size"},
+    {"name":"Image Converter","url":"image-converter","icon":"🔄","desc":"Convert image formats"},
+    {"name":"Image Resizer","url":"image-resizer","icon":"📐","desc":"Resize images"},
+    {"name":"PDF Converter","url":"pdf-converter","icon":"📄","desc":"Create PDFs from text and images"},
+    {"name":"PDF Merger","url":"pdf-merger","icon":"📚","desc":"Combine PDF files"},
+    {"name":"PDF Splitter","url":"pdf-splitter","icon":"✂️","desc":"Split PDF pages"}
   ];
 
   const RELATED_BLOGS = [
@@ -45,23 +50,33 @@
   ];
 
   const TRENDING_TOOLS = [
-    { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", tag: "🆕 New", desc: "Text-to-image AI. Provider limits and availability may apply" },
-    { name: "AI Chat", url: "tools/ai-chat", icon: "💬", tag: "🔥 Hot", desc: "AI chatbot; provider availability and limits may apply" },
-    { name: "Resume Builder", url: "tools/resume-builder", icon: "📄", tag: "🔥 Hot", desc: "Build professional resume with AI" },
-    { name: "Background Remover", url: "tools/background-remover", icon: "✂️", tag: "⚡ Fast", desc: "Remove image backgrounds instantly" },
-    { name: "PDF Converter", url: "tools/pdf-converter", icon: "📚", tag: "🔥 Hot", desc: "Create PDF files from TXT, JPG and PNG" }
+    {"name":"AI Chat","url":"tools/ai-chat","icon":"💬","tag":"Featured","desc":"AI assistant for questions, writing and ideas; provider limits may apply"},
+    {"name":"AI Writer","url":"tools/ai-writer","icon":"✍️","tag":"Featured","desc":"Draft and edit content with AI; review generated facts"},
+    {"name":"AI Code Assistant","url":"tools/ai-code-assistant","icon":"💻","tag":"Featured","desc":"Generate and explain code; test before deployment"},
+    {"name":"AI Image Generator","url":"tools/ai-image-generator","icon":"🎨","tag":"Featured","desc":"Create images from prompts; provider limits may apply"},
+    {"name":"ATS Resume Checker","url":"tools/ats-resume-checker","icon":"🎯","tag":"Featured","desc":"Review structure and keyword coverage; no hiring score is guaranteed"},
+    {"name":"YouTube Kit","url":"tools/youtube-kit","icon":"🎬","tag":"Featured","desc":"Draft video titles, descriptions and tags"}
   ];
 
   // Rotating "Tool of the Day" picks — deterministic daily rotation.
   const TOOL_OF_THE_DAY = [
-    { name: "AI Image Generator", url: "tools/ai-image-generator", icon: "🎨", desc: "Turn text into images — provider limits and availability may apply" },
-    { name: "ATS Resume Checker", url: "tools/ats-resume-checker", icon: "🎯", desc: "Score your resume before the robots do" },
-    { name: "Background Remover", url: "tools/background-remover", icon: "✂️", desc: "Remove image backgrounds in one click" },
-    { name: "AI Chat", url: "tools/ai-chat", icon: "💬", desc: "AI assistant for questions, writing and ideas; provider limits may apply" },
-    { name: "Image Compressor", url: "tools/image-compressor", icon: "🖼️", desc: "Shrink image size without losing quality" },
-    { name: "QR Generator", url: "tools/qr-generator", icon: "📱", desc: "Create custom QR codes for links, Wi-Fi and more" },
-    { name: "Email Generator", url: "tools/email-generator", icon: "📧", desc: "Write professional emails in seconds" },
-    { name: "Keyword Density", url: "tools/keyword-density", icon: "📊", desc: "Analyze on-page SEO keyword usage" }
+    {"name":"AI Chat","url":"tools/ai-chat","icon":"💬","desc":"Ask questions and develop ideas with AI"},
+    {"name":"AI Writer","url":"tools/ai-writer","icon":"✍️","desc":"Draft and edit written content"},
+    {"name":"AI Code Assistant","url":"tools/ai-code-assistant","icon":"💻","desc":"Explain and debug code"},
+    {"name":"Text Summarizer","url":"tools/text-summarizer","icon":"📝","desc":"Condense long text into key points"},
+    {"name":"AI Image Generator","url":"tools/ai-image-generator","icon":"🎨","desc":"Create images from text prompts"},
+    {"name":"Resume Builder","url":"tools/resume-builder","icon":"📄","desc":"Build a resume draft from your experience"},
+    {"name":"ATS Resume Checker","url":"tools/ats-resume-checker","icon":"🎯","desc":"Review resume structure and keywords"},
+    {"name":"Email Generator","url":"tools/email-generator","icon":"📧","desc":"Draft professional emails"},
+    {"name":"Social Media Caption Studio","url":"tools/instagram-caption","icon":"📸","desc":"Create captions for social platforms"},
+    {"name":"Hashtag Idea Generator","url":"tools/hashtag-generator","icon":"#️⃣","desc":"Generate hashtag suggestions"},
+    {"name":"YouTube Kit","url":"tools/youtube-kit","icon":"🎬","desc":"Prepare YouTube titles and descriptions"},
+    {"name":"Image Compressor","url":"tools/image-compressor","icon":"🖼️","desc":"Reduce image file size"},
+    {"name":"Image Converter","url":"tools/image-converter","icon":"🔄","desc":"Convert supported image formats"},
+    {"name":"Image Resizer","url":"tools/image-resizer","icon":"📐","desc":"Resize images for web and social use"},
+    {"name":"PDF Converter","url":"tools/pdf-converter","icon":"📄","desc":"Create PDF files from text and images"},
+    {"name":"PDF Merger","url":"tools/pdf-merger","icon":"📚","desc":"Combine PDF files"},
+    {"name":"PDF Splitter","url":"tools/pdf-splitter","icon":"✂️","desc":"Split PDF pages"}
   ];
 
   // ---------- Inject Styles ----------
@@ -194,50 +209,18 @@
 
   // ---------- Newsletter (all pages except tool pages to keep them focused) ----------
   function buildNewsletter() {
+    // Static pages may already contain a data-atn-newsletter placeholder that
+    // js/newsletter.js turns into the RSS follow block. Avoid duplicate blocks.
+    if (document.querySelector('[data-atn-newsletter]')) return;
     const div = document.createElement("section");
     div.className = "atn-newsletter atn-fade-in";
-    div.setAttribute("aria-label", "Newsletter Signup");
+    div.setAttribute("aria-label", "Follow AIToolsNova updates");
     div.innerHTML = `
-      <h3>📬 Get Weekly AI Tool Updates</h3>
-      <p>Get fresh AI tool roundups, practical tips and new free utilities — straight to your inbox. Unsubscribe anytime.</p>
-      <form class="atn-nl-form" id="atnNlForm" novalidate>
-        <input type="email" id="atnNlEmail" placeholder="your@email.com" required aria-label="Your email" />
-        <button type="submit">Subscribe Free</button>
-      </form>
-      <div class="atn-nl-msg" id="atnNlMsg"></div>
+      <h3>📬 Follow AIToolsNova updates</h3>
+      <p>Follow new guides and tools through the public RSS feed. No email address is collected.</p>
+      <a href="${BASE}feed.xml" rel="alternate" type="application/rss+xml" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#0F172A;color:#fff;font-weight:700;text-decoration:none">Open RSS Feed</a>
     `;
     insertBeforeFooter(div);
-
-    const form = div.querySelector("#atnNlForm");
-    const msg = div.querySelector("#atnNlMsg");
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = div.querySelector("#atnNlEmail").value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        msg.textContent = "⚠️ Please enter a valid email address.";
-        msg.style.color = "#FEE2E2";
-        return;
-      }
-      msg.textContent = "⏳ Subscribing...";
-      msg.style.color = "#fff";
-      try {
-        const res = await fetch("/api/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, source: location.pathname })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          msg.textContent = "✅ Subscribed! Check your inbox for confirmation.";
-          form.reset();
-        } else {
-          msg.textContent = data.detail || "⚠️ Could not subscribe. Try again.";
-        }
-      } catch (err) {
-        msg.textContent = "✅ Thanks! You're on the list.";
-        form.reset();
-      }
-    });
   }
 
   // ---------- Social Share (blogs only) ----------
@@ -265,6 +248,21 @@
         setTimeout(() => { e.currentTarget.textContent = orig; }, 1400);
       });
     });
+  }
+
+  // ---------- Cookie preference control ----------
+  function buildCookieSettingsLink() {
+    if (document.querySelector('[data-atn-cookie-settings], button[onclick*="atnOpenCookieSettings"]')) return;
+    if (typeof window.atnOpenCookieSettings !== 'function') return;
+    const footer = document.querySelector('footer .footer-bottom, footer .container, footer');
+    if (!footer) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Cookie settings';
+    button.setAttribute('data-atn-cookie-settings', '1');
+    button.style.cssText = 'margin:8px;padding:6px 10px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer;';
+    button.addEventListener('click', function () { window.atnOpenCookieSettings(); });
+    footer.appendChild(button);
   }
 
   // ---------- Related Tools / Blogs ----------
@@ -335,8 +333,8 @@
     section.style.minHeight = "420px";
     section.innerHTML = `
       <div class="atn-trending-title">
-        <h2>🔥 Trending Tools This Week</h2>
-        <p>The most-loved AI tools our community is using right now</p>
+        <h2>Featured Tools</h2>
+        <p>A selection of tools across AI, documents and everyday tasks</p>
       </div>
       <div class="atn-trending-grid">
         ${TRENDING_TOOLS.map(t => `
@@ -418,6 +416,7 @@
 
   function initEnhancements() {
     try { if (!isTool && !isLegal) buildNewsletter(); } catch (e) {}
+    try { buildCookieSettingsLink(); } catch (e) {}
     try { if (isBlog) buildShareBar(); } catch (e) {}
     try { buildRelated(); } catch (e) {}
     try { buildFreebieBanner(); } catch (e) {}

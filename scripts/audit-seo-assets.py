@@ -116,7 +116,7 @@ def check_story_card_titles():
         t = re.search(r'<title>([^<]+)</title>', text, re.I)
         if not t:
             continue
-        title = t.group(1).strip()
+        title = re.sub(r'\s*\|\s*AIToolsNova$', '', t.group(1).strip(), flags=re.I)
         # The index card must show the same <title> (and alt) as the story.
         if f'<h3>{title}</h3>' not in idx:
             fail(f"web-stories.html: card for {p.name} does not show the story title '{title}'")

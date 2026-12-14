@@ -107,7 +107,7 @@ export async function onRequest(context) {
 
     // AI proxy is expensive (paid APIs behind it): 30 req/min/IP.
     // Contact/subscribe forms: 8 req/min/IP.
-    const limit = url.pathname.startsWith('/api/gemini') ? 30 : 8;
+    const limit = url.pathname.startsWith('/api/image') ? 5 : (url.pathname.startsWith('/api/gemini') ? 30 : 8);
     if (rateLimited(`api:${ip}`, { limit, windowMs: 60_000 })) {
       return new Response(
         JSON.stringify({ ok: false, error: 'Too many requests. Please slow down and try again shortly.' }),

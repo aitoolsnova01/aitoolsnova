@@ -1,18 +1,47 @@
 # AIToolsNova
 
-100+ free AI, SEO, Image, PDF & Utility tools. No signup required.
+A focused library of 17 browser-based and AI-assisted tools for writing, coding, job search, social content, image workflows and PDF tasks. Many tools are available without an account; third-party AI provider limits and usage costs may apply.
 
-## Tools
+## Active tools
+
+### AI and productivity
 - AI Chat
-- Resume Builder
-- Image Compressor
-- Image Resizer
-- SEO Meta Tags
-- PDF Converter
-- QR Generator
-- Calculators
+- AI Writer
+- AI Code Assistant
+- Text Summarizer
+- Email Generator
 
-## Tech Stack
-- HTML, CSS, JavaScript
-- Netlify
-- Google Gemini API
+### Careers and job search
+- Resume Builder
+- ATS Resume Checker
+
+### Creator and social media
+- Social Media Caption Studio
+- Hashtag Idea Generator
+- YouTube Creator Kit
+
+### Image workflows
+- AI Image Generator
+- Image Compressor
+- Image Converter
+- Image Resizer
+
+### PDF workflows
+- PDF Converter (plain text and image to PDF)
+- PDF Merger
+- PDF Splitter
+
+## Platform and implementation
+- Static HTML, CSS and vanilla JavaScript
+- Cloudflare Pages and Pages Functions
+- Cloudflare Workers AI for server-side AI inference
+- Client-side file processing where stated on each tool page
+
+## Development checks
+
+```bash
+npm test
+npm run build
+```
+
+Tool limits, provider availability and data handling are documented on the relevant pages. AI output should be reviewed before use.

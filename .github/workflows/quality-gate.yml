@@ -1,0 +1,49 @@
+name: Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, hardening/global-seo-api-2026-12-07]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-v2-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # This repository restricts third-party GitHub Actions. Use the runner's
+      # preinstalled git, Node.js and Python instead of checkout/setup actions.
+      - name: Checkout repository without external Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+
+      - name: Check runner runtimes
+        run: |
+          node --version
+          npm --version
+          python3 --version
+
+      - name: Run regression and API tests
+        run: npm test
+
+      - name: Run the same technical build used by Cloudflare Pages
+        run: npm run build
+
+      # Preview builds run technical checks. This separate strict gate keeps
+      # unresolved editorial warnings from being merged or released.
+      - name: Run strict AdSense editorial release gate
+        run: npm run release-check

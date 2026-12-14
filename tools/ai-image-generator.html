@@ -8,9 +8,9 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AI Image Generator - Free Text to Image Tool (No Signup)</title>
-    <meta name="description" content="Create AI images from text prompts in your browser. No AIToolsNova account required; external provider availability and usage terms apply." />
-    <meta name="keywords" content="AI image generator, text to image, AI art generator, Flux image model, browser AI image generation" />
+    <title>AI Image Generator | Text-to-Image Tool | AIToolsNova</title>
+    <meta name="description" content="Generate images from text prompts using Cloudflare Workers AI and download a PNG. Supported sizes, processing time and availability are shown in the tool." />
+    <meta name="keywords" content="AI image generator, text to image, FLUX.2 image generation, AI artwork, image creation tool" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#4F46E5" />
     <link rel="canonical" href="https://aitoolsnova.com/tools/ai-image-generator" />
@@ -21,27 +21,25 @@
 
 
     
-    <meta property="og:title" content="AI Image Generator - Free Text to Image Tool (No Signup)" />
-    <meta property="og:description" content="Create AI images from text prompts. External provider availability and usage terms apply." />
+    <meta property="og:title" content="AI Image Generator - Text to Image | AIToolsNova" />
+    <meta property="og:description" content="Create images from text prompts. Available styles, sizes, watermarks and usage limits depend on the current provider." />
     <meta property="og:url" content="https://aitoolsnova.com/tools/ai-image-generator" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://aitoolsnova.com/images/og/og-design.jpg" />
     <meta name="twitter:image" content="https://aitoolsnova.com/images/og/og-design.jpg">
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Free AI Image Generator - Text to Image | AIToolsNova" />
-    <meta name="twitter:description" content="Generate AI images from text prompts. No account required; provider limits and availability may apply." />
+    <meta name="twitter:title" content="AI Image Generator - Text to Image | AIToolsNova" />
+    <meta name="twitter:description" content="Generate images from text prompts using a third-party provider. Availability and usage limits may change." />
 
     
-    <link rel="preconnect" href="https://image.pollinations.ai">
-    <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
-
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "AI Image Generator",
-        "description": "Free online AI image generator that creates images from text prompts. No account required; provider limits and availability may apply.",
+        "description": "Create images from text prompts using Cloudflare Workers AI. Choose a supported aspect ratio and download a PNG; service availability and limits may vary.",
         "url": "https://aitoolsnova.com/tools/ai-image-generator",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "All",
@@ -54,10 +52,10 @@
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
-            {"@type":"Question","name":"Is this AI Image Generator really free?","acceptedAnswer":{"@type":"Answer","text":"The tool is free to access without an account. Image generation depends on the availability and usage policies of the external image provider."}},
-            {"@type":"Question","name":"What AI model powers the image generator?","acceptedAnswer":{"@type":"Answer","text":"The page requests image generation from the external Pollinations service. Model availability and output characteristics may change according to that provider."}},
-            {"@type":"Question","name":"Can I use the generated images commercially?","acceptedAnswer":{"@type":"Answer","text":"Review the current external model and provider terms, and check third-party rights, before using generated images commercially."}},
-            {"@type":"Question","name":"How long does it take to create an image?","acceptedAnswer":{"@type":"Answer","text":"Typically 4-10 seconds depending on image size and network. Larger dimensions take a little longer."}},
+            {"@type":"Question","name":"Is this AI Image Generator really free?","acceptedAnswer":{"@type":"Answer","text":"The tool may be available without an account, but the third-party provider can apply limits, queues or other restrictions."}},
+            {"@type":"Question","name":"What AI model powers the image generator?","acceptedAnswer":{"@type":"Answer","text":"Images are generated with the FLUX.2 Klein 4B model through Cloudflare Workers AI. Processing time and availability vary with request size and service capacity."}},
+            {"@type":"Question","name":"Can I use the generated images commercially?","acceptedAnswer":{"@type":"Answer","text":"Usage rights depend on the image provider's current terms and the model or service used. Check the provider's licence before using an output commercially."}},
+            {"@type":"Question","name":"How long does it take to create an image?","acceptedAnswer":{"@type":"Answer","text":"Generation time varies with the selected dimensions, network and service capacity; no fixed completion time is guaranteed."}},
             {"@type":"Question","name":"How can I write better AI image prompts?","acceptedAnswer":{"@type":"Answer","text":"Describe the subject, style, lighting, camera angle and mood. Example: 'a majestic tiger walking through a foggy forest at sunrise, cinematic, ultra realistic, 8k'."}}
         ]
     }
@@ -74,20 +72,11 @@
     </script>
 
     
-    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
     <link rel="dns-prefetch" href="https://www.google-analytics.com">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2278101269918728" crossorigin="anonymous"></script>
-    <script>
-      (adsbygoogle = window.adsbygoogle || []).push({
-        google_ad_client: "ca-pub-2278101269918728",
-        enable_page_level_ads: true
-      });
-    </script>
-
-    <style>*{margin:0;padding:0;box-sizing:border-box}:root{--primary:#4F46E5;--secondary:#06B6D4;--light:#F8FAFC;--border:#E2E8F0;--text:#0F172A;--text2:#64748B;--shadow:0 12px 35px rgba(15,23,42,.08);--radius:18px;--transition:.35s ease}html{scroll-behavior:smooth;font-size:16px}body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--light);color:var(--text);line-height:1.8}.container{width:min(1200px,92%);margin:auto}a{text-decoration:none;color:inherit;transition:var(--transition)}button{font-family:inherit;cursor:pointer;border:none}h1{font-size:clamp(2.2rem,4vw,3.2rem);font-weight:800;line-height:1.2}h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin-top:35px;margin-bottom:12px}h3{font-size:1.2rem;font-weight:700;margin-top:20px;margin-bottom:8px}h4{font-size:1.05rem;font-weight:600;margin-top:16px;margin-bottom:6px}p{color:var(--text2);margin-bottom:16px;font-size:1rem;line-height:1.8}.header{position:sticky;top:0;width:100%;height:68px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:999;display:flex;align-items:center}.header .container{display:flex;align-items:center;justify-content:space-between}.logo{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:800;color:var(--text)}.logo span{color:var(--primary)}.desktop-menu{display:flex;gap:28px;font-weight:600;color:var(--text2)}.desktop-menu a:hover{color:var(--primary)}.header-right{display:flex;align-items:center;gap:10px}.icon-btn{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;transition:var(--transition)}.icon-btn:hover{background:var(--primary);color:#fff}.donate-btn{padding:10px 22px;border-radius:50px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:700;font-size:.9rem;transition:var(--transition)}.donate-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(79,70,229,.3)}.menu-btn{display:none;font-size:26px;background:none;padding:4px}.mobile-menu{position:fixed;top:0;right:-100%;width:280px;height:100vh;background:#fff;padding:30px 20px;transition:.4s;z-index:10000;box-shadow:-10px 0 30px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px;overflow-y:auto}.mobile-menu.active{right:0}.mobile-menu .close-menu{align-self:flex-end;font-size:28px;background:none;padding:4px 10px;color:var(--text);line-height:1}.mobile-menu a{padding:12px 16px;border-radius:10px;font-weight:600;color:var(--text2);font-size:.95rem}.mobile-menu a:hover{background:#EEF2FF;color:var(--primary)}.mobile-menu .mobile-donate{margin-top:4px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;text-align:center;border-radius:50px}@media(max-width:992px){.desktop-menu,.donate-btn{display:none}.menu-btn{display:block}}@media(max-width:768px){.header{height:60px}.mobile-menu{width:260px;padding:25px 16px}}.tool-hero{padding:70px 0 30px;text-align:center;background:linear-gradient(180deg,#fff 0%,#F8FAFC 50%,#EEF2FF 100%)}.tool-hero h1{max-width:800px;margin:auto;margin-bottom:12px}.tool-hero p{max-width:620px;margin:auto;font-size:1.05rem;color:var(--text2)}.tool-hero .badges{display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}.tool-hero .badge{background:#fff;border:1px solid var(--border);padding:6px 14px;border-radius:50px;font-size:.8rem;font-weight:600;color:var(--text)}.tool-area{padding:30px 0 50px}.tool-box{max-width:900px;margin:auto;background:#fff;border-radius:var(--radius);padding:32px;box-shadow:var(--shadow);border:1px solid var(--border)}.tool-box label{font-weight:600;display:block;margin-bottom:6px;color:var(--text);font-size:.95rem}.tool-box textarea,.tool-box input[type=text],.tool-box select{width:100%;padding:14px 18px;border:2px solid var(--border);border-radius:14px;font-size:1rem;font-family:inherit;transition:var(--transition);background:var(--light);color:var(--text)}.tool-box textarea{resize:vertical;min-height:110px}.tool-box textarea:focus,.tool-box input:focus,.tool-box select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.1)}.tool-box .row{margin-bottom:18px}.tool-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.style-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.style-chip{padding:8px 14px;border:1px solid var(--border);border-radius:50px;background:#fff;font-size:.85rem;font-weight:600;cursor:pointer;transition:var(--transition);color:var(--text)}.style-chip:hover{border-color:var(--primary);color:var(--primary)}.style-chip.active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-color:transparent}.tool-btn{padding:14px 30px;border-radius:50px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:700;font-size:1rem;transition:var(--transition);display:inline-flex;align-items:center;gap:10px}.tool-btn:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(79,70,229,.35)}.tool-btn:disabled{opacity:.7;cursor:not-allowed;transform:none;box-shadow:none}.tool-btn.secondary{background:var(--light);color:var(--text);border:1px solid var(--border)}.tool-btn.secondary:hover{background:var(--border);transform:translateY(-2px)}.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}.output-box{margin-top:22px;padding:22px;background:var(--light);border-radius:14px;border:1px solid var(--border);min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--text2);position:relative}.output-box img{max-width:100%;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.12);display:block}.output-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.spinner{width:44px;height:44px;border:4px solid #E2E8F0;border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hint{font-size:.85rem;color:var(--text2);margin-top:4px}.prompt-suggestions{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}.prompt-suggestions span{cursor:pointer;padding:5px 12px;background:#EEF2FF;color:var(--primary);border-radius:50px;font-size:.8rem;font-weight:600;transition:var(--transition)}.prompt-suggestions span:hover{background:var(--primary);color:#fff}.tool-content{padding:30px 0 60px}.tool-content .container{max-width:900px}.tool-content h2:first-child{margin-top:0}.tool-content ul,.tool-content ol{padding-left:24px;margin-bottom:16px;color:var(--text2)}.tool-content ul li,.tool-content ol li{margin-bottom:8px;line-height:1.8}.highlight-box{background:#EEF2FF;padding:20px 24px;border-radius:12px;border-left:4px solid var(--primary);margin:20px 0}.highlight-box p{margin-bottom:0;color:var(--text)}.faq-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:12px 0}.faq-box h4{margin-bottom:6px;font-size:1rem}.faq-box p{margin-bottom:0}.related-box{background:#F1F5F9;border-radius:12px;padding:20px;margin:24px 0}.related-box h3{margin-top:0}.related-box ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}.related-box ul li{display:inline-block;background:#fff;padding:6px 14px;border-radius:50px;border:1px solid var(--border);font-size:.85rem}.related-box ul li a{color:var(--primary)}.related-box ul li a:hover{text-decoration:underline}.gallery-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:20px 0}.gallery-strip figure{background:#0F172A;border-radius:12px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff}.footer{background:#020617;padding:50px 0 16px;color:#CBD5E1;text-align:center}.footer a{color:#94A3B8;margin:0 12px;font-size:.9rem}.footer a:hover{color:#fff}.footer p{color:#64748B;margin-top:16px;font-size:.85rem}@media(max-width:768px){.tool-hero{padding:55px 0 20px}.tool-box{padding:22px 18px}.tool-content{padding:24px 0 40px}.tool-content .container{padding:0 16px}}body.dark{--light:#020617;--border:#1E293B;--text:#F8FAFC;--text2:#CBD5E1;background:#020617;color:#F8FAFC}body.dark .header{background:rgba(15,23,42,.92)}body.dark .header,body.dark .tool-box,body.dark .faq-box,body.dark .related-box{background:#0F172A;border-color:#1E293B}body.dark .tool-box textarea,body.dark .tool-box input,body.dark .tool-box select{background:#020617;color:#F8FAFC;border-color:#1E293B}body.dark .highlight-box{background:#1E293B}body.dark .related-box{background:#1E293B}body.dark .related-box ul li{background:#0F172A;border-color:#1E293B}body.dark .footer{background:#000814}body.dark .mobile-menu{background:#0F172A}body.dark .mobile-menu a{color:#CBD5E1}body.dark .mobile-menu a:hover{background:#1E293B;color:#fff}body.dark .tool-hero{background:linear-gradient(180deg,#0F172A 0%,#020617 50%,#0F172A 100%)}body.dark .tool-hero .badge{background:#0F172A;border-color:#1E293B;color:#F8FAFC}body.dark .style-chip{background:#0F172A;border-color:#1E293B;color:#F8FAFC}body.dark .prompt-suggestions span{background:#1E293B;color:#F8FAFC}body.dark .output-box{background:#020617;border-color:#1E293B}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#E5E7EB}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--primary),var(--secondary));border-radius:20px}::selection{background:var(--primary);color:#fff}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>
-
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://aitoolsnova.com/"}, {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://aitoolsnova.com/tools"}, {"@type": "ListItem", "position": 3, "name": "AI Image Generator - Free Text to Image Tool (No Signup)", "item": "https://aitoolsnova.com/tools/ai-image-generator"}]}</script>
+    <style>*{margin:0;padding:0;box-sizing:border-box}:root{--primary:#4F46E5;--secondary:#06B6D4;--light:#F8FAFC;--border:#E2E8F0;--text:#0F172A;--text2:#64748B;--shadow:0 12px 35px rgba(15,23,42,.08);--radius:18px;--transition:.35s ease}html{scroll-behavior:smooth;font-size:16px}body{font-family:"Inter",sans-serif;background:var(--light);color:var(--text);line-height:1.8}.container{width:min(1200px,92%);margin:auto}a{text-decoration:none;color:inherit;transition:var(--transition)}button{font-family:inherit;cursor:pointer;border:none}h1{font-size:clamp(2.2rem,4vw,3.2rem);font-weight:800;line-height:1.2}h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin-top:35px;margin-bottom:12px}h3{font-size:1.2rem;font-weight:700;margin-top:20px;margin-bottom:8px}h4{font-size:1.05rem;font-weight:600;margin-top:16px;margin-bottom:6px}p{color:var(--text2);margin-bottom:16px;font-size:1rem;line-height:1.8}.header{position:sticky;top:0;width:100%;height:68px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:999;display:flex;align-items:center}.header .container{display:flex;align-items:center;justify-content:space-between}.logo{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:800;color:var(--text)}.logo span{color:var(--primary)}.desktop-menu{display:flex;gap:28px;font-weight:600;color:var(--text2)}.desktop-menu a:hover{color:var(--primary)}.header-right{display:flex;align-items:center;gap:10px}.icon-btn{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;transition:var(--transition)}.icon-btn:hover{background:var(--primary);color:#fff}.donate-btn{padding:10px 22px;border-radius:50px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:700;font-size:.9rem;transition:var(--transition)}.donate-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(79,70,229,.3)}.menu-btn{display:none;font-size:26px;background:none;padding:4px}.mobile-menu{position:fixed;top:0;right:-100%;width:280px;height:100vh;background:#fff;padding:30px 20px;transition:.4s;z-index:10000;box-shadow:-10px 0 30px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px;overflow-y:auto}.mobile-menu.active{right:0}.mobile-menu .close-menu{align-self:flex-end;font-size:28px;background:none;padding:4px 10px;color:var(--text);line-height:1}.mobile-menu a{padding:12px 16px;border-radius:10px;font-weight:600;color:var(--text2);font-size:.95rem}.mobile-menu a:hover{background:#EEF2FF;color:var(--primary)}.mobile-menu .mobile-donate{margin-top:4px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;text-align:center;border-radius:50px}@media(max-width:992px){.desktop-menu,.donate-btn{display:none}.menu-btn{display:block}}@media(max-width:768px){.header{height:60px}.mobile-menu{width:260px;padding:25px 16px}}.tool-hero{padding:70px 0 30px;text-align:center;background:linear-gradient(180deg,#fff 0%,#F8FAFC 50%,#EEF2FF 100%)}.tool-hero h1{max-width:800px;margin:auto;margin-bottom:12px}.tool-hero p{max-width:620px;margin:auto;font-size:1.05rem;color:var(--text2)}.tool-hero .badges{display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}.tool-hero .badge{background:#fff;border:1px solid var(--border);padding:6px 14px;border-radius:50px;font-size:.8rem;font-weight:600;color:var(--text)}.tool-area{padding:30px 0 50px}.tool-box{max-width:900px;margin:auto;background:#fff;border-radius:var(--radius);padding:32px;box-shadow:var(--shadow);border:1px solid var(--border)}.tool-box label{font-weight:600;display:block;margin-bottom:6px;color:var(--text);font-size:.95rem}.tool-box textarea,.tool-box input[type=text],.tool-box select{width:100%;padding:14px 18px;border:2px solid var(--border);border-radius:14px;font-size:1rem;font-family:inherit;transition:var(--transition);background:var(--light);color:var(--text)}.tool-box textarea{resize:vertical;min-height:110px}.tool-box textarea:focus,.tool-box input:focus,.tool-box select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.1)}.tool-box .row{margin-bottom:18px}.tool-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.style-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.style-chip{padding:8px 14px;border:1px solid var(--border);border-radius:50px;background:#fff;font-size:.85rem;font-weight:600;cursor:pointer;transition:var(--transition);color:var(--text)}.style-chip:hover{border-color:var(--primary);color:var(--primary)}.style-chip.active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-color:transparent}.tool-btn{padding:14px 30px;border-radius:50px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:700;font-size:1rem;transition:var(--transition);display:inline-flex;align-items:center;gap:10px}.tool-btn:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(79,70,229,.35)}.tool-btn:disabled{opacity:.7;cursor:not-allowed;transform:none;box-shadow:none}.tool-btn.secondary{background:var(--light);color:var(--text);border:1px solid var(--border)}.tool-btn.secondary:hover{background:var(--border);transform:translateY(-2px)}.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}.output-box{margin-top:22px;padding:22px;background:var(--light);border-radius:14px;border:1px solid var(--border);min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--text2);position:relative}.output-box img{max-width:100%;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.12);display:block}.output-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.spinner{width:44px;height:44px;border:4px solid #E2E8F0;border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hint{font-size:.85rem;color:var(--text2);margin-top:4px}.prompt-suggestions{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}.prompt-suggestions span{cursor:pointer;padding:5px 12px;background:#EEF2FF;color:var(--primary);border-radius:50px;font-size:.8rem;font-weight:600;transition:var(--transition)}.prompt-suggestions span:hover{background:var(--primary);color:#fff}.tool-content{padding:30px 0 60px}.tool-content .container{max-width:900px}.tool-content h2:first-child{margin-top:0}.tool-content ul,.tool-content ol{padding-left:24px;margin-bottom:16px;color:var(--text2)}.tool-content ul li,.tool-content ol li{margin-bottom:8px;line-height:1.8}.highlight-box{background:#EEF2FF;padding:20px 24px;border-radius:12px;border-left:4px solid var(--primary);margin:20px 0}.highlight-box p{margin-bottom:0;color:var(--text)}.faq-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:12px 0}.faq-box h4{margin-bottom:6px;font-size:1rem}.faq-box p{margin-bottom:0}.related-box{background:#F1F5F9;border-radius:12px;padding:20px;margin:24px 0}.related-box h3{margin-top:0}.related-box ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}.related-box ul li{display:inline-block;background:#fff;padding:6px 14px;border-radius:50px;border:1px solid var(--border);font-size:.85rem}.related-box ul li a{color:var(--primary)}.related-box ul li a:hover{text-decoration:underline}.gallery-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:20px 0}.gallery-strip figure{background:#0F172A;border-radius:12px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff}.footer{background:#020617;padding:50px 0 16px;color:#CBD5E1;text-align:center}.footer a{color:#94A3B8;margin:0 12px;font-size:.9rem}.footer a:hover{color:#fff}.footer p{color:#64748B;margin-top:16px;font-size:.85rem}@media(max-width:768px){.tool-hero{padding:55px 0 20px}.tool-box{padding:22px 18px}.tool-content{padding:24px 0 40px}.tool-content .container{padding:0 16px}}body.dark{--light:#020617;--border:#1E293B;--text:#F8FAFC;--text2:#CBD5E1;background:#020617;color:#F8FAFC}body.dark .header{background:rgba(15,23,42,.92)}body.dark .header,body.dark .tool-box,body.dark .faq-box,body.dark .related-box{background:#0F172A;border-color:#1E293B}body.dark .tool-box textarea,body.dark .tool-box input,body.dark .tool-box select{background:#020617;color:#F8FAFC;border-color:#1E293B}body.dark .highlight-box{background:#1E293B}body.dark .related-box{background:#1E293B}body.dark .related-box ul li{background:#0F172A;border-color:#1E293B}body.dark .footer{background:#000814}body.dark .mobile-menu{background:#0F172A}body.dark .mobile-menu a{color:#CBD5E1}body.dark .mobile-menu a:hover{background:#1E293B;color:#fff}body.dark .tool-hero{background:linear-gradient(180deg,#0F172A 0%,#020617 50%,#0F172A 100%)}body.dark .tool-hero .badge{background:#0F172A;border-color:#1E293B;color:#F8FAFC}body.dark .style-chip{background:#0F172A;border-color:#1E293B;color:#F8FAFC}body.dark .prompt-suggestions span{background:#1E293B;color:#F8FAFC}body.dark .output-box{background:#020617;border-color:#1E293B}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#E5E7EB}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--primary),var(--secondary));border-radius:20px}::selection{background:var(--primary);color:#fff}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"></noscript>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://aitoolsnova.com/"}, {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://aitoolsnova.com/tools"}, {"@type": "ListItem", "position": 3, "name": "AI Image Generator - Free Text to Image Tool (No AIToolsNova account)", "item": "https://aitoolsnova.com/tools/ai-image-generator"}]}</script>
 </head>
 <body>
 
@@ -129,12 +118,12 @@
         <section class="tool-hero">
             <div class="container">
                 <h1>🎨 AI Image Generator</h1>
-                <p>Create AI images from text prompts. No account required; external provider limits and availability may apply.</p>
+                <p>Turn text prompts into images using a third-party service. Processing time and availability depend on the provider.</p>
                 <div class="badges">
-                    <span class="badge">Free access</span>
-                    <span class="badge">🚫 No Signup</span>
-                    <span class="badge">💧 No Watermark</span>
-                    <span class="badge">⚡ HD Quality</span>
+                    <span class="badge">AI-powered</span>
+                    <span class="badge">🚫 No AIToolsNova account</span>
+                    <span class="badge">Provider-dependent output</span>
+                    <span class="badge">Provider-dependent quality</span>
                 </div>
             </div>
         </section>
@@ -178,7 +167,7 @@
                                 <option value="720x1280">Portrait (9:16) - 720x1280</option>
                                 <option value="1024x768">Standard (4:3) - 1024x768</option>
                                 <option value="768x1024">Portrait (3:4) - 768x1024</option>
-                                <option value="1920x1080">HD Wide (16:9) - 1920x1080</option>
+                                
                             </select>
                         </div>
                         <div>
@@ -206,7 +195,7 @@
                         <img id="resultImg" alt="Generated AI image" style="display:none" / fetchpriority="high" width="800" height="600" loading="lazy" decoding="async">
                         <div class="output-actions" id="outputActions" style="display:none">
                             <a class="tool-btn" id="downloadBtn" data-testid="download-btn" download="ai-image-aitoolsnova.jpg">⬇️ Download</a>
-                            <button class="tool-btn secondary" id="copyLinkBtn" data-testid="copy-link-btn">🔗 Copy Link</button>
+                            <button class="tool-btn secondary" id="copyLinkBtn" data-testid="copy-link-btn">📋 Copy Prompt</button>
                             <button class="tool-btn secondary" id="newBtn" data-testid="new-btn">🔁 New Variation</button>
                         </div>
                     </div>
@@ -219,7 +208,7 @@
             <div class="container">
 
                 <h2>What is the AI Image Generator?</h2>
-                <p>The <strong>AI Image Generator by AIToolsNova</strong> is a browser-based interface for creating AI artwork, illustrations and social-media graphics from text prompts. No AIToolsNova account is required. Image generation is handled by an external provider, so availability, output quality, rate limits and applicable usage terms may change. Whether you are a content creator making thumbnails, a blogger who needs a hero image, a small business owner designing a quick logo, or a student building a project — you can generate a professional-grade image in under 10 seconds.</p>
+                <p>The <strong>AI Image Generator by AIToolsNova</strong> is a text-to-image tool that lets you create high-quality AI artwork, illustrations, logos, avatars, wallpapers and social-media graphics from a simple text prompt. Some providers may offer access without an account; usage limits, watermarks and processing conditions can change. Whether you are a content creator making thumbnails, a blogger who needs a hero image, a small business owner designing a quick logo, or a student building a project — you can generate a professional-grade image in under 10 seconds.</p>
 
                 <div class="highlight-box">
                     <p><strong>💡 Pro tip:</strong> The more specific your prompt, the better the result. Include subject, style, lighting, camera angle and mood. Try: <em>"a golden retriever puppy sitting in a sunflower field, golden-hour lighting, cinematic, ultra realistic, 85mm portrait"</em>.</p>
@@ -255,39 +244,37 @@
 
                 <h2>Why Choose Our AI Image Generator?</h2>
                 <ul>
-                    <li>✅ <strong>Free access</strong> — no AIToolsNova account required; external provider limits may apply.</li>
-                    <li>✅ <strong>No watermark</strong> — images are yours to download and use.</li>
+                    <li>✅ <strong>No site account required</strong> — usage limits and availability may apply.</li>
+                    <li>✅ <strong>Output restrictions and permitted uses depend on the provider's current licence.</li>
                     <li>✅ <strong>Multiple styles</strong> — 8 curated styles ranging from photorealistic to anime.</li>
-                    <li>✅ <strong>All aspect ratios</strong> — square, portrait, landscape, HD wide.</li>
-                    <li>✅ <strong>Fast</strong> — most images finish in under 10 seconds.</li>
-                    <li>✅ <strong>Privacy</strong> — we do not save your prompts or images on our servers.</li>
-                    <li>✅ <strong>Works everywhere</strong> — desktop, tablet, mobile — all inside your browser.</li>
+                    <li>✅ <strong>Supported output sizes</strong> — five square, portrait and landscape presets.</li>
+                    <li>✅ <strong>Processing time</strong> — varies by output size, network and service capacity.</li>
+                    <li>✅ <strong>Data handling</strong> — prompts are sent to Cloudflare Workers AI for processing; AIToolsNova does not store them in an application database.</li>
+                    <li>✅ <strong>Browser access</strong> — use the generator on a modern desktop or mobile browser; image generation is processed by Cloudflare Workers AI.</li>
                 </ul>
 
                 <h2>AI Image Generator vs Midjourney, DALL·E &amp; Stable Diffusion</h2>
-                <p>Paid tools like Midjourney (Discord-only, ~$10/mo), DALL·E 3 (limited free tier via ChatGPT) and Stable Diffusion (requires GPU or paid host) all produce great images — but they need accounts, subscriptions or setup. Our AI Image Generator is <strong>browser-based and free</strong>, making it perfect for casual users, students and creators who need quick results without any friction. For deeper control (fine-tuned models, inpainting, ControlNet) you may still prefer the paid options, but for 90% of everyday use cases this free generator is more than enough.</p>
+                <p>This tool sends your prompt to Cloudflare Workers AI for image generation. No payment is collected from visitors, and no AIToolsNova account is required; service availability and request limits may change. Other image platforms have different model capabilities, pricing and usage terms, so compare their current documentation before choosing a workflow.</p>
 
                 <div class="highlight-box">
-                    <p><strong>📌 Also try:</strong> <a href="background-remover" style="color:var(--primary);font-weight:700">Background Remover</a> to isolate your subject, <a href="image-compressor" style="color:var(--primary);font-weight:700">Image Compressor</a> to shrink file size, and <a href="image-resizer" style="color:var(--primary);font-weight:700">Image Resizer</a> to fit exact dimensions.</p>
+                    <p><strong>📌 Also try:</strong> <a href="image-compressor" style="color:var(--primary);font-weight:700">Image Compressor</a> to reduce file size, and <a href="image-resizer" style="color:var(--primary);font-weight:700">Image Resizer</a> to fit exact dimensions.</p>
                 </div>
 
                 <h2>Frequently Asked Questions</h2>
-                <div class="faq-box"><h4>Q1: Is this AI Image Generator really free?</h4><p>The tool is free to access without an account. Image generation depends on the external provider's availability and usage policies.</p></div>
-                <div class="faq-box"><h4>Q2: Can I use the generated images commercially?</h4><p>Before commercial use, check the external model/provider terms and any third-party rights that may apply to generated content.</p></div>
-                <div class="faq-box"><h4>Q3: How long does it take to create an image?</h4><p>Typically 4-10 seconds depending on image size and network. Larger dimensions take a little longer.</p></div>
-                <div class="faq-box"><h4>Q4: What AI model powers this tool?</h4><p>Image generation is requested from the Pollinations service. Model availability, performance and usage terms are controlled by that provider.</p></div>
+                <div class="faq-box"><h4>Q1: Is this AI Image Generator really free?</h4><p>The tool may be available without an account, but the provider can apply usage limits, queues, watermarks or other restrictions.</p></div>
+                <div class="faq-box"><h4>Q2: Can I use the generated images commercially?</h4><p>Usage rights depend on the current Cloudflare Workers AI and model terms. Review the provider terms before using an output commercially or for a client.</p></div>
+                <div class="faq-box"><h4>Q3: How long does it take to create an image?</h4><p>Generation time varies with the selected dimensions, network and service capacity; no fixed completion time is guaranteed.</p></div>
+                <div class="faq-box"><h4>Q4: What AI model powers this tool?</h4><p>This tool uses Cloudflare Workers AI with the FLUX.2 Klein 4B image model. Supported output sizes are shown in the generator.</p></div>
                 <div class="faq-box"><h4>Q5: How can I write better prompts?</h4><p>Describe the subject, style, lighting and mood. The prompt formula above shows the exact structure.</p></div>
                 <div class="faq-box"><h4>Q6: Does it store my prompts or images?</h4><p>No. Nothing is stored on our servers. Everything runs in your browser.</p></div>
 
                 <div class="related-box">
                     <h3>🛠️ Related Tools</h3>
                     <ul>
-                        <li><a href="background-remover">Background Remover</a></li>
                         <li><a href="image-compressor">Image Compressor</a></li>
                         <li><a href="image-resizer">Image Resizer</a></li>
                         <li><a href="image-converter">Image Converter</a></li>
                         <li><a href="ai-writer">AI Writer</a></li>
-                        <li><a href="qr-generator">QR Generator</a></li>
                         <li><a href="../tools">View All Tools →</a></li>
                     </ul>
                 </div>
@@ -311,7 +298,7 @@
             <div class="container">
                 <div style="max-width:780px;margin:auto;padding:30px;text-align:center;background:rgba(255,255,255,.06);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);border-radius:24px;">
                     <h2 style="color:#fff;font-size:clamp(1.8rem,3vw,2.4rem);margin-bottom:10px;">❤️ Support AIToolsNova</h2>
-                    <p style="color:rgba(255,255,255,.8);max-width:550px;margin:0 auto 20px;">Help us keep every tool free forever.</p>
+                    <p style="color:rgba(255,255,255,.8);max-width:550px;margin:0 auto 20px;">Help support hosting, model usage and maintenance costs.</p>
                     <a href="https://paypal.me/mohd0787" target="_blank" rel="noopener noreferrer" class="tool-btn" style="background:#fff;color:var(--primary);box-shadow:0 8px 20px rgba(0,0,0,.1);">Donate with PayPal</a>
                 </div>
             </div>
@@ -332,7 +319,7 @@
 <h2>Prompting that saves retries</h2>
 <p>Describe subject, style and lighting separately: "a wooden desk with a laptop, flat illustration style, warm morning light". Expect to generate 3–5 versions and keep one — that's normal, not failure. If you only need one specific image (a product, a real place), a photo will beat the generator every time.</p>
 <h2>Usage note</h2>
-<p>Generation runs through the site's AI backend and can queue at busy hours. Check the image at full size before publishing — artifacts hide in corners and backgrounds. For product photos, pair a real photo with the <a href="../tools/background-remover">Background Remover</a> instead.</p>
+<p>Generation runs through the site's AI backend and can queue at busy hours. Check the image at full size before publishing — artifacts hide in corners and backgrounds. For product photos, use the <a href="../tools/image-resizer">Image Resizer</a> to fit the required dimensions and the <a href="../tools/image-compressor">Image Compressor</a> to reduce file size.</p>
 </section>
 
 <footer class="footer">
@@ -391,10 +378,10 @@
             const outputActions = document.getElementById('outputActions');
             const downloadBtn = document.getElementById('downloadBtn');
             const copyLinkBtn = document.getElementById('copyLinkBtn');
-            const newBtn = document.getElementById('new');
             const newBtn2 = document.getElementById('newBtn');
 
             let currentStyle = '';
+            let currentImageUrl = null;
             styleChips.forEach(chip => {
                 chip.addEventListener('click', () => {
                     styleChips.forEach(c => c.classList.remove('active'));
@@ -412,100 +399,94 @@
             });
 
             clearBtn.addEventListener('click', () => {
+                if (currentImageUrl) { URL.revokeObjectURL(currentImageUrl); currentImageUrl = null; }
                 promptInput.value = ''; seedInput.value = '';
                 placeholder.style.display=''; loader.style.display='none';
                 resultImg.style.display='none'; outputActions.style.display='none';
                 resultImg.src='';
             });
 
-            function generate() {
+            async function generate() {
                 const prompt = (promptInput.value || '').trim();
                 if (!prompt) {
-                    placeholder.innerHTML = '<div style="font-size:2.4rem;line-height:1;margin-bottom:8px">✍️</div><p style="margin:0;color:#EF4444">Please enter a prompt first.</p>';
-                    placeholder.style.display=''; loader.style.display='none';
-                    resultImg.style.display='none'; outputActions.style.display='none';
+                    placeholder.textContent = 'Please enter a prompt first.';
+                    placeholder.style.display = '';
+                    loader.style.display = 'none';
+                    resultImg.style.display = 'none';
+                    outputActions.style.display = 'none';
                     return;
                 }
-                placeholder.style.display='none';
-                resultImg.style.display='none';
-                outputActions.style.display='none';
-                loader.style.display='';
-                loaderText.textContent = '⏳ Requesting an image from the provider. Generation time may vary...';
-                generateBtn.disabled = true;
 
-                const [w, h] = (ratioSel.value || '1024x1024').split('x');
-                const seed = (seedInput.value || '').trim() || Math.floor(Math.random() * 999999);
+                const [width, height] = (ratioSel.value || '1024x1024').split('x').map(Number);
+                const seed = (seedInput.value || '').trim() || String(Math.floor(Math.random() * 2147483647));
                 seedInput.value = seed;
-                // Enrich prompt for sharper HD output (global English prompts work best)
-                const qualityBoost = ', ultra detailed, sharp focus, professional photography, cinematic lighting, 8k, high dynamic range, no text, no watermark';
+                const qualityBoost = ', clear subject, coherent composition, detailed lighting, no text or watermark';
                 const fullPrompt = (prompt + (currentStyle || '') + qualityBoost).trim();
-                // Try multiple Pollinations hosts / param combos — some regions block one host
-                const encoded = encodeURIComponent(fullPrompt).slice(0, 1800);
-                const candidates = [
-                  `https://image.pollinations.ai/prompt/${encoded}?width=${w}&height=${h}&seed=${seed}&nologo=true&enhance=true&model=flux&safe=true`,
-                  `https://pollinations.ai/p/${encoded}?width=${w}&height=${h}&seed=${seed}&nologo=true&model=flux`,
-                  `https://image.pollinations.ai/prompt/${encoded}?width=${Math.min(w,1280)}&height=${Math.min(h,1280)}&seed=${seed}&nologo=true&model=turbo`,
-                ];
-                const url = candidates[0];
 
+                placeholder.style.display = 'none';
+                resultImg.style.display = 'none';
+                outputActions.style.display = 'none';
+                loader.style.display = '';
+                loaderText.textContent = 'Generating with FLUX.2 Klein. Larger images may take longer…';
+                generateBtn.disabled = true;
+                randomBtn.disabled = true;
+                clearBtn.disabled = true;
 
-                let candidateIdx = 0;
-                const tryLoadImage = () => {
-                const url = candidates[candidateIdx];
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                img.onload = () => {
-                    // Pollinations caps generation around 1024px regardless of the
-                    // requested size, so a user who picks 1920x1080 gets 1024x576.
-                    // Upscale on canvas so the download matches the chosen preset.
-                    let finalSrc = url;
-                    try {
-                        if (img.naturalWidth && img.naturalWidth < w) {
-                            const c = document.createElement('canvas');
-                            c.width = w; c.height = h;
-                            const ctx = c.getContext('2d');
-                            ctx.imageSmoothingEnabled = true;
-                            ctx.imageSmoothingQuality = 'high';
-                            ctx.drawImage(img, 0, 0, w, h);
-                            finalSrc = c.toDataURL('image/jpeg', 0.92);
-                        }
-                    } catch (e) {
-                        // Canvas tainted or unsupported - fall back to the raw URL.
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 120000);
+                try {
+                    const response = await fetch('/api/image', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            prompt: fullPrompt.slice(0, 1400),
+                            size: width + 'x' + height,
+                            seed: Number(seed)
+                        }),
+                        signal: controller.signal
+                    });
+                    if (!response.ok) {
+                        const error = await response.json().catch(() => ({}));
+                        throw new Error(error.error || ('Image generation failed (' + response.status + ').'));
                     }
-
-                    resultImg.src = finalSrc;
-                    resultImg.style.display='';
-                    loader.style.display='none';
-                    outputActions.style.display='';
-                    downloadBtn.href = finalSrc;
-                    downloadBtn.download = `ai-image-${w}x${h}-${seed}.jpg`;
-                    generateBtn.disabled = false;
-                    if (window.gtag) gtag('event', 'image_generated', { prompt_length: prompt.length });
-                };
-                img.onerror = () => {
-                    candidateIdx++;
-                    if (candidateIdx < candidates.length) {
-                      tryLoadImage();
-                      return;
+                    const blob = await response.blob();
+                    if (!blob.size || !blob.type.startsWith('image/')) {
+                        throw new Error('The image service returned an invalid file. Please try again.');
                     }
-                    loader.style.display='none';
-                    placeholder.style.display='';
-                    placeholder.innerHTML = '<div style="font-size:2rem;line-height:1;margin-bottom:8px">⚠️</div><p style="margin:0;color:#EF4444">Could not generate image. Please try again or change the prompt.</p>';
+                    if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
+                    currentImageUrl = URL.createObjectURL(blob);
+                    resultImg.src = currentImageUrl;
+                    resultImg.alt = 'AI-generated image from the supplied prompt';
+                    resultImg.style.display = '';
+                    outputActions.style.display = '';
+                    downloadBtn.href = currentImageUrl;
+                    downloadBtn.download = 'aitoolsnova-ai-image-' + width + 'x' + height + '-' + seed + '.png';
+                    if (window.gtag) gtag('event', 'image_generated', { prompt_length: prompt.length, image_size: width + 'x' + height });
+                } catch (error) {
+                    placeholder.textContent = error && error.name === 'AbortError'
+                        ? 'Image generation timed out. Try a smaller size or a shorter prompt.'
+                        : (error && error.message ? error.message : 'Image generation failed. Please retry.');
+                    placeholder.style.display = '';
+                    resultImg.style.display = 'none';
+                    outputActions.style.display = 'none';
+                } finally {
+                    clearTimeout(timeout);
+                    loader.style.display = 'none';
                     generateBtn.disabled = false;
-                };
-                img.src = url;
-                };
-                tryLoadImage();
+                    randomBtn.disabled = false;
+                    clearBtn.disabled = false;
+                }
             }
 
             generateBtn.addEventListener('click', generate);
             newBtn2 && newBtn2.addEventListener('click', () => { seedInput.value = ''; generate(); });
             copyLinkBtn.addEventListener('click', () => {
-                if (!resultImg.src) return;
-                navigator.clipboard.writeText(resultImg.src).then(() => {
-                    copyLinkBtn.textContent = '✅ Copied!';
-                    setTimeout(() => copyLinkBtn.textContent = '🔗 Copy Link', 1600);
-                }).catch(() => {});
+                const prompt = (promptInput.value || '').trim();
+                if (!prompt || !navigator.clipboard) return;
+                navigator.clipboard.writeText(prompt).then(() => {
+                    copyLinkBtn.textContent = '✅ Prompt Copied';
+                    setTimeout(() => copyLinkBtn.textContent = '📋 Copy Prompt', 1600);
+                }).catch(() => { copyLinkBtn.textContent = 'Copy unavailable'; });
             });
 
             promptInput.addEventListener('keydown', (e) => {
