@@ -1,17 +1,17 @@
 # AIToolsNova — AdSense readiness and release report
 
-**Current verdict: DO NOT RESUBMIT TO ADSENSE YET.** This branch contains substantial policy, editorial and technical corrections, but several external checks and factual reviews remain. Google makes the final approval decision; no code change guarantees approval.
+**Current verdict: DO NOT RESUBMIT TO ADSENSE YET.** The technical and editorial changes below are now merged to `main` and deployed to Cloudflare Pages. Automated content screening is passing, but external configuration, live verification and a final human factual review remain. Google makes the final approval decision; no code change guarantees approval.
 
-## Work completed in this branch
+## Work completed and verified
 
 ### Content and editorial integrity
 - Corrected unsupported claims on the About, AI Chat, AI Image Generator and image-processing pages, including absolute privacy, unlimited-use, watermark, commercial-rights, local-processing and free-forever promises.
 - Rewrote 18 blog articles with distinct search intent, original practical guidance, limitations and credible reference links. Expanded additional short articles with task-specific examples, workflows and review checklists.
-- Added an automated 5-word-shingle similarity audit to detect near-duplicate articles and a visible-word report to identify thin pages. The audit is being run against the full 69-article archive; remaining overlap and short-page warnings must be resolved before release.
+- Added an automated 5-word-shingle similarity audit and visible-word report. The latest passing CI audit checked all 69 blog articles: 0 near-duplicate pairs at the 0.22 threshold and 0 articles below 800 visible words. The strict editorial audit reported 0 warnings in that passing run. These are useful screening results, not proof of originality or a substitute for human fact-checking.
 - Rewrote all three comparison articles as desk-researched guides with official provider sources, explicit methodology notes and no invented test scores.
 - Replaced generic, automatic affiliate product recommendations in the blog generator with optional, relevant picks only. The generator now renders HTTPS source links when supplied.
 - Replaced the old editorial strategy that encouraged fabricated hands-on stories with a documented editorial standard.
-- Blog publishing remains approval-gated. Web Stories now have a daily 08:00 Asia/Kolkata schedule, but the job may publish only from `scripts/story-approved-sources.json`, which currently contains 16 fully rewritten source articles. Manual dispatch still requires explicit editorial approval. The scheduled job creates at most one story per day, skips already-covered sources, and exits cleanly when the reviewed queue is empty; it never creates sequel duplicates.
+- Blog publishing remains manual and approval-gated. Web Stories are scheduled daily at 08:00 Asia/Kolkata from the reviewed-source allowlist in `scripts/story-approved-sources.json` (69 approved article slugs at the 15 Dec 2026 check). Thirteen source articles already had matching stories; 56 eligible sources remained at that check. The workflow publishes at most one story per scheduled run, skips covered sources, and exits without publishing if the queue is empty. Manual dispatch requires explicit editorial approval.
 - Web Story generation now receives the source article sections as context and is instructed not to invent prices, statistics, earnings, rankings, personal tests or testimonials. Generated images are clearly stylised editorial illustrations and the story cover discloses that they are AI-generated.
 - Added a human editorial review gate and a strict audit command. Existing archive pages still need a factual, source-by-source review; the wording sweep is not proof that every claim is correct.
 - Consolidated 22 overlapping blog URLs with permanent redirects and removed those URLs from the sitemap.
@@ -28,7 +28,7 @@
 - Contact form submissions are stored in Cloudflare KV with a 90-day TTL.
 - Contact API validates origin, content type, body size and fields; applies local fallback throttling and supports a shared `CONTACT_LIMITER` binding.
 - Newsletter collection is disabled, so no email addresses are stored through the newsletter endpoint.
-- AI API and contact API hardening from this branch remain in place. Added specialist AI Code Assistant and Text Summarizer tools with dedicated system prompts, input limits and clear testing/source-verification disclaimers.
+- AI API and contact API hardening are merged to `main`. Specialist AI Code Assistant and Text Summarizer tools have dedicated system prompts, input limits and clear testing/source-verification disclaimers.
 - Retired the Background Remover because the existing Cloudflare Pages Functions architecture does not expose the Images binding required by its implementation. The page is noindexed, removed from active navigation and sitemap, and old routes redirect to the tools hub. The unsupported endpoint and its test were removed.
 - Kept mocked regression coverage for the Workers AI image-generation endpoint.
 
@@ -42,7 +42,7 @@
 
 ## Remaining blockers before AdSense resubmission
 
-1. **Full editorial review:** the 18 rewritten articles and the additional expanded pages have been improved, but the remaining archive still needs page-by-page factual review. Verify every factual claim and source link, check current pricing/features/region availability, and remove unsupported statistics, personal testing, earnings or rankings. The similarity audit is a screening tool, not proof of originality.
+1. **Final factual review:** 18 articles were substantially rewritten and additional short pages expanded. The latest passing automated audit found no near-duplicate pairs and no articles below 800 visible words, but that does not prove every factual claim or source is correct. Before resubmission, review current pricing, features, regional availability, statistics, rankings, earnings claims and citations page by page. Remove claims that cannot be verified.
 2. **Publisher transparency:** confirm the legal publisher/operator name and a genuine contact address. Do not invent a company, credentials or physical address.
 3. **Certified CMP:** if serving personalised ads to visitors in the EEA, UK or Switzerland, configure Google Privacy & Messaging or another Google-certified CMP integrated with IAB TCF in the AdSense account. The custom consent helper in this repository is not sufficient.
 4. **Cloudflare configuration:** verify the Workers AI binding, CONTACT KV binding, shared API rate-limit bindings and contact rate-limit binding. The local rate-limit fallback is isolate-local and best-effort. Background Remover remains retired until a supported backend and cost controls are configured.
@@ -73,4 +73,4 @@ The strict AdSense audit intentionally fails while editorial warnings remain. Do
 
 ## Deployment state
 
-All changes remain on `hardening/global-seo-api-2026-12-07` in PR #39. The daily Web Story schedule and the daily publication-check automation are configured, but the schedule will not become active on production until PR #39 is merged. The production `main` branch has not been changed by this work. No production deployment, AdSense submission or approval is claimed.
+PR #39 was merged into `main` on 15 Dec 2026 (merge commit `cbd0475c2d5183ea08a9fc91c4d63e9108df183b`). The Cloudflare Pages deployment for that commit completed successfully. The daily Web Story schedule is now active on `main`; the next scheduled run is 08:00 Asia/Kolkata, subject to GitHub Actions being enabled and an eligible source plus working AI/site fallback. The main-branch quality workflows were still running at the latest check. No AdSense submission or approval is claimed.
