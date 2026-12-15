@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-09-06T09:28:08.124Z",
+  "generatedAt": "2026-12-15T21:59:02.637Z",
   "automation": {
     "blog": {
       "newest": "2026-09-06",
-      "daysSinceNewest": 0
+      "daysSinceNewest": 100
     },
     "webstory": {
-      "newest": "2026-09-02",
-      "daysSinceNewest": 4
+      "newest": "2026-12-15",
+      "daysSinceNewest": 0
     }
   },
   "lastRun": {
-    "kind": "blog",
+    "kind": "webstory",
     "ok": true,
-    "date": "2026-09-06",
-    "slug": "ai-design-hacks-2026",
+    "date": "2026-12-15",
+    "slug": "ai-design-hacks-2026-story",
     "pushed": false,
     "reason": "",
-    "at": "2026-09-06T09:28:08.124Z"
+    "at": "2026-12-15T21:59:02.637Z"
   },
   "providers": {
     "groq": true,
@@ -28,6 +28,15 @@
     "anyConfigured": true
   },
   "ledgerTail": [
+    {
+      "at": "2026-12-15T21:59:02.632Z",
+      "date": "2026-12-15",
+      "kind": "webstory",
+      "slug": "ai-design-hacks-2026-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": false
+    },
     {
       "at": "2026-09-06T09:28:08.117Z",
       "date": "2026-09-06",
@@ -135,16 +144,6 @@
       "status": "ok",
       "reason": "",
       "words": 2158,
-      "pushed": false
-    },
-    {
-      "at": "2026-09-03T09:53:12.216Z",
-      "date": "2026-08-25",
-      "kind": "blog",
-      "slug": "offline-ai-tools-no-signup",
-      "status": "ok",
-      "reason": "",
-      "words": 2010,
       "pushed": false
     }
   ]
