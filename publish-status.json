@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T21:59:02.637Z",
+  "generatedAt": "2026-12-16T13:41:09.760Z",
   "automation": {
     "blog": {
       "newest": "2026-09-06",
-      "daysSinceNewest": 100
+      "daysSinceNewest": 101
     },
     "webstory": {
-      "newest": "2026-12-15",
+      "newest": "2026-12-16",
       "daysSinceNewest": 0
     }
   },
   "lastRun": {
     "kind": "webstory",
     "ok": true,
-    "date": "2026-12-15",
-    "slug": "ai-design-hacks-2026-story",
+    "date": "2026-12-16",
+    "slug": "ai-tools-african-startups-story",
     "pushed": false,
     "reason": "",
-    "at": "2026-12-15T21:59:02.637Z"
+    "at": "2026-12-16T13:41:09.760Z"
   },
   "providers": {
     "groq": true,
@@ -28,6 +28,15 @@
     "anyConfigured": true
   },
   "ledgerTail": [
+    {
+      "at": "2026-12-16T13:41:09.754Z",
+      "date": "2026-12-16",
+      "kind": "webstory",
+      "slug": "ai-tools-african-startups-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": false
+    },
     {
       "at": "2026-12-15T21:59:02.632Z",
       "date": "2026-12-15",
@@ -134,16 +143,6 @@
       "status": "ok",
       "reason": "",
       "words": 1836,
-      "pushed": false
-    },
-    {
-      "at": "2026-09-03T09:54:11.092Z",
-      "date": "2026-08-26",
-      "kind": "blog",
-      "slug": "free-ai-tools-upsc-ssc-2026",
-      "status": "ok",
-      "reason": "",
-      "words": 2158,
       "pushed": false
     }
   ]
