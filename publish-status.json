@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T13:41:09.760Z",
+  "generatedAt": "2026-12-17T08:42:50.730Z",
   "automation": {
     "blog": {
       "newest": "2026-09-06",
-      "daysSinceNewest": 101
+      "daysSinceNewest": 102
     },
     "webstory": {
-      "newest": "2026-12-16",
+      "newest": "2026-12-17",
       "daysSinceNewest": 0
     }
   },
   "lastRun": {
     "kind": "webstory",
     "ok": true,
-    "date": "2026-12-16",
-    "slug": "ai-tools-african-startups-story",
+    "date": "2026-12-17",
+    "slug": "ai-street-vendor-billing-story",
     "pushed": false,
     "reason": "",
-    "at": "2026-12-16T13:41:09.760Z"
+    "at": "2026-12-17T08:42:50.730Z"
   },
   "providers": {
     "groq": true,
@@ -28,6 +28,15 @@
     "anyConfigured": true
   },
   "ledgerTail": [
+    {
+      "at": "2026-12-17T08:42:50.726Z",
+      "date": "2026-12-17",
+      "kind": "webstory",
+      "slug": "ai-street-vendor-billing-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": false
+    },
     {
       "at": "2026-12-16T13:41:09.754Z",
       "date": "2026-12-16",
@@ -133,16 +142,6 @@
       "status": "ok",
       "reason": "",
       "words": 1956,
-      "pushed": false
-    },
-    {
-      "at": "2026-09-03T17:54:15.475Z",
-      "date": "2026-08-27",
-      "kind": "blog",
-      "slug": "ai-language-learning-2026-tools",
-      "status": "ok",
-      "reason": "",
-      "words": 1836,
       "pushed": false
     }
   ]
