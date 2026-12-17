@@ -77,7 +77,7 @@ try {
 }
 `);
 
-const run = () => spawnSync('node', ['scripts/_mock-story-loader.mjs'], {
+const run = (allowDuplicateDay = false) => spawnSync('node', ['scripts/_mock-story-loader.mjs'], {
     cwd: ROOT,
     encoding: 'utf8',
     env: {
@@ -90,12 +90,12 @@ const run = () => spawnSync('node', ['scripts/_mock-story-loader.mjs'], {
         // one story per run so the assertions + the "nothing to do" re-run are
         // deterministic (backfill planning is unit-tested separately)
         BACKFILL_MAX: '0',
-        PUBLISH_DATE: '2099-01-01', // fixed future date: never collide with today's production story
+        ALLOW_DUPLICATE_DAY: allowDuplicateDay ? '1' : '0', // create one isolated fixture, then prove a normal rerun skips
         EDITORIAL_APPROVED: '1',
     },
 });
 
-const r1 = run();
+const r1 = run(true);
 const out1 = (r1.stdout || '') + (r1.stderr || '');
 console.log(out1.split('\n').slice(0, 60).join('\n'));
 
