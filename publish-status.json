@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T08:42:50.730Z",
+  "generatedAt": "2026-12-18T08:38:58.092Z",
   "automation": {
     "blog": {
       "newest": "2026-09-06",
-      "daysSinceNewest": 102
+      "daysSinceNewest": 103
     },
     "webstory": {
-      "newest": "2026-12-17",
+      "newest": "2026-12-18",
       "daysSinceNewest": 0
     }
   },
   "lastRun": {
     "kind": "webstory",
     "ok": true,
-    "date": "2026-12-17",
-    "slug": "ai-street-vendor-billing-story",
+    "date": "2026-12-18",
+    "slug": "ai-voice-tools-marathi-kannada-gujarati-story",
     "pushed": false,
     "reason": "",
-    "at": "2026-12-17T08:42:50.730Z"
+    "at": "2026-12-18T08:38:58.092Z"
   },
   "providers": {
     "groq": true,
@@ -28,6 +28,15 @@
     "anyConfigured": true
   },
   "ledgerTail": [
+    {
+      "at": "2026-12-18T08:38:58.086Z",
+      "date": "2026-12-18",
+      "kind": "webstory",
+      "slug": "ai-voice-tools-marathi-kannada-gujarati-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": false
+    },
     {
       "at": "2026-12-17T08:42:50.726Z",
       "date": "2026-12-17",
@@ -132,16 +141,6 @@
       "status": "ok",
       "reason": "",
       "words": 2101,
-      "pushed": false
-    },
-    {
-      "at": "2026-09-03T17:55:35.759Z",
-      "date": "2026-08-28",
-      "kind": "blog",
-      "slug": "ai-tools-earn-money-online",
-      "status": "ok",
-      "reason": "",
-      "words": 1956,
       "pushed": false
     }
   ]

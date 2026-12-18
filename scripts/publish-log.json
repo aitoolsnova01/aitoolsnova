@@ -220,6 +220,15 @@
       "status": "ok",
       "reason": "",
       "pushed": false
+    },
+    {
+      "at": "2026-12-18T08:38:58.086Z",
+      "date": "2026-12-18",
+      "kind": "webstory",
+      "slug": "ai-voice-tools-marathi-kannada-gujarati-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": false
     }
   ]
 }
