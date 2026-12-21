@@ -425,11 +425,10 @@ function storyFromBlog({ title, description, sourceSections = [] } = {}) {
 }
 
 async function generateStoryContent({ title, description, sourceSections = [] }) {
-    const fallback = () => {
-        console.warn('   ⚠️  AI story JSON unavailable — building slides from the source article.');
-        return storyFromBlog({ title, description, sourceSections });
-    };
-    if (!KEYS.any && !siteApiAllowed()) return fallback();
+    // Quality gate: never publish templated filler when the AI provider is unavailable.
+    if (!KEYS.any && !siteApiAllowed()) {
+        throw new PublishError('No AI provider is available; refusing to publish a templated fallback story.', { code: 'story-ai-unavailable', retryable: true });
+    }
 
     const sys = "You are an editorial Web Story writer for AIToolsNova.com.\nReturn STRICT JSON only.\nCreate a concise mobile story that accurately summarises the supplied source article.\nSchema:\n{\n  \"story_title\": \"Clear headline, 60 characters max\",\n  \"meta_description\": \"Accurate summary, 160 characters max\",\n  \"cover_caption\": \"Short useful hook, 8-14 words\",\n  \"geo_keywords\": \"A short list of topic-relevant terms; no geographic keyword stuffing\",\n  \"cover_image_prompt\": \"Stylised editorial illustration prompt, portrait 9:16, no text\",\n  \"slides\": [{\"heading\":\"Clear 3-5 word slide heading\",\"caption\":\"2-4 short lines, plain English, 25-40 words\",\"image_prompt\":\"Stylised editorial illustration prompt, portrait 9:16, no text\"}],\n  \"cta_line\": \"Useful next step, 8-14 words\"\n}\nRules:\n- Use only facts and recommendations supported by the source article below.\n- Do not invent dates, prices, rankings, statistics, percentages, earnings, provider features, personal stories, testimonials or hands-on test results.\n- Preserve qualifications and limitations from the article; do not turn a conditional statement into a guarantee.\n- Each slide must add a distinct point from the source, not repeat the headline.\n- If a detail is not supported by the source, omit it.\n- Use plain, accessible English. Avoid clickbait, exaggerated promises and keyword stuffing.\n- Every image prompt must describe a clearly stylised editorial illustration, not a photograph. Do not depict identifiable real people, real brands or logos. Do not include text or watermarks.";
 
@@ -455,8 +454,8 @@ async function generateStoryContent({ title, description, sourceSections = [] })
             throw new Error('Invalid slides array');
         }
     } catch (err) {
-        console.warn(`   ⚠️  story AI failed: ${describeError(err)}`);
-        return fallback();
+        console.warn(`   ❌ story AI failed: ${describeError(err)}`);
+        throw new PublishError(`AI story generation failed; no low-quality fallback will be published: ${describeError(err)}`, { code: 'story-ai-failed', retryable: true });
     }
     // Normalize: keep only well-formed slides (heading + caption + image_prompt).
     data.slides = data.slides.filter(s => s && typeof s.heading === 'string' && typeof s.caption === 'string' && typeof s.image_prompt === 'string');
@@ -1145,8 +1144,11 @@ async function publishForDate(dateISO) {
     // Generate clearly illustrative story artwork with Gemini first. Any fallback
     // artwork also uses the illustration suffix and is localized before publish.
     const localImgs = { cover: null, slides: {} };
-    if (GEMINI_KEY) {
-        console.log('🎨 Generating story images with Gemini AI (fallback: Pollinations)...');
+    if (!GEMINI_KEY) {
+        throw new PublishError('Gemini image generation is not configured; refusing to publish generic or unverified fallback images.', { code: 'story-image-provider-unavailable', retryable: true });
+    }
+    {
+        console.log('🎨 Generating original story illustrations with Gemini AI; no stock or shared-image fallback is allowed.');
         await fs.mkdir(IMG_DIR, { recursive: true });
         const coverDest = path.join(IMG_DIR, `${src.slug}-cover.jpg`);
         if (await generateGeminiImage(`${story.cover_image_prompt || story.story_title}${ILLUSTRATION_SUFFIX}`, coverDest, { aspect: '9:16', width: 1080, height: 1920 })) {
@@ -1161,16 +1163,20 @@ async function publishForDate(dateISO) {
             await sleep(1200);
         }
     }
-    // A story must never ship an external image URL. If Gemini is unavailable,
-    // copy a checked-in portrait asset for each missing page; localization is
-    // still attempted below for any legacy remote URLs.
-    const bundled = readdirSync(IMG_DIR).find(f => /\.(jpg|jpeg|png|webp)$/i.test(f));
-    if (bundled) {
-        const fallback = path.join(IMG_DIR, bundled);
-        if (!localImgs.cover) { await fs.copyFile(fallback, path.join(IMG_DIR, `${src.slug}-cover.jpg`)); localImgs.cover = `/web-stories/img/${src.slug}-cover.jpg`; }
-        for (let i = 0; i < story.slides.length; i++) {
-            if (!localImgs.slides[i]) { await fs.copyFile(fallback, path.join(IMG_DIR, `${src.slug}-s${i + 1}.jpg`)); localImgs.slides[i] = `/web-stories/img/${src.slug}-s${i + 1}.jpg`; }
-        }
+    // Every slide must have its own successfully generated image.
+    // Reusing one bundled image for every slide creates misleading, low-value stories.
+    const expectedImages = [localImgs.cover, ...story.slides.map((_, i) => localImgs.slides[i])];
+    if (expectedImages.some(srcPath => !srcPath)) {
+        throw new PublishError('One or more original story illustrations failed to generate; refusing to publish incomplete visuals.', { code: 'story-image-incomplete', retryable: true });
+    }
+    const imageFiles = [src.slug + '-cover.jpg', ...story.slides.map((_, i) => src.slug + '-s' + (i + 1) + '.jpg')];
+    const imageHashes = [];
+    for (const file of imageFiles) {
+        const bytes = await fs.readFile(path.join(IMG_DIR, file));
+        imageHashes.push(crypto.createHash('sha256').update(bytes).digest('hex'));
+    }
+    if (new Set(imageHashes).size !== imageHashes.length) {
+        throw new PublishError('Duplicate image files detected in this story; refusing to publish repeated visuals.', { code: 'story-duplicate-images', retryable: true });
     }
 
     const storyDate = storyDateFor(dateISO, src.date);
