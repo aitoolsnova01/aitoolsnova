@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T08:33:59.562Z",
+  "generatedAt": "2026-12-21T09:22:25.888Z",
   "automation": {
     "blog": {
       "newest": "2026-09-06",
-      "daysSinceNewest": 105
+      "daysSinceNewest": 106
     },
     "webstory": {
-      "newest": "2026-12-20",
+      "newest": "2026-12-21",
       "daysSinceNewest": 0
     }
   },
   "lastRun": {
     "kind": "webstory",
     "ok": true,
-    "date": "2026-12-20",
-    "slug": "ai-language-learning-tools-2026-story",
+    "date": "2026-12-21",
+    "slug": "ai-tools-earn-money-online-story",
     "pushed": false,
     "reason": "",
-    "at": "2026-12-20T08:33:59.562Z"
+    "at": "2026-12-21T09:22:25.888Z"
   },
   "providers": {
     "groq": true,
@@ -28,6 +28,15 @@
     "anyConfigured": true
   },
   "ledgerTail": [
+    {
+      "at": "2026-12-21T09:22:25.879Z",
+      "date": "2026-12-21",
+      "kind": "webstory",
+      "slug": "ai-tools-earn-money-online-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": false
+    },
     {
       "at": "2026-12-20T08:33:59.556Z",
       "date": "2026-12-20",
@@ -129,16 +138,6 @@
       "slug": "",
       "status": "fail",
       "reason": "Content below quality floor after 3 expansion pass(es): 923 words (need >= 1000, target 1600).",
-      "pushed": false
-    },
-    {
-      "at": "2026-09-04T17:38:27.690Z",
-      "date": "2026-09-01",
-      "kind": "blog",
-      "slug": "ai-coding-assistants-2026",
-      "status": "ok",
-      "reason": "",
-      "words": 2197,
       "pushed": false
     }
   ]
