@@ -1,8 +1,9 @@
-name: Google Indexing - Submit All
+name: Google Search Console - Submit Sitemap
 
-# Rozana saare sitemap URLs Google Indexing API ko bhejta hai.
-# Chalne ke liye repo secret GOOGLE_SERVICE_ACCOUNT_JSON zaroori hai
-# (dekho GOOGLE_INDEXING_SETUP.md). Secret na ho to job skip ho jayegi.
+# Daily registers the canonical sitemap through the Search Console Sitemaps API.
+# This does NOT submit ordinary pages to Google's restricted Indexing API.
+# Requires GOOGLE_SERVICE_ACCOUNT_JSON and the service account must be an
+# OWNER of the verified https://aitoolsnova.com/ Search Console property.
 on:
   schedule:
     - cron: '30 5 * * *'   # rozana 05:30 UTC
@@ -24,7 +25,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: 🔎 Submit all URLs to Google
+      - name: 🔎 Register canonical sitemap in Search Console
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
