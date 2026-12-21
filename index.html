@@ -176,6 +176,15 @@ body.dark .start-here-icon{background:#1E293B}
 @media(max-width:1100px){.desktop-menu{gap:16px}.start-here-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:768px){.nav-explore{display:none}.start-here{padding:25px 0 30px}.start-here-heading{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:15px}.start-here-all{padding:0}.start-here-grid{grid-template-columns:1fr;gap:10px}.start-here-card{padding:13px 14px;border-radius:13px}.start-here-icon{width:42px;height:42px;flex-basis:42px}.start-here-copy small{font-size:.78rem}}
 @media(min-width:769px) and (max-width:900px){.desktop-menu{gap:11px}.desktop-menu>a{font-size:.84rem}}
+
+/* Keep every category and every tool visible without accordion clicks. */
+.tools-section .tool-category{display:block!important;overflow:visible!important;margin-bottom:22px!important}
+.tools-section .tool-category .category-heading{cursor:default!important;border-bottom:1px solid var(--border)!important}
+.tools-section .tool-category .category-heading::after{content:none!important;display:none!important}
+.tools-section .tool-category .tools-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;padding:18px!important}
+.tools-section .tool-category .tools-grid .tool-card{display:flex!important;min-width:0!important}
+@media(max-width:1000px){.tools-section .tool-category .tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:600px){.tools-section .tool-category .tools-grid{grid-template-columns:1fr!important;padding:12px!important;gap:12px!important}.tools-section .tool-category .category-heading{padding:14px!important}}
 </style>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"></noscript>
     <link rel="manifest" href="/site.webmanifest">
@@ -315,7 +324,7 @@ body.dark .start-here-icon{background:#1E293B}
         <section id="categories" class="categories" aria-labelledby="categories-title">
             <div class="container">
                 <h2 id="categories-title">Browse Categories</h2>
-                <p style="text-align:center;color:var(--text2);max-width:640px;margin:8px auto 0;font-size:.95rem">Tap a category to open its tools below.</p>
+                <p style="text-align:center;color:var(--text2);max-width:760px;margin:8px auto 0;font-size:.95rem">All categories are listed here. Scroll to any category to see its tools immediately.</p>
                 <div class="category-grid" id="homeCategoryGrid" role="tablist" aria-label="Tool categories">
                     <a href="#ai" role="tab" data-cat="ai" aria-selected="true" class="active">🤖 <span>AI Tools</span></a>
                     <a href="#image" role="tab" data-cat="image" aria-selected="false">🖼 <span>Image Tools</span></a>
