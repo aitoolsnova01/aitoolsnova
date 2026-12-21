@@ -1520,7 +1520,7 @@ async function publishForDate(todayISO) {
         await fs.mkdir(path.dirname(heroDest), { recursive: true });
         if (existsSync(heroDest) || await generateGeminiImage(heroPrompt, heroDest, { aspect: '16:9', width: 1600, height: 900 })) {
             heroLocal = { rel: `/blog/img/${topic.slug}-hero.jpg`, abs: `${SITE_URL}/blog/img/${topic.slug}-hero.jpg` };
-        } else if (await downloadToLocalImage(heroRemote, heroDest)) {
+        } else if (await downloadToLocalImage(pollinationsUrl(heroPrompt, seedFor(topic.slug, 'hero', topic.title), { width: 1600, height: 900 }), heroDest)) {
             // Pollinations seeded per slug: unique per post, never a hotlink.
             heroLocal = { rel: `/blog/img/${topic.slug}-hero.jpg`, abs: `${SITE_URL}/blog/img/${topic.slug}-hero.jpg` };
             console.log('   ✔ Pollinations hero image localized');
