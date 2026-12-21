@@ -898,6 +898,8 @@ async function rebuildStoriesIndex() {
 <meta property="og:title" content="AI Web Stories | AIToolsNova">
 <meta property="og:description" content="Bite-sized visual web stories about the latest AI tools, tips, and hacks.">
 <meta property="og:image" content="${SITE}/images/og-image.webp">
+<meta property="og:url" content="${SITE}/web-stories">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="google-adsense-account" content="ca-pub-2278101269918728">
 <script type="application/ld+json">
 ${JSON.stringify({
