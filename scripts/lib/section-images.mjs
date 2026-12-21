@@ -184,6 +184,42 @@ export async function writeBrandedSectionImage({ imgDir, baseName, heading, slug
     return name;
 }
 
+
+/**
+ * Create a distinct portrait editorial illustration for a Web Story slide.
+ * This is an intentional vector-art fallback, never a reused photo or a
+ * misleading documentary image. Rasterise to JPEG when sharp is available.
+ */
+export async function writeBrandedStoryImage({ imgDir, baseName, heading, prompt = '', slug, index }) {
+    await fs.mkdir(imgDir, { recursive: true });
+    const hue = seedFor(slug, 'story-hue', String(index), heading) % 360;
+    const hue2 = (hue + 52) % 360;
+    const title = wrapHeading(heading || prompt || 'Practical guide', 18, 4);
+    const titleSvg = title.map((line, i) =>
+        `<text x="76" y="${650 + i * 76}" font-family="Inter,Arial,sans-serif" font-size="58" font-weight="800" fill="#F8FAFC">${escXml(line)}</text>`
+    ).join('');
+    const seed = seedFor(slug, 'story-art', String(index));
+    const variant = seed % 3;
+    const motif = variant === 0
+      ? `<rect x="150" y="850" width="780" height="500" rx="42" fill="#F8FAFC" fill-opacity=".96"/><rect x="205" y="915" width="670" height="52" rx="18" fill="hsl(${hue},70%,88%)"/><rect x="205" y="1010" width="310" height="260" rx="24" fill="hsl(${hue2},65%,82%)"/><path d="M560 1040h250M560 1110h210M560 1180h170" stroke="hsl(${hue},55%,35%)" stroke-width="22" stroke-linecap="round"/><circle cx="740" cy="940" r="12" fill="hsl(${hue2},70%,45%)"/>`
+      : variant === 1
+      ? `<rect x="170" y="830" width="740" height="510" rx="48" fill="#F8FAFC" fill-opacity=".96"/><rect x="230" y="900" width="620" height="350" rx="24" fill="hsl(${hue},55%,20%)"/><path d="M300 1150l120-130 100 80 120-170 130 120" fill="none" stroke="hsl(${hue2},80%,68%)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M420 1360h240" stroke="#F8FAFC" stroke-width="26" stroke-linecap="round"/><circle cx="760" cy="980" r="30" fill="hsl(${hue2},80%,68%)"/>`
+      : `<rect x="180" y="820" width="720" height="540" rx="48" fill="#F8FAFC" fill-opacity=".96"/><rect x="245" y="900" width="590" height="105" rx="22" fill="hsl(${hue},60%,88%)"/><circle cx="315" cy="952" r="25" fill="hsl(${hue2},70%,48%)"/><rect x="275" y="1060" width="480" height="30" rx="15" fill="hsl(${hue},35%,78%)"/><rect x="275" y="1125" width="390" height="30" rx="15" fill="hsl(${hue},35%,78%)"/><rect x="275" y="1190" width="440" height="30" rx="15" fill="hsl(${hue},35%,78%)"/><path d="M730 1280l42 42 82-98" fill="none" stroke="hsl(${hue2},70%,42%)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="hsl(${hue},62%,13%)"/><stop offset="1" stop-color="hsl(${hue2},68%,34%)"/></linearGradient><radialGradient id="glow"><stop stop-color="hsl(${hue2},90%,70%)" stop-opacity=".42"/><stop offset="1" stop-color="hsl(${hue2},90%,70%)" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#bg)"/><circle cx="850" cy="480" r="500" fill="url(#glow)"/><circle cx="930" cy="360" r="260" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3"/><circle cx="930" cy="360" r="350" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="3"/><text x="76" y="130" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="800" fill="#E2E8F0">AIToolsNova</text><rect x="76" y="190" width="140" height="10" rx="5" fill="hsl(${hue2},90%,72%)"/><text x="76" y="330" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="5" fill="hsl(${hue2},90%,78%)">PRACTICAL GUIDE</text>${titleSvg}${motif}<text x="76" y="1550" font-family="Inter,Arial,sans-serif" font-size="30" fill="#E2E8F0">Clear steps. Useful tools. Realistic outcomes.</text><text x="76" y="1810" font-family="Inter,Arial,sans-serif" font-size="26" fill="#CBD5E1">aitoolsnova.com</text></svg>`;
+    const sharp = await trySharp();
+    if (sharp) {
+        try {
+            const out = await sharp(Buffer.from(svg)).jpeg({ quality: 88, progressive: true }).toBuffer();
+            const name = `${baseName}.jpg`;
+            await fs.writeFile(path.join(imgDir, name), out);
+            return name;
+        } catch (e) { console.warn(`   ⚠️ Story SVG rasterisation skipped: ${e.message}`); }
+    }
+    const name = `${baseName}.svg`;
+    await fs.writeFile(path.join(imgDir, name), svg);
+    return name;
+}
+
 // ---------------------------------------------------------------------------
 // Gemini image generation (step 1)
 // ---------------------------------------------------------------------------
