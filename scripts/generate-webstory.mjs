@@ -24,6 +24,7 @@ import fs from 'node:fs/promises';
 import { readdirSync, existsSync, statSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { writeBrandedStoryImage } from './lib/section-images.mjs';
 import {
     isBlogWorkflowBroken,
     selfHealWorkflows,
@@ -1141,35 +1142,36 @@ async function publishForDate(dateISO) {
     console.log(`✍️  Title: ${story.story_title}`);
     console.log(`🖼️  Slides: ${story.slides.length}`);
 
-    // Generate clearly illustrative story artwork with Gemini first. Any fallback
-    // artwork also uses the illustration suffix and is localized before publish.
+    // Generate a unique visual for the cover and every slide. Prefer Gemini
+    // when configured; otherwise create original branded vector illustrations
+    // locally. Never reuse stock images, hotlinks or another slide's artwork.
     const localImgs = { cover: null, slides: {} };
-    if (!GEMINI_KEY) {
-        throw new PublishError('Gemini image generation is not configured; refusing to publish generic or unverified fallback images.', { code: 'story-image-provider-unavailable', retryable: true });
-    }
-    {
-        console.log('🎨 Generating original story illustrations with Gemini AI; no stock or shared-image fallback is allowed.');
-        await fs.mkdir(IMG_DIR, { recursive: true });
-        const coverDest = path.join(IMG_DIR, `${src.slug}-cover.jpg`);
-        if (await generateGeminiImage(`${story.cover_image_prompt || story.story_title}${ILLUSTRATION_SUFFIX}`, coverDest, { aspect: '9:16', width: 1080, height: 1920 })) {
-            localImgs.cover = `/web-stories/img/${src.slug}-cover.jpg`;
+    await fs.mkdir(IMG_DIR, { recursive: true });
+    const makeStoryImage = async (prompt, heading, index, baseName) => {
+        const jpgDest = path.join(IMG_DIR, `${baseName}.jpg`);
+        if (GEMINI_KEY && await generateGeminiImage(`${prompt || heading}${ILLUSTRATION_SUFFIX}`, jpgDest, { aspect: '9:16', width: 1080, height: 1920 })) {
+            return `/web-stories/img/${baseName}.jpg`;
         }
-        for (let i = 0; i < story.slides.length; i++) {
-            const s = story.slides[i];
-            const dest = path.join(IMG_DIR, `${src.slug}-s${i + 1}.jpg`);
-            if (await generateGeminiImage(`${s.image_prompt || s.heading}${ILLUSTRATION_SUFFIX}`, dest, { aspect: '9:16', width: 1080, height: 1920 })) {
-                localImgs.slides[i] = `/web-stories/img/${src.slug}-s${i + 1}.jpg`;
-            }
-            await sleep(1200);
-        }
+        const name = await writeBrandedStoryImage({
+            imgDir: IMG_DIR, baseName, heading: heading || prompt || story.story_title,
+            prompt, slug: src.slug, index,
+        });
+        console.log(`   ✔ Original vector illustration -> ${name}`);
+        return `/web-stories/img/${name}`;
+    };
+    localImgs.cover = await makeStoryImage(story.cover_image_prompt, story.story_title, 0, `${src.slug}-cover`);
+    for (let i = 0; i < story.slides.length; i++) {
+        const slide = story.slides[i];
+        localImgs.slides[i] = await makeStoryImage(slide.image_prompt, slide.heading, i + 1, `${src.slug}-s${i + 1}`);
     }
+
     // Every slide must have its own successfully generated image.
     // Reusing one bundled image for every slide creates misleading, low-value stories.
     const expectedImages = [localImgs.cover, ...story.slides.map((_, i) => localImgs.slides[i])];
     if (expectedImages.some(srcPath => !srcPath)) {
         throw new PublishError('One or more original story illustrations failed to generate; refusing to publish incomplete visuals.', { code: 'story-image-incomplete', retryable: true });
     }
-    const imageFiles = [src.slug + '-cover.jpg', ...story.slides.map((_, i) => src.slug + '-s' + (i + 1) + '.jpg')];
+    const imageFiles = [localImgs.cover, ...story.slides.map((_, i) => localImgs.slides[i])].map(srcPath => path.basename(srcPath));
     const imageHashes = [];
     for (const file of imageFiles) {
         const bytes = await fs.readFile(path.join(IMG_DIR, file));
