@@ -1,100 +1,65 @@
 #!/usr/bin/env node
 /**
- * Google Indexing API - submit ALL sitemap URLs to Google automatically.
- * Dependency-free (uses Node's built-in crypto for the RS256 JWT).
+ * Submit the canonical sitemap to Google Search Console.
  *
- * ONE-TIME SETUP (see GOOGLE_INDEXING_SETUP.md):
- *   1. Create a Google Cloud service account, enable "Indexing API".
- *   2. Download its JSON key.
- *   3. In Search Console, add the service-account email as an OWNER of the
- *      verified property.
+ * IMPORTANT: Google's Indexing API is NOT supported for ordinary blog posts,
+ * tools or web pages. It is restricted to JobPosting pages and livestream
+ * BroadcastEvent pages. This script uses the Search Console Sitemaps API
+ * instead: it registers/refreshes the sitemap for crawling, without claiming
+ * that Google has indexed every URL.
  *
- * RUN:
- *   GOOGLE_SERVICE_ACCOUNT_JSON='<paste full json>' node scripts/google-index-all.mjs
- *   # or
- *   GOOGLE_APPLICATION_CREDENTIALS=/path/key.json node scripts/google-index-all.mjs
- *
- * Note: Google's daily quota is ~200 URLs/day per project.
+ * Required setup:
+ *   - Create a Google Cloud service account and enable the Search Console API.
+ *   - Add its email as an OWNER of the verified https://aitoolsnova.com/ property.
+ *   - Save its full JSON key as the GitHub Actions secret
+ *     GOOGLE_SERVICE_ACCOUNT_JSON.
  */
-import fs from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import crypto from 'node:crypto';
-import path from 'node:path';
 
-const ROOT = path.resolve(process.cwd());
-const SITE = 'https://aitoolsnova.com';
+const SITE = 'https://aitoolsnova.com/';
+const SITEMAP = 'https://aitoolsnova.com/sitemap.xml';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const PUBLISH_URL = 'https://indexing.googleapis.com/v3/urlNotifications:publish';
-const SCOPE = 'https://www.googleapis.com/auth/indexing';
+const API_BASE = 'https://www.googleapis.com/webmasters/v3/sites';
+const SCOPE = 'https://www.googleapis.com/auth/webmasters';
 
 function loadCreds() {
-  if (process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
-    return JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
-  }
-  const p = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-  if (p) return JSON.parse(readFileSync(p, 'utf-8'));
+  if (process.env.GOOGLE_SERVICE_ACCOUNT_JSON) return JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  const file = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  if (file) return JSON.parse(readFileSync(file, 'utf8'));
   throw new Error('Set GOOGLE_SERVICE_ACCOUNT_JSON or GOOGLE_APPLICATION_CREDENTIALS');
 }
-
-const b64url = (buf) =>
-  Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64url = value => Buffer.from(value).toString('base64url');
 
 function signJwt(creds) {
   const now = Math.floor(Date.now() / 1000);
-  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claim = b64url(JSON.stringify({
-    iss: creds.client_email,
-    scope: SCOPE,
-    aud: TOKEN_URL,
-    iat: now,
-    exp: now + 3600,
-  }));
+  const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const claim = b64url(JSON.stringify({ iss: creds.client_email, scope: SCOPE, aud: TOKEN_URL, iat: now, exp: now + 3600 }));
   const signer = crypto.createSign('RSA-SHA256');
-  signer.update(`${header}.${claim}`);
-  const sig = b64url(signer.sign(creds.private_key));
-  return `${header}.${claim}.${sig}`;
-}
-
-async function getAccessToken(creds) {
-  const res = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion: signJwt(creds),
-    }),
-  });
-  const data = await res.json();
-  if (!data.access_token) throw new Error('Token error: ' + JSON.stringify(data));
-  return data.access_token;
-}
-
-async function publish(token, url) {
-  const res = await fetch(PUBLISH_URL, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url, type: 'URL_UPDATED' }),
-  });
-  return res.status;
+  signer.update(head + '.' + claim);
+  return head + '.' + claim + '.' + b64url(signer.sign(creds.private_key));
 }
 
 async function main() {
   const creds = loadCreds();
-  const xml = await fs.readFile(path.join(ROOT, 'sitemap.xml'), 'utf-8');
-  const urls = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map(m => m[1]);
-  if (!urls.length) throw new Error('No URLs in sitemap.xml');
+  if (!creds.client_email || !creds.private_key) throw new Error('Service account JSON is missing client_email/private_key');
 
-  const token = await getAccessToken(creds);
-  console.log(`Got access token. Submitting ${urls.length} URLs to Google...`);
+  const tokenResponse = await fetch(TOKEN_URL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: signJwt(creds) }),
+  });
+  const tokenData = await tokenResponse.json();
+  if (!tokenResponse.ok || !tokenData.access_token) throw new Error('Google OAuth failed: ' + JSON.stringify(tokenData));
 
-  let ok = 0, fail = 0;
-  for (const u of urls) {
-    const status = await publish(token, u);
-    if (status === 200) { ok++; } else { fail++; console.warn(`  ${status} ${u}`); }
-    await new Promise(r => setTimeout(r, 300));
-  }
-  console.log(`✅ Google Indexing: ${ok} accepted, ${fail} failed (of ${urls.length}).`);
-  if (fail) console.log('If many failed with 429, you hit the ~200/day quota - run again tomorrow.');
+  const endpoint = API_BASE + '/' + encodeURIComponent(SITE) + '/sitemaps/' + encodeURIComponent(SITEMAP);
+  const response = await fetch(endpoint, {
+    method: 'PUT',
+    headers: { authorization: 'Bearer ' + tokenData.access_token },
+  });
+  if (!response.ok) throw new Error('Search Console sitemap submission failed (' + response.status + '): ' + await response.text());
+  console.log('Google Search Console accepted sitemap registration: ' + SITEMAP);
+  console.log('This is a crawl/discovery request, not confirmation that individual URLs are indexed.');
 }
 
-main().catch(e => { console.error('❌', e.message); process.exit(1); });
+main().catch(error => { console.error('Google sitemap submission failed:', error.message); process.exit(1); });
