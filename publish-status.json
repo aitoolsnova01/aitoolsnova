@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T08:57:51.231Z",
+  "generatedAt": "2026-12-24T09:06:45.062Z",
   "automation": {
     "blog": {
       "newest": "2026-09-06",
-      "daysSinceNewest": 108
+      "daysSinceNewest": 109
     },
     "webstory": {
-      "newest": "2026-12-23",
+      "newest": "2026-12-24",
       "daysSinceNewest": 0
     }
   },
   "lastRun": {
     "kind": "webstory",
     "ok": true,
-    "date": "2026-12-23",
-    "slug": "free-ai-tools-upsc-ssc-2026-story",
+    "date": "2026-12-24",
+    "slug": "offline-ai-tools-no-signup-story",
     "pushed": false,
     "reason": "",
-    "at": "2026-12-23T08:57:51.231Z"
+    "at": "2026-12-24T09:06:45.063Z"
   },
   "providers": {
     "groq": true,
@@ -28,6 +28,15 @@
     "anyConfigured": true
   },
   "ledgerTail": [
+    {
+      "at": "2026-12-24T09:06:45.055Z",
+      "date": "2026-12-24",
+      "kind": "webstory",
+      "slug": "offline-ai-tools-no-signup-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": false
+    },
     {
       "at": "2026-12-23T08:57:51.225Z",
       "date": "2026-12-23",
@@ -127,16 +136,6 @@
       "status": "ok",
       "reason": "",
       "words": 2137,
-      "pushed": false
-    },
-    {
-      "at": "2026-09-05T09:08:44.926Z",
-      "date": "2026-09-04",
-      "kind": "blog",
-      "slug": "ai-street-vendor-billing",
-      "status": "ok",
-      "reason": "",
-      "words": 1344,
       "pushed": false
     }
   ]
