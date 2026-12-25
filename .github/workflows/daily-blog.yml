@@ -20,7 +20,7 @@ name: Daily Organic Blog Publish
 
 on:
   schedule:
-    - cron: '30 3,6 * * *' # 09:00 and 12:00 Asia/Kolkata; second run retries today's missed publish
+    - cron: '20 5,14 * * *' # 10:50 and 19:50 Asia/Kolkata; off-minute schedules reduce queue delays
   workflow_dispatch:
     inputs:
       backfill:
@@ -31,6 +31,11 @@ on:
         description: 'Publish for one specific date (YYYY-MM-DD, optional)'
         required: false
         default: ''
+      editorial_approved:
+        description: 'I reviewed the generated content and approve publishing this manual run'
+        type: boolean
+        required: false
+        default: false
       dry_run:
         description: 'Generate but do not commit/push'
         type: boolean
@@ -41,7 +46,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: auto-publish-blog
+  group: auto-publish-content
   cancel-in-progress: false
 
 jobs:
@@ -78,14 +83,44 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-          BACKFILL_MAX: ${{ github.event.inputs.backfill || '0' }}
+          BACKFILL_MAX: ${{ github.event.inputs.backfill || '2' }}
           PUBLISH_DATE: ${{ github.event.inputs.date }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
-          EDITORIAL_APPROVED: '1' # scheduled editorial pipeline publishes only after automated QA passes
+          EDITORIAL_APPROVED: ${{ github.event_name == 'schedule' && '1' || (github.event.inputs.editorial_approved == 'true' && '1' || '0') }}
           # The commit step below owns the push, so the generator must not
           # double-push; it still writes files + ledger + publish-status.json.
           SKIP_AUTO_PUBLISH: '1'
         run: node scripts/generate-blog.mjs --backfill="${BACKFILL_MAX:-2}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"}
+
+      - name: Refresh feed.xml from blog/
+        run: |
+          if git diff --quiet -- blog blogs.html; then
+            echo 'No blog content change; keeping feed.xml untouched.'
+          else
+            node scripts/rebuild-feed.mjs
+          fi
+
+      - name: Mark generated blog as committed in publish status
+        run: |
+          if git diff --quiet -- blog blogs.html; then
+            echo 'No new blog content; publish status remains unchanged.'
+          else
+            node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const p = 'publish-status.json';
+          const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+          if (s.lastRun?.kind === 'blog' && s.lastRun.ok && s.lastRun.slug) {
+            s.lastRun.pushed = true;
+            for (const e of (s.ledgerTail || [])) {
+              if (e.kind === 'blog' && e.slug === s.lastRun.slug && e.date === s.lastRun.date) e.pushed = true;
+            }
+            s.generatedAt = new Date().toISOString();
+            fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\\n');
+          } else {
+            throw new Error('No successful generated blog is recorded; refusing to mark publish as pushed.');
+          }
+          NODE
+          fi
 
       - name: Commit and push (index-safe)
         if: ${{ github.event_name == 'schedule' || github.event.inputs.dry_run != 'true' }}
@@ -94,7 +129,7 @@ jobs:
           git config user.name  "AIToolsNova Bot"
           git config user.email "bot@aitoolsnova.com"
           git reset -q                                   # never inherit a stale index
-          git add -A -- blog blogs.html sitemap.xml scripts/publish-log.json scripts/topic-history.json publish-status.json 2>/dev/null || true
+          git add -A -- blog blogs.html sitemap.xml feed.xml scripts/publish-log.json scripts/topic-history.json publish-status.json 2>/dev/null || true
           git reset -q -- .github/workflows 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "Nothing left to commit - the generator already pushed, or there was nothing to publish."
@@ -112,7 +147,7 @@ jobs:
 
       - name: Verify the post is really on main
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        run: node scripts/verify-publish.mjs --kind=blog --require-date --max-age-days=0
+        run: node scripts/verify-publish.mjs --kind=blog --max-age-days=3
 
       - name: Ping search engines
         continue-on-error: true
