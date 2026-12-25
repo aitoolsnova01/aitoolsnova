@@ -1,4 +1,4 @@
-name: Blog Auto-Publish (daily)
+name: Daily Organic Blog Publish
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Why this file looks the way it does (every rule below maps to a real outage):
@@ -8,28 +8,19 @@ name: Blog Auto-Publish (daily)
 #    key visible), the step was allowed to fail, the commit step saw "no
 #    changes" and exited 0. A green tick now always means content landed,
 #    because the last step verifies origin/main.
-# 2. Two runs per day, both IDEMPOTENT (the generator skips a day that already
-#    has a post). GitHub delays `cron: '0 14 * * *'` jobs by hours behind the
-#    :00 pile-up - off-minute + a second attempt removes the "missed day".
-# 3. `--backfill=2` means a failed/skipped day is caught up automatically
-#    instead of being lost forever.
+# 2. Runs twice daily off-minute. The generator blocks duplicate topics and images,
+#    checks article quality, and only commits a successful new post.
+# 3. Dry-run can create a local preview without committing or publishing.
 # 4. Do NOT add a `secrets:` key to `permissions:` - it is not a valid scope and
 #    silently invalidates the whole workflow (0s red runs, no logs).
 # 5. The commit step resets the index first, so no stale staged file (e.g. a
 #    workflow YAML touched by a self-heal) can ride into the push and get the
 #    push refused by GitHub's "workflows permission" rule.
-# 6. ONE lock for both publishers: `concurrency.group` is shared with
-#    daily-webstory.yml (`auto-publish-content`). The story job also writes into
-#    blog/ + blogs.html as a fallback, and two jobs racing on the same day each
-#    generated "the missing post" and both pushes survived the rebase - that is
-#    how one article ended up listed twice in blogs.html at the same time.
-# 7. feed.xml is rebuilt from blog/ on every run; it used to be a hand-kept file
-#    where every item had the same "06:00:00 GMT" timestamp.
 # ─────────────────────────────────────────────────────────────────────────────
 
 on:
   schedule:
-    - cron: '20 5,14 * * *'      # 05:20 + 14:20 UTC  (10:50 / 19:50 IST)
+    - cron: '20 5,14 * * *' # 10:50 and 19:50 Asia/Kolkata; off-minute schedules reduce queue delays
   workflow_dispatch:
     inputs:
       backfill:
@@ -40,6 +31,11 @@ on:
         description: 'Publish for one specific date (YYYY-MM-DD, optional)'
         required: false
         default: ''
+      editorial_approved:
+        description: 'I reviewed the generated content and approve publishing this manual run'
+        type: boolean
+        required: false
+        default: false
       dry_run:
         description: 'Generate but do not commit/push'
         type: boolean
@@ -50,8 +46,6 @@ permissions:
   contents: write
 
 concurrency:
-  # Shared with daily-webstory.yml on purpose: only one publisher may write
-  # content (both jobs touch blog/, blogs.html, sitemap.xml, feed.xml) at a time.
   group: auto-publish-content
   cancel-in-progress: false
 
@@ -92,14 +86,13 @@ jobs:
           BACKFILL_MAX: ${{ github.event.inputs.backfill || '2' }}
           PUBLISH_DATE: ${{ github.event.inputs.date }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
+          EDITORIAL_APPROVED: ${{ github.event_name == 'schedule' && '1' || (github.event.inputs.editorial_approved == 'true' && '1' || '0') }}
           # The commit step below owns the push, so the generator must not
           # double-push; it still writes files + ledger + publish-status.json.
           SKIP_AUTO_PUBLISH: '1'
         run: node scripts/generate-blog.mjs --backfill="${BACKFILL_MAX:-2}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"}
 
       - name: Refresh feed.xml from blog/
-        # Only rebuild when article files/listing changed; no-content runs must
-        # not create timestamp-only commits or trigger Pages deployments.
         run: |
           if git diff --quiet -- blog blogs.html; then
             echo 'No blog content change; keeping feed.xml untouched.'
@@ -107,8 +100,30 @@ jobs:
             node scripts/rebuild-feed.mjs
           fi
 
+      - name: Mark generated blog as committed in publish status
+        run: |
+          if git diff --quiet -- blog blogs.html; then
+            echo 'No new blog content; publish status remains unchanged.'
+          else
+            node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const p = 'publish-status.json';
+          const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+          if (s.lastRun?.kind === 'blog' && s.lastRun.ok && s.lastRun.slug) {
+            s.lastRun.pushed = true;
+            for (const e of (s.ledgerTail || [])) {
+              if (e.kind === 'blog' && e.slug === s.lastRun.slug && e.date === s.lastRun.date) e.pushed = true;
+            }
+            s.generatedAt = new Date().toISOString();
+            fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\\n');
+          } else {
+            throw new Error('No successful generated blog is recorded; refusing to mark publish as pushed.');
+          }
+          NODE
+          fi
+
       - name: Commit and push (index-safe)
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.dry_run != 'true' }}
         run: |
           set -euo pipefail
           git config user.name  "AIToolsNova Bot"
