@@ -118,7 +118,7 @@ jobs:
               if (e.kind === 'blog' && e.slug === s.lastRun.slug && e.date === s.lastRun.date) e.pushed = true;
             }
             s.generatedAt = new Date().toISOString();
-            fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\\n');
+            fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\n');
           } else {
             throw new Error('No successful generated blog is recorded; refusing to mark publish as pushed.');
           }
