@@ -47,6 +47,7 @@ const STRICT = A.bool('strict', true);
 const MAX_AGE_DAYS = Number(A.get('max-age-days', process.env.MAX_AGE_DAYS || 3));
 const BRANCH = A.get('branch', process.env.VERIFY_BRANCH || 'main');
 const TODAY = A.get('date', isoDate());
+const REQUIRE_DATE = A.bool('require-date', false);
 
 const problems = [];
 const notes = [];
@@ -80,6 +81,9 @@ async function main() {
     if (!newest) return finish(fail(`no ${LABEL} found anywhere under ${DIR}/`));
 
     const age = daysBetween(newest, TODAY);
+    if (REQUIRE_DATE && newest !== TODAY) {
+        fail(`daily publish date mismatch: expected ${TODAY}, newest published ${LABEL} is ${newest}. A recent older post cannot satisfy today's run.`);
+    }
     if (age > MAX_AGE_DAYS) {
         fail(`newest ${LABEL} is ${newest} (${age} days old; allowed ${MAX_AGE_DAYS}). Freshness gate failed.`);
     } else {
