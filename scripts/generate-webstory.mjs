@@ -868,7 +868,7 @@ async function rebuildStoriesIndex() {
     parsed.sort((a, b) => (b.d || '').localeCompare(a.d || '') || b.f.localeCompare(a.f));
 
     const cards = await Promise.all(parsed.map(async ({ f, html }) => {
-        const t = unesc((html.match(/<title>([^<]+)<\/title>/i)?.[1] || f).trim());
+        const t = unesc((html.match(/<title>([^<]+)<\/title>/i)?.[1] || f).trim()).replace(/\s*\|\s*AIToolsNova$/i, '');
         const d = unesc((html.match(/<meta\s+name="description"\s+content="([^"]+)"/i)?.[1] || '').trim());
         const img = html.match(/poster-portrait-src="([^"]+)"/i)?.[1] || `${SITE}/images/publisher-logo.png`;
         const url = `/web-stories/${f.replace(/\.html$/, '')}`;
