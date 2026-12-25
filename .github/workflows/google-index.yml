@@ -36,6 +36,7 @@ jobs:
             echo "::error title=Missing Google Search Console credentials::Add GOOGLE_SERVICE_ACCOUNT_JSON in repository Actions secrets and grant its service account access to the verified property."
             exit 1
           fi
-          curl --fail --silent --show-error https://aitoolsnova.com/sitemap.xml -o /tmp/sitemap.xml
-          python3 -c 'import xml.etree.ElementTree as ET; r=ET.parse("/tmp/sitemap.xml").getroot(); u=[x for x in r if x.tag.endswith("url")]; assert u, "sitemap contains no URLs"; print(f"Public sitemap XML valid: {len(u)} URLs")'
+          # Validate the repository sitemap locally. Cloudflare may return 403 to GitHub runners.
+          # The Search Console API registers the canonical public URL directly.
+          python3 -c 'import xml.etree.ElementTree as ET; r=ET.parse("sitemap.xml").getroot(); u=[x for x in r if x.tag.endswith("url")]; assert u, "repository sitemap contains no URLs"; print(f"Repository sitemap XML valid: {len(u)} URLs")'
           node scripts/google-index-all.mjs
