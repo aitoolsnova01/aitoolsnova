@@ -61,7 +61,7 @@ try {
     const storyNow = readFileSync(path.join(sandbox, '.github', 'workflows', 'daily-webstory.yml'), 'utf8');
     check('healed blog has no secrets: read', !/secrets:\s*read/.test(blogNow));
     check('healed blog has git push', /git push/.test(blogNow));
-    check('healed story has git commit + push', /git commit/.test(storyNow) && /git push/.test(storyNow));
+    check('healed story has git commit + push', /git commit/.test(storyNow) && /git(?:\\s+-c\\s+\"[^\"]+\")?\\s+push/.test(storyNow));
     check('healed blog is no longer broken', await helper.isBlogWorkflowBroken() === false);
 
     const errors = await helper.validateWorkflows();
@@ -122,7 +122,7 @@ try {
     const wantedStory = readFileSync(storyFixed, 'utf8');
     check('fixed blog has no invalid secrets key', !/^\s*secrets:\s*read\s*$/m.test(wantedBlog));
     check('fixed blog has commit+push', /git commit/.test(wantedBlog) && /git push/.test(wantedBlog));
-    check('fixed story has commit+push', /git commit/.test(wantedStory) && /git push/.test(wantedStory));
+    check('fixed story has commit+push', /git commit/.test(wantedStory) && /git(?:\\s+-c\\s+\"[^\"]+\")?\\s+push/.test(wantedStory));
     process.env.REPO_ROOT = REPO;
     const live = await import(pathToFileURL(helperSrc).href + `?live=${Date.now()}`);
     check('live helper detects current blog workflow state', typeof await live.isBlogWorkflowBroken() === 'boolean');
