@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T09:06:45.062Z",
+  "generatedAt": "2026-12-25T09:19:29.993Z",
   "automation": {
     "blog": {
       "newest": "2026-09-06",
-      "daysSinceNewest": 109
+      "daysSinceNewest": 110
     },
     "webstory": {
-      "newest": "2026-12-24",
+      "newest": "2026-12-25",
       "daysSinceNewest": 0
     }
   },
   "lastRun": {
     "kind": "webstory",
     "ok": true,
-    "date": "2026-12-24",
-    "slug": "offline-ai-tools-no-signup-story",
+    "date": "2026-12-25",
+    "slug": "cutting-edge-ai-tools-small-business-story",
     "pushed": false,
     "reason": "",
-    "at": "2026-12-24T09:06:45.063Z"
+    "at": "2026-12-25T09:19:29.993Z"
   },
   "providers": {
     "groq": true,
@@ -28,6 +28,15 @@
     "anyConfigured": true
   },
   "ledgerTail": [
+    {
+      "at": "2026-12-25T09:19:29.985Z",
+      "date": "2026-12-25",
+      "kind": "webstory",
+      "slug": "cutting-edge-ai-tools-small-business-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": false
+    },
     {
       "at": "2026-12-24T09:06:45.055Z",
       "date": "2026-12-24",
@@ -126,16 +135,6 @@
       "status": "ok",
       "reason": "",
       "words": 1842,
-      "pushed": false
-    },
-    {
-      "at": "2026-09-05T16:50:41.801Z",
-      "date": "2026-09-05",
-      "kind": "blog",
-      "slug": "ai-tools-african-startups",
-      "status": "ok",
-      "reason": "",
-      "words": 2137,
       "pushed": false
     }
   ]
