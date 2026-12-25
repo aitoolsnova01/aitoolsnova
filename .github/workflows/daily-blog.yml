@@ -20,7 +20,7 @@ name: Daily Organic Blog Publish
 
 on:
   schedule:
-    - cron: '30 3 * * *' # 09:00 Asia/Kolkata (UTC+5:30)
+    - cron: '30 3,6 * * *' # 09:00 and 12:00 Asia/Kolkata; second run retries today's missed publish
   workflow_dispatch:
     inputs:
       backfill:
