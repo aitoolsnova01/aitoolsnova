@@ -128,7 +128,7 @@ jobs:
           git config user.name  "AIToolsNova Bot"
           git config user.email "bot@aitoolsnova.com"
           git reset -q
-          git add -A -- web-stories web-stories.html blog blogs.html sitemap.xml \
+          git add -A -- web-stories web-stories.html sitemap.xml \
                         scripts/publish-log.json scripts/topic-history.json publish-status.json 2>/dev/null || true
           git reset -q -- .github/workflows 2>/dev/null || true
           if git diff --staged --quiet; then
