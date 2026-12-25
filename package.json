@@ -2,7 +2,7 @@
   "name": "aitoolsnova",
   "version": "3.0.0",
   "private": true,
-  "description": "AIToolsNova — 17 curated AI, creator, image and PDF tools",
+  "description": "AIToolsNova — 18 curated AI, creator, image, PDF and data tools",
   "scripts": {
     "build": "python3 scripts/rebuild-sitemap.py && npm run audit && npm run audit-seo && npm run audit-global-seo -- --strict && npm run audit-tools && npm run audit-blog-uniqueness",
     "audit": "python3 scripts/audit-broken-links.py",
