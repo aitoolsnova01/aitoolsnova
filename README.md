@@ -30,7 +30,9 @@ A focused library of 18 browser-based and AI-assisted tools for writing, coding,
 - PDF Converter (plain text and image to PDF)
 - PDF Merger
 - PDF Splitter
-- CSV Data Fixer (browser-based CSV cleaning and column mapping)
+
+### Data and business workflows
+- CSV Data Fixer (CSV/XLS/XLSX import, cleaning, column mapping, find/replace and CSV export)
 
 ## Platform and implementation
 - Static HTML, CSS and vanilla JavaScript
