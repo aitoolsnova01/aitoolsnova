@@ -112,7 +112,7 @@ jobs:
 
       - name: Verify the post is really on main
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        run: node scripts/verify-publish.mjs --kind=blog --max-age-days=3
+        run: node scripts/verify-publish.mjs --kind=blog --require-date --max-age-days=0
 
       - name: Ping search engines
         continue-on-error: true
