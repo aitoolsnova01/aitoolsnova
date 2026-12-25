@@ -47,10 +47,12 @@
     {
         "@context": "https://schema.org",
         "@type": "Organization",
+        "@id": "https://aitoolsnova.com/#organization",
         "name": "AIToolsNova",
         "url": "https://aitoolsnova.com",
         "logo": "https://aitoolsnova.com/images/publisher-logo.png",
         "description": "AI chat, writing, image, social creator and PDF tools with clear feature and data-handling notes.",
+        "knowsAbout": ["AI writing tools", "AI coding assistants", "Image editing", "PDF utilities", "CSV data cleaning", "Resume tools", "Social media creator tools"],
         "contactPoint": {
             "@type": "ContactPoint",
             "email": "aitoolsnova01@gmail.com",
@@ -64,7 +66,10 @@
     {
         "@context": "https://schema.org",
         "@type": "WebSite",
+        "@id": "https://aitoolsnova.com/#website",
         "url": "https://aitoolsnova.com",
+        "name": "AIToolsNova",
+        "publisher": {"@id": "https://aitoolsnova.com/#organization"},
         "potentialAction": {
             "@type": "SearchAction",
             "target": "https://aitoolsnova.com/tools?q={search_term_string}",
