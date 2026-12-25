@@ -186,6 +186,42 @@ body.dark .start-here-icon{background:#1E293B}
     <link rel="manifest" href="/site.webmanifest">
 
 
+
+    <style id="mobile-home-layout-fix">
+      /* Keep the mobile masthead on one compact, non-wrapping line. */
+      @media (max-width: 768px) {
+        .header { height: 58px; min-height: 58px; }
+        .header .container { width: 94%; min-width: 0; flex-wrap: nowrap; gap: 8px; }
+        .logo { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: 1.08rem; gap: 7px; }
+        .header-right { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; }
+        .header-right .icon-btn { width: 36px; height: 36px; flex: 0 0 36px; }
+        .menu-btn { display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; flex: 0 0 34px; font-size: 23px; line-height: 1; }
+        .header-right .donate-btn { display: none; }
+        .search-section { padding: 18px 0 20px; background: #fff; }
+        .search-box { max-width: 100%; flex-direction: row; align-items: center; border-radius: 16px; border-width: 2px; box-shadow: 0 5px 18px rgba(79,70,229,.12); }
+        .search-icon { display: flex; padding-left: 13px; font-size: 1.05rem; }
+        .search-box input { height: 52px; min-width: 0; padding: 0 10px; font-size: .92rem; }
+        .search-box button { width: auto; min-height: 52px; height: 52px; padding: 0 16px; font-size: .9rem; }
+        .categories { padding: 28px 0 24px; }
+        .category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow: visible; padding: 0; margin-top: 18px; }
+        .category-grid a { min-height: 104px; padding: 16px 10px; border-radius: 14px; font-size: 1.5rem; }
+        .category-grid a span { font-size: .82rem; }
+        .donate-section { padding: 34px 0; }
+        .donate-box { max-width: 100%; padding: 26px 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 8px 24px rgba(15,23,42,.08); backdrop-filter: none; }
+        .donate-box h2 { color: #0f172a !important; font-size: 1.45rem; line-height: 1.25; margin: 0 0 10px; }
+        .donate-box p { color: #475569 !important; margin: 0 auto 18px; font-size: .94rem; }
+        .donate-buttons { flex-direction: row; justify-content: center; gap: 10px; }
+        .donate-buttons a { width: auto; min-height: 46px; padding: 12px 18px; }
+      }
+      @media (max-width: 380px) {
+        .logo { font-size: 1rem; }
+        .search-box input { font-size: .82rem; }
+        .search-box button { padding: 0 12px; }
+        .donate-buttons { flex-direction: column; }
+        .donate-buttons a { width: 100%; }
+      }
+    </style>
+
 </head>
 <body>
 
@@ -256,6 +292,17 @@ body.dark .start-here-icon{background:#1E293B}
         </section>
 
 
+        <section class="search-section" aria-label="Search tools">
+            <div class="container">
+                <div class="search-box">
+                    <span class="search-icon" aria-hidden="true">&#128269;</span>
+                    <input type="search" id="searchInput" placeholder="Search AI, SEO, image and PDF tools...">
+                    <button id="searchBtn" type="button">Search</button>
+                </div>
+            </div>
+        </section>
+
+
         <section class="start-here" aria-labelledby="start-here-title">
             <div class="container">
                 <div class="start-here-heading">
@@ -308,15 +355,7 @@ body.dark .start-here-icon{background:#1E293B}
         </section>
 
 
-        <section class="search-section" aria-label="Search tools">
-            <div class="container">
-                <div class="search-box">
-                    <span class="search-icon" aria-hidden="true">&#128269;</span>
-                    <input type="search" id="searchInput" placeholder="Search AI, SEO, image and PDF tools...">
-                    <button id="searchBtn" type="button">Search</button>
-                </div>
-            </div>
-        </section>
+
 
 
         <section id="categories" class="categories" aria-labelledby="categories-title">
