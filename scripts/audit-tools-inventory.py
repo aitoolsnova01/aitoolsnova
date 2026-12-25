@@ -10,7 +10,7 @@ ACTIVE = {
     "resume-builder", "ats-resume-checker", "email-generator",
     "instagram-caption", "hashtag-generator", "youtube-kit",
     "image-compressor", "image-converter", "image-resizer",
-    "pdf-converter", "pdf-merger", "pdf-splitter",
+    "pdf-converter", "pdf-merger", "pdf-splitter", "data-fixer",
     
 }
 RETIRED = {
