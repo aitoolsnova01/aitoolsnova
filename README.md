@@ -1,6 +1,6 @@
 # AIToolsNova
 
-A focused library of 17 browser-based and AI-assisted tools for writing, coding, job search, social content, image workflows and PDF tasks. Many tools are available without an account; third-party AI provider limits and usage costs may apply.
+A focused library of 18 browser-based and AI-assisted tools for writing, coding, job search, social content, image workflows and PDF tasks. Many tools are available without an account; third-party AI provider limits and usage costs may apply.
 
 ## Active tools
 
@@ -30,6 +30,7 @@ A focused library of 17 browser-based and AI-assisted tools for writing, coding,
 - PDF Converter (plain text and image to PDF)
 - PDF Merger
 - PDF Splitter
+- CSV Data Fixer (browser-based CSV cleaning and column mapping)
 
 ## Platform and implementation
 - Static HTML, CSS and vanilla JavaScript
