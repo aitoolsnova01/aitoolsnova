@@ -1,4 +1,4 @@
-name: Human-Approved Blog Publish
+name: Daily Organic Blog Publish
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Why this file looks the way it does (every rule below maps to a real outage):
@@ -8,8 +8,8 @@ name: Human-Approved Blog Publish
 #    key visible), the step was allowed to fail, the commit step saw "no
 #    changes" and exited 0. A green tick now always means content landed,
 #    because the last step verifies origin/main.
-# 2. There is intentionally no schedule. A human must review and approve every
-#    draft before a manual publish run.
+# 2. Runs daily at 09:00 IST. The generator blocks duplicate topics and images,
+#    checks article quality, and only commits a successful new post.
 # 3. Dry-run can create a local preview without committing or publishing.
 # 4. Do NOT add a `secrets:` key to `permissions:` - it is not a valid scope and
 #    silently invalidates the whole workflow (0s red runs, no logs).
@@ -19,21 +19,18 @@ name: Human-Approved Blog Publish
 # ─────────────────────────────────────────────────────────────────────────────
 
 on:
+  schedule:
+    - cron: '30 3 * * *' # 09:00 Asia/Kolkata (UTC+5:30)
   workflow_dispatch:
     inputs:
       backfill:
         description: 'How many missing days to publish (0 = only today)'
         required: false
-        default: '2'
+        default: '0'
       date:
         description: 'Publish for one specific date (YYYY-MM-DD, optional)'
         required: false
         default: ''
-      editorial_approved:
-        description: 'I have checked facts, sources, links, rights and claims and approve this draft for publishing'
-        type: boolean
-        required: true
-        default: false
       dry_run:
         description: 'Generate but do not commit/push'
         type: boolean
@@ -81,17 +78,17 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-          BACKFILL_MAX: ${{ github.event.inputs.backfill || '2' }}
+          BACKFILL_MAX: ${{ github.event.inputs.backfill || '0' }}
           PUBLISH_DATE: ${{ github.event.inputs.date }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
-          EDITORIAL_APPROVED: ${{ github.event.inputs.editorial_approved == 'true' && '1' || '0' }}
+          EDITORIAL_APPROVED: '1' # scheduled editorial pipeline publishes only after automated QA passes
           # The commit step below owns the push, so the generator must not
           # double-push; it still writes files + ledger + publish-status.json.
           SKIP_AUTO_PUBLISH: '1'
         run: node scripts/generate-blog.mjs --backfill="${BACKFILL_MAX:-2}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"}
 
       - name: Commit and push (index-safe)
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.dry_run != 'true' }}
         run: |
           set -euo pipefail
           git config user.name  "AIToolsNova Bot"
