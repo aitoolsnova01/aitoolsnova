@@ -634,74 +634,35 @@ async function generateTopic(existingTitles, history, topicAvoidExtra = []) {
         t => normalizeTitle(t)
     ).filter(Boolean).slice(-90);
     const NICHES = [
-        'AI tools for productivity',
-        'AI in freelancing and side hustles',
-        'AI for content creators (YouTube, blogs, Instagram)',
-        'AI for SEO and digital marketing',
-        'AI for students and learning',
-        'AI in coding and development',
-        'AI image generation and design',
-        'AI writing and copywriting',
-        'AI for small business',
-        'AI vs traditional tools comparison',
-        'Best free AI alternatives',
-        'AI ethics, privacy and safety',
-        'AI news, trends and updates (verified only)',
-        'AI voice, audio and podcast tools',
-        'AI for e-commerce and dropshipping',
-        'AI for graphic design and branding',
-        'AI for language learning and translation',
-        'AI for data analysis and spreadsheets',
-        'AI for customer support and chatbots',
-        'AI tools that actually make money online',
-        'Best AI tools for digital marketing agencies',
-        'AI automation for busy entrepreneurs',
-        'High-income AI side hustles for 2026',
-        'AI tools for real estate marketing',
-        'AI tools for Amazon & Shopify sellers',
-        'AI video editing and faceless YouTube channels',
-        'AI resume, cover letter and job-hunt tools',
-        'No-code AI apps anyone can build',
-        'AI agents and autonomous workflows explained',
-        'Best AI tools compared: free vs paid (worth it?)',
-        'AI for finance, budgeting and investing helpers',
-        'AI productivity hacks that save 10+ hours a week',
-        'AI tools for teachers and online course creators',
-        'AI social media growth and viral content tools',
-        'AI writing tools for authors and newsletter creators',
-        'AI photo editing and product photography tools',
-        'AI tools for freelancers in India (pricing in INR)',
-        'Best AI tools for small businesses in USA',
-        'AI tools for students in India - free options',
-        'AI side hustles for UK freelancers',
-        'AI tools for Canadian content creators',
-        'AI marketing tools for Australian small business',
-        'Free AI tools popular in India vs USA compared',
-        'AI tools for Dubai and UAE entrepreneurs',
-        'AI tools for remote workers in Southeast Asia',
-        'Best AI tools for Nigerian and African startups',
-        'Underrated AI tools nobody is talking about yet',
-        'AI tools in regional Indian languages (Hindi, Tamil, Telugu, Bengali)',
-        'AI for WhatsApp Business automation and catalogs',
-        'AI tools for government exam (UPSC, SSC, banking) prep',
-        'AI for local trades and small shops (plumbers, electricians, salons)',
-        'AI tools for gig workers (delivery, ride-share, freelancing)',
-        'AI tools for Indian farmers (crop, weather, mandi prices)',
-        'Offline AI tools that need no signup or account',
-        'Free vs paid AI tools: honest head-to-head comparisons',
-        'AI for regional language voice content (Marathi, Kannada, Gujarati)',
-        'AI auto-reply for WhatsApp Business in India',
-        'AI study planners for competitive exams and scholarships',
-        'AI for street vendors and kirana store billing/inventory',
-        'AI resume builders for freshers in tier-2/3 Indian cities',
-        'AI tools for truck drivers, cab drivers and logistics helpers',
-        'Best no-internet AI tools for low-data smartphone users'
+        // Topics are deliberately tied to the site's working tools and user jobs.
+        'How to compress images for websites, email and WhatsApp without losing needed quality',
+        'How to resize photos to exact pixels and KB for forms and applications',
+        'How to convert JPG, PNG and WebP images and choose the right format',
+        'How to merge, split and convert PDFs safely in a browser',
+        'How to create and check an ATS-friendly resume for a specific job',
+        'How to write professional emails for job applications and customer support',
+        'How to use AI chat for research, planning and everyday work with fact checks',
+        'How to summarize long documents without losing important context',
+        'How to use AI coding assistants to debug and explain small code projects',
+        'How to write Instagram captions and select relevant hashtags without spam',
+        'How to plan YouTube titles, descriptions and channel content around search intent',
+        'How to generate AI images with clear prompts and safe usage rights',
+        'How to choose a free image compressor, converter or resizer for a real task',
+        'PDF workflows for students, freelancers and small businesses',
+        'Resume and job-search workflows for Indian freshers and career changers',
+        'Practical AI writing workflows for small businesses and solo creators',
+        'Privacy and file-handling checklist before uploading documents to online tools',
+        'Accessibility and mobile usability checks for free browser-based utilities',
+        'Comparisons of image formats, PDF workflows and document productivity methods',
+        'Search experience and content optimization for small utility websites',
+        'Answer-engine optimization: how to write clear, source-backed tool guides',
+        'India-focused guides for document, image and PDF tasks when local requirements matter'
     ];
     const niche = NICHES[Math.floor(Math.random() * NICHES.length)];
 
     const prompt = `You are an editorial director for AIToolsNova, a blog about free AI tools.
 
-Suggest ONE unique, engaging, evergreen blog post title for the niche: "${niche}".
+Suggest ONE unique, engaging, evergreen blog post title for the niche: "${niche}". The article must solve a specific user task and connect naturally to one or more live AIToolsNova tools; do not write a generic AI tools roundup.
 
 STRICT RULES:
 1. Do NOT repeat or paraphrase any of these EXISTING titles (case-insensitive, semantic match too):
@@ -722,8 +683,8 @@ ${avoidList.map(t => '- ' + t).join('\n')}
    - A single emoji that visually represents the topic
    - A concise "hero_prompt": 6-12 word visual description for a hero image, describing an AI-generated editorial illustration (e.g. "a person working on a laptop at a bright desk, realistic illustration")
    - "primary_keyword": the exact main search phrase people type (3-6 words, high intent)
-   - "geo": ONE target region for this post - pick from "India","USA","UK","Canada","Australia","UAE","Global"
-   - "geo_keywords": 5 comma-separated location-flavoured long-tail keywords using that region (e.g. "best free ai tools in india", "ai tools for indian students")
+   - "geo": use "India" only when the workflow, regulation or user need is genuinely India-specific; otherwise use "Global"
+   - "geo_keywords": 2-4 natural regional phrases only when the topic genuinely has regional intent; never force a country name into a global topic
    - "unique_angle": ONE sentence describing a useful question, decision framework or workflow; do not claim testing unless a real dated test log is supplied.
 
 Return ONLY valid JSON — no markdown fences, no commentary:
@@ -791,13 +752,14 @@ WRITING VOICE (most important — make it read as HUMAN, not AI):
 
 REQUIREMENTS:
 - Simple clear English (global US/UK/CA/India readers).
+- Put a direct 40-60 word answer to the main search question near the start, followed by steps, criteria and caveats. Structure headings so a reader or answer engine can extract a precise answer.
 - Original angle based on a useful question, workflow or comparison criteria. Assume no hands-on test has been performed unless an explicit test log is provided.
 - Body ~1400-2000 words total across intro+sections+conclusion; remove repetition rather than padding.
 - Exactly 6 H2 sections (descriptive titles, no clickbait). Include: (a) a reproducible workflow or decision checklist; (b) an honest "Limitations / when this is NOT worth it" section; (c) a comparison based on explicit criteria, with no unsupported overall winner.
 - Exactly 5 FAQs (question phrasing a real person would type).
 - 3 internal links using ONLY these slugs:
 ${existingSlugList || '- best-free-ai-tools-2026'}
-- At least 2 credible sources, prioritising official product documentation, pricing or policy pages. Include source URLs and access date. Do not invent URLs. Only include affiliate product picks when a specific product is genuinely relevant and its current details can be checked; otherwise return an empty array.
+- At least 2 credible sources, prioritising official product documentation, pricing or policy pages. Include source URLs and access date. Do not invent URLs. Never cite a page unless its relevance to the claim is clear. Only include affiliate product picks when a specific product is genuinely relevant and its current details can be checked; otherwise return an empty array.
 
 JSON shape:
 {
