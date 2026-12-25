@@ -89,7 +89,7 @@ export async function isBlogWorkflowBroken() {
     const src = await fs.readFile(p, 'utf8');
     if (/^\s*secrets:\s*read\s*$/m.test(src)) return true;
     if (invalidPermissionKeys(src).length) return true;
-    if (!/git commit/.test(src) || !/git(?:\\s+-c\\s+\"[^\"]+\")?\\s+push/.test(src)) return true;
+    if (!/git commit/.test(src) || !/git(?:\s+-c\s+"[^"]+")?\s+push/.test(src)) return true;
     return false;
 }
 
@@ -135,7 +135,7 @@ export async function validateWorkflows() {
         }
         if (name === BLOG_WF || name === WEBSTORY_WF) {
             if (!/git commit/.test(src)) errors.push(`${name}: missing git commit`);
-            if (!/git(?:\\s+-c\\s+\"[^\"]+\")?\\s+push/.test(src)) errors.push(`${name}: missing git push`);
+            if (!/git(?:\s+-c\s+"[^"]+")?\s+push/.test(src)) errors.push(`${name}: missing git push`);
             if (!/node scripts\/generate-/.test(src)) {
                 errors.push(`${name}: missing node generate script step`);
             }
