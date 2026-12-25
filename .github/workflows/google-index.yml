@@ -6,7 +6,7 @@ name: Google Search Console - Submit Sitemap
 # OWNER of the verified https://aitoolsnova.com/ Search Console property.
 on:
   schedule:
-    - cron: '30 5 * * *'   # rozana 05:30 UTC
+    - cron: '30 6 * * *'   # 12:00 PM Asia/Kolkata, after daily content publish
   workflow_dispatch:
 
 permissions:
@@ -17,20 +17,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: 📥 Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-      - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+      - name: Checkout repository without external Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
       - name: 🔎 Register canonical sitemap in Search Console
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
+          set -euo pipefail
           if [ -z "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then
-            echo "GOOGLE_SERVICE_ACCOUNT_JSON secret not set - skipping."
-            exit 0
+            echo "::error title=Missing Google Search Console credentials::Add GOOGLE_SERVICE_ACCOUNT_JSON in repository Actions secrets and grant its service account access to the verified property."
+            exit 1
           fi
+          curl --fail --silent --show-error https://aitoolsnova.com/sitemap.xml -o /tmp/sitemap.xml
+          python3 -c 'import xml.etree.ElementTree as ET; r=ET.parse("/tmp/sitemap.xml").getroot(); u=[x for x in r if x.tag.endswith("url")]; assert u, "sitemap contains no URLs"; print(f"Public sitemap XML valid: {len(u)} URLs")'
           node scripts/google-index-all.mjs
