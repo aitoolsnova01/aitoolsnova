@@ -1,7 +1,7 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T09:19:29.993Z",
+  "generatedAt": "2026-12-25T09:47:54.657Z",
   "automation": {
     "blog": {
       "newest": "2026-09-06",
@@ -17,7 +17,7 @@
     "ok": true,
     "date": "2026-12-25",
     "slug": "cutting-edge-ai-tools-small-business-story",
-    "pushed": false,
+    "pushed": true,
     "reason": "",
     "at": "2026-12-25T09:19:29.993Z"
   },
@@ -35,7 +35,7 @@
       "slug": "cutting-edge-ai-tools-small-business-story",
       "status": "ok",
       "reason": "",
-      "pushed": false
+      "pushed": true
     },
     {
       "at": "2026-12-24T09:06:45.055Z",
