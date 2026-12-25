@@ -29,7 +29,7 @@ on:
       backfill:
         description: 'How many missing days to publish (0 = only today)'
         required: false
-        default: '2'
+        default: '0'
       date:
         description: 'Publish for one specific date (YYYY-MM-DD, optional)'
         required: false
@@ -86,14 +86,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-          BACKFILL_MAX: ${{ github.event.inputs.backfill || '2' }}
+          BACKFILL_MAX: ${{ github.event.inputs.backfill || '0' }}
           PUBLISH_DATE: ${{ github.event.inputs.date }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
           EDITORIAL_APPROVED: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && '1' || (github.event.inputs.editorial_approved == 'true' && '1' || '0') }}
           # The commit step below owns the push, so the generator must not
           # double-push; it still writes files + ledger + publish-status.json.
           SKIP_AUTO_PUBLISH: '1'
-        run: node scripts/generate-blog.mjs --backfill="${BACKFILL_MAX:-2}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"}
+        run: node scripts/generate-blog.mjs --backfill="${BACKFILL_MAX:-0}" ${PUBLISH_DATE:+--date="$PUBLISH_DATE"}
 
       - name: Refresh feed.xml from blog/
         run: |
