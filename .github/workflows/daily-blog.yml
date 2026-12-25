@@ -8,7 +8,7 @@ name: Daily Organic Blog Publish
 #    key visible), the step was allowed to fail, the commit step saw "no
 #    changes" and exited 0. A green tick now always means content landed,
 #    because the last step verifies origin/main.
-# 2. Runs at 09:00 and retries at 12:00 IST. The generator blocks duplicate topics and images,
+# 2. Runs twice daily off-minute. The generator blocks duplicate topics and images,
 #    checks article quality, and only commits a successful new post.
 # 3. Dry-run can create a local preview without committing or publishing.
 # 4. Do NOT add a `secrets:` key to `permissions:` - it is not a valid scope and
@@ -26,7 +26,7 @@ on:
       backfill:
         description: 'How many missing days to publish (0 = only today)'
         required: false
-        default: '0'
+        default: '2'
       date:
         description: 'Publish for one specific date (YYYY-MM-DD, optional)'
         required: false
