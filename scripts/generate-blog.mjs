@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * AIToolsNova - Editorially Gated Blog Draft Publisher
+ * AIToolsNova - Automated Daily Blog Publisher
  * ------------------------------------------------------------------
- * - Generates one research-led blog draft per run; publishing requires explicit human approval
+ * - Generates one research-led article per run; the scheduled workflow publishes after automated QA
  * - Multi-model fallback (openai/gpt-oss-20b → openai/gpt-oss-120b)
  * - Retries on transient failures (3x per model)
  * - Robust JSON extraction (balanced-brace, sanitized)
@@ -52,10 +52,10 @@ const HISTORY_FILE = path.join(ROOT, 'scripts', 'topic-history.json');
 //   node scripts/generate-blog.mjs --check              diagnostics only
 const ARGS = parseArgs();
 
-// AdSense / editorial integrity gate: AI output is a draft, not publish-ready
-// inventory. Scheduled CI runs must not auto-publish unreviewed AI-generated
-// articles. A human editor must review facts, links, claims, images and rights,
-// then explicitly set EDITORIAL_APPROVED=1 for an approved publishing run.
+// Publishing guard: direct/manual CLI runs require an explicit approval flag.
+// The scheduled GitHub workflow sets EDITORIAL_APPROVED=1 only as part of its
+// automated publishing pipeline; quality and publish-verification jobs remain
+// the operational gates. Automated checks do not replace factual human review.
 if (!ARGS.bool('check', false) && !ARGS.bool('dry-run', process.env.DRY_RUN === '1') && process.env.EDITORIAL_APPROVED !== '1') {
     annotate('notice', 'Automatic blog publishing paused', 'Editorial approval is required before AI-generated content can be published.');
     console.error('Editorial approval required. Set EDITORIAL_APPROVED=1 only after a human has checked facts, sources, links, rights and claims.');
