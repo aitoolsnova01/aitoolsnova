@@ -187,38 +187,107 @@ body.dark .start-here-icon{background:#1E293B}
 
 
 
-    <style id="mobile-home-layout-fix">
-      /* Keep the mobile masthead on one compact, non-wrapping line. */
+    
+
+
+    <style id="homepage-layout-system-v2">
+      /* Consistent page grid and spacing across desktop, tablet and mobile. */
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-padding-top: 82px; }
+      body { overflow-x: hidden; }
+      .container { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
+      .header { height: 68px; background: #fff; }
+      .header .container { width: min(1240px, calc(100% - 48px)); display:flex; flex-wrap:nowrap; gap:22px; }
+      .logo { flex:0 0 auto; white-space:nowrap; }
+      .desktop-menu { flex:1 1 auto; min-width:0; justify-content:center; gap:clamp(12px,1.6vw,24px); white-space:nowrap; }
+      .desktop-menu a, .nav-explore summary { font-size: .88rem; }
+      .header-right { flex:0 0 auto; flex-wrap:nowrap; }
+      .hero { padding: 116px 0 54px; }
+      .hero .container { max-width: 1000px; }
+      .hero h1 { max-width: 900px; }
+      .search-section { padding: 28px 0 26px; background:#fff; }
+      .search-box { width:100%; max-width:860px; margin-inline:auto; }
+      .start-here { padding: 34px 0 38px; }
+      .start-here-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+      .start-here-card { min-width:0; min-height:104px; }
+      .quick-links { padding:16px 0; }
+      .quick-links .container { justify-content:center; gap:10px; }
+      .quick-links a { padding:8px 15px; }
+      .categories { padding:34px 0 32px; }
+      .categories .container > p { text-align:center; }
+      .category-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; max-width:900px; margin:22px auto 0; }
+      .category-grid a { min-width:0; min-height:112px; padding:18px 12px; }
+      .donate-section { padding:48px 0; background:#111c34; }
+      .donate-box { width:min(780px,100%); margin:0 auto; padding:36px 32px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; text-align:center; background:#fff; border:1px solid #e2e8f0; border-radius:20px; box-shadow:0 12px 32px rgba(2,6,23,.12); backdrop-filter:none; }
+      .donate-box h2 { display:block; width:100%; margin:0 0 12px; color:#111827 !important; font-size:clamp(1.45rem,2.4vw,2rem); line-height:1.25; }
+      .donate-box p { display:block; width:100%; margin:0 auto 22px; color:#475569 !important; font-size:1rem; line-height:1.6; }
+      .donate-buttons { display:flex; width:100%; flex-direction:row; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; }
+      .donate-buttons a { display:inline-flex; align-items:center; justify-content:center; width:auto; min-height:48px; padding:12px 22px; }
+      .seo-links { padding:32px 0; }
+      .seo-links-grid { max-width:1000px; margin:0 auto; }
+      .support-section { padding:48px 0; }
+      .support-box { width:min(760px,100%); }
+      @media (min-width: 769px) and (max-width: 1100px) {
+        .header .container { width:calc(100% - 32px); gap:12px; }
+        .desktop-menu { gap:10px; }
+        .desktop-menu a, .nav-explore summary { font-size:.78rem; }
+        .logo { font-size:1.12rem; }
+        .header-right .donate-btn { padding:9px 14px; }
+        .start-here-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .category-grid { max-width:760px; }
+      }
       @media (max-width: 768px) {
-        .header { height: 58px; min-height: 58px; }
-        .header .container { width: 94%; min-width: 0; flex-wrap: nowrap; gap: 8px; }
-        .logo { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: 1.08rem; gap: 7px; }
-        .header-right { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; }
-        .header-right .icon-btn { width: 36px; height: 36px; flex: 0 0 36px; }
-        .menu-btn { display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; flex: 0 0 34px; font-size: 23px; line-height: 1; }
-        .header-right .donate-btn { display: none; }
-        .search-section { padding: 18px 0 20px; background: #fff; }
-        .search-box { max-width: 100%; flex-direction: row; align-items: center; border-radius: 16px; border-width: 2px; box-shadow: 0 5px 18px rgba(79,70,229,.12); }
-        .search-icon { display: flex; padding-left: 13px; font-size: 1.05rem; }
-        .search-box input { height: 52px; min-width: 0; padding: 0 10px; font-size: .92rem; }
-        .search-box button { width: auto; min-height: 52px; height: 52px; padding: 0 16px; font-size: .9rem; }
-        .categories { padding: 28px 0 24px; }
-        .category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow: visible; padding: 0; margin-top: 18px; }
-        .category-grid a { min-height: 104px; padding: 16px 10px; border-radius: 14px; font-size: 1.5rem; }
-        .category-grid a span { font-size: .82rem; }
-        .donate-section { padding: 34px 0; }
-        .donate-box { max-width: 100%; padding: 26px 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 8px 24px rgba(15,23,42,.08); backdrop-filter: none; }
-        .donate-box h2 { color: #0f172a !important; font-size: 1.45rem; line-height: 1.25; margin: 0 0 10px; }
-        .donate-box p { color: #475569 !important; margin: 0 auto 18px; font-size: .94rem; }
-        .donate-buttons { flex-direction: row; justify-content: center; gap: 10px; }
-        .donate-buttons a { width: auto; min-height: 46px; padding: 12px 18px; }
+        html { scroll-padding-top:66px; }
+        .container { width:calc(100% - 32px); }
+        .header { height:58px; min-height:58px; }
+        .header .container { width:calc(100% - 28px); gap:8px; }
+        .logo { flex:1 1 auto; min-width:0; white-space:nowrap; font-size:1.08rem; gap:7px; }
+        .header-right { flex:0 0 auto; gap:6px; }
+        .header-right .icon-btn { width:36px; height:36px; flex:0 0 36px; }
+        .header-right .donate-btn { display:none; }
+        .menu-btn { display:flex; align-items:center; justify-content:center; width:34px; height:36px; flex:0 0 34px; font-size:23px; }
+        .desktop-menu { display:none; }
+        .hero { padding:82px 0 30px; }
+        .hero h1 { font-size:clamp(1.45rem,5.8vw,1.9rem) !important; line-height:1.22 !important; }
+        .hero p { font-size:.94rem; line-height:1.55; }
+        .hero-badges { gap:7px; }
+        .hero-badge { font-size:.72rem; padding:6px 9px; }
+        .search-section { padding:18px 0 20px; }
+        .search-box { display:flex; flex-direction:row; width:100%; border-radius:14px; border-width:2px; box-shadow:0 5px 16px rgba(79,70,229,.12); }
+        .search-icon { display:flex; padding-left:12px; font-size:1rem; }
+        .search-box input { height:50px; min-width:0; padding:0 8px; font-size:.88rem; }
+        .search-box button { width:auto; height:50px; min-height:50px; padding:0 14px; font-size:.88rem; }
+        .start-here { padding:26px 0 30px; }
+        .start-here-heading { align-items:flex-start; gap:10px; }
+        .start-here-heading h2 { font-size:1.35rem; }
+        .start-here-heading p:not(.start-here-eyebrow) { font-size:.86rem; }
+        .start-here-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+        .start-here-card { min-height:94px; padding:12px 10px; gap:9px; }
+        .start-here-icon { width:36px; height:36px; flex-basis:36px; font-size:1.15rem; }
+        .quick-links { padding:12px 0; }
+        .quick-links .container { justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; }
+        .quick-links a { flex:0 0 auto; padding:7px 12px; font-size:.76rem; }
+        .categories { padding:26px 0 24px; }
+        .category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; max-width:100%; margin-top:18px; }
+        .category-grid a { min-height:96px; padding:14px 8px; border-radius:14px; }
+        .donate-section { padding:30px 0; }
+        .donate-box { width:100%; padding:24px 16px; border-radius:16px; }
+        .donate-box h2 { font-size:1.35rem; margin-bottom:9px; }
+        .donate-box p { font-size:.9rem; margin-bottom:17px; }
+        .donate-buttons { flex-direction:row; gap:9px; }
+        .donate-buttons a { min-height:44px; padding:11px 14px; font-size:.88rem; }
+        .seo-links { padding:26px 0; }
+        .support-section { padding:30px 0; }
+        .support-box { padding:26px 16px; }
       }
       @media (max-width: 380px) {
-        .logo { font-size: 1rem; }
-        .search-box input { font-size: .82rem; }
-        .search-box button { padding: 0 12px; }
-        .donate-buttons { flex-direction: column; }
-        .donate-buttons a { width: 100%; }
+        .container { width:calc(100% - 24px); }
+        .logo { font-size:1rem; }
+        .search-box input { font-size:.8rem; }
+        .search-box button { padding:0 10px; }
+        .start-here-card { padding:10px 8px; }
+        .donate-buttons { flex-direction:column; }
+        .donate-buttons a { width:100%; }
       }
     </style>
 
