@@ -47,7 +47,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: auto-publish-webstory
+  group: auto-publish-content
   cancel-in-progress: false
 
 jobs:
@@ -93,6 +93,29 @@ jobs:
             echo "::notice title=No reviewed story source::No approved, unpublished source article remains. No duplicate story was created."
           else
             echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mark generated story as committed in publish status
+        if: ${{ steps.generate.outputs.published == 'true' && github.event.inputs.dry_run != 'true' }}
+        run: |
+          if git diff --quiet -- web-stories web-stories.html; then
+            echo 'No new story content; publish status remains unchanged.'
+          else
+            node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const p = 'publish-status.json';
+          const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+          if (s.lastRun?.kind === 'webstory' && s.lastRun.ok && s.lastRun.slug) {
+            s.lastRun.pushed = true;
+            for (const e of (s.ledgerTail || [])) {
+              if (e.kind === 'webstory' && e.slug === s.lastRun.slug && e.date === s.lastRun.date) e.pushed = true;
+            }
+            s.generatedAt = new Date().toISOString();
+            fs.writeFileSync(p, JSON.stringify(s, null, 2) + '\\n');
+          } else {
+            throw new Error('No successful generated story is recorded; refusing to mark publish as pushed.');
+          }
+          NODE
           fi
 
       - name: Commit and push (index-safe, authenticated)
