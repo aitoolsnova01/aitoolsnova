@@ -106,6 +106,18 @@ def check_orphan_images(blob):
     return scanned, orphans
 
 
+def check_story_text_layers():
+    """Catch the reported Web Story bug: background media must not cover copy."""
+    for rel in sorted(str(p.relative_to(ROOT)) for p in (ROOT / 'web-stories').glob('*.html')):
+        source = (ROOT / rel).read_text(encoding='utf-8', errors='replace')
+        if 'amp-story-grid-layer[template="vertical"] { z-index: 2; }' not in source:
+            fail(f"{rel}: text layer is not explicitly above image/scrim layers")
+        if 'amp-story-grid-layer[template="fill"] { z-index: 0; }' not in source:
+            fail(f"{rel}: image/scrim layer does not have the background stacking order")
+        if 'background-color: rgba(8, 10, 18, 0.92);' not in source:
+            fail(f"{rel}: story caption panel is not using the high-contrast background")
+
+
 def check_story_card_titles():
     index = ROOT / 'web-stories.html'
     if not index.exists():
@@ -130,6 +142,7 @@ def main():
     check_meta_description_length()
     scanned, orphans = check_orphan_images(blob)
     check_story_card_titles()
+    check_story_text_layers()
 
     for w in warnings:
         print('  ⚠️ ', w)
@@ -143,6 +156,7 @@ def main():
     print('  ✅ meta descriptions within 50-165 chars')
     print(f'  ✅ no orphan images ({scanned} scanned, {orphans} unreferenced)')
     print('  ✅ web-story index cards match story titles')
+    print('  ✅ Web Story text layers and caption contrast are protected')
     print('✅ SEO/asset audit passed')
     sys.exit(0)
 
