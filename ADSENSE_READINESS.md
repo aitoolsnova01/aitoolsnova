@@ -33,7 +33,7 @@
 - Kept mocked regression coverage for the Workers AI image-generation endpoint.
 
 ### SEO and technical
-- Curated the active portfolio to 17 tools focused on AI chat/writing, coding, summarization, image generation/editing, job-search workflows, creator content and PDF handling. Removed the low-relevance QR/password tools and legacy calculators/SEO generators; old routes now redirect to active destinations.
+- Curated the active portfolio to 18 tools focused on AI chat/writing, coding, summarization, image generation/editing, job-search workflows, creator content and PDF handling. Removed the low-relevance QR/password tools and legacy calculators/SEO generators; old routes now redirect to active destinations.
 - Updated the sitemap generator to exclude exact 301/302 redirect sources, removed fake hreflang alternates for the single English site, and added the new AI Code Assistant and Text Summarizer routes.
 - Added a strict tool-inventory audit and a PR quality-gate workflow for tests and production build audits.
 - Fixed PDF merger filename injection in the file list and added upload caps; added MIME, file-size and pixel-dimension limits to image tools.
