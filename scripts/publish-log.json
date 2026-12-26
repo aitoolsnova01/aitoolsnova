@@ -292,6 +292,16 @@
       "status": "ok",
       "reason": "",
       "pushed": true
+    },
+    {
+      "at": "2026-12-26T11:53:32.088Z",
+      "date": "2026-12-26",
+      "kind": "blog",
+      "slug": "resize-photos-exact-pixels-kb",
+      "status": "ok",
+      "reason": "",
+      "words": 1829,
+      "pushed": false
     }
   ]
 }

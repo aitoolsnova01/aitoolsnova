@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T09:47:54.657Z",
+  "generatedAt": "2026-12-26T11:53:32.284Z",
   "automation": {
     "blog": {
-      "newest": "2026-09-06",
-      "daysSinceNewest": 110
+      "newest": "2026-12-26",
+      "daysSinceNewest": 0
     },
     "webstory": {
       "newest": "2026-12-25",
-      "daysSinceNewest": 0
+      "daysSinceNewest": 1
     }
   },
   "lastRun": {
-    "kind": "webstory",
+    "kind": "blog",
     "ok": true,
-    "date": "2026-12-25",
-    "slug": "cutting-edge-ai-tools-small-business-story",
+    "date": "2026-12-26",
+    "slug": "resize-photos-exact-pixels-kb",
     "pushed": true,
     "reason": "",
-    "at": "2026-12-25T09:19:29.993Z"
+    "at": "2026-12-26T11:53:32.094Z"
   },
   "providers": {
     "groq": true,
@@ -28,6 +28,16 @@
     "anyConfigured": true
   },
   "ledgerTail": [
+    {
+      "at": "2026-12-26T11:53:32.088Z",
+      "date": "2026-12-26",
+      "kind": "blog",
+      "slug": "resize-photos-exact-pixels-kb",
+      "status": "ok",
+      "reason": "",
+      "words": 1829,
+      "pushed": true
+    },
     {
       "at": "2026-12-25T09:19:29.985Z",
       "date": "2026-12-25",
@@ -125,16 +135,6 @@
       "slug": "ai-design-hacks-2026-story",
       "status": "ok",
       "reason": "",
-      "pushed": false
-    },
-    {
-      "at": "2026-09-06T09:28:08.117Z",
-      "date": "2026-09-06",
-      "kind": "blog",
-      "slug": "ai-design-hacks-2026",
-      "status": "ok",
-      "reason": "",
-      "words": 1842,
       "pushed": false
     }
   ]

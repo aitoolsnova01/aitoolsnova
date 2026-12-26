@@ -5,6 +5,12 @@
     <!-- FULL CANONICAL SITEMAP for GSC — 2026-09-03 -->
     <!-- AUTO-BLOG-SITEMAP-START -->
     <url>
+        <loc>https://aitoolsnova.com/blog/resize-photos-exact-pixels-kb</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://aitoolsnova.com/blog/ai-design-hacks-2026</loc>
         <lastmod>2026-12-09</lastmod>
         <changefreq>weekly</changefreq>
