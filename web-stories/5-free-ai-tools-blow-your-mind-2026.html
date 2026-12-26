@@ -48,6 +48,16 @@
     .od{color:rgba(255,255,255,.78);font-size:12px;line-height:1.55;margin-bottom:20px}
     .cta{display:inline-block;background:linear-gradient(135deg,#F7A34B,#eb5e28);color:#fff;font-size:14px;font-weight:900;padding:14px 28px;border-radius:30px;text-decoration:none}
     .meta{color:rgba(255,255,255,.45);font-size:11px;margin-top:12px}
+  
+    /* Readability fix: keep photo/scrim layers behind story copy. */
+    amp-story-grid-layer[template="fill"] { z-index: 0; }
+    amp-story-grid-layer[template="vertical"] { z-index: 2; }
+    amp-story-grid-layer[template="vertical"] .slide-caption-wrap,
+    amp-story-grid-layer[template="vertical"] .caption-card {
+      position: relative;
+      z-index: 1;
+      background-color: rgba(8, 10, 18, 0.92);
+    }
   </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta property="og:type" content="article">

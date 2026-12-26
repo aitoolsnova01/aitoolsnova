@@ -39,6 +39,16 @@
     .cta-title { font-family:'Playfair Display', serif; color:#fff; font-size:40px; line-height:1.1; font-weight:900; }
     .cta-desc { color:#f2f2f2; font-size:18px; margin-top:14px; font-weight:500; }
     .cta-cta { display:inline-block; margin-top:26px; padding:14px 28px; background:#ffd166; color:#1a1a2e; border-radius:999px; font-weight:800; font-size:16px; text-decoration:none; }
+  
+    /* Readability fix: keep photo/scrim layers behind story copy. */
+    amp-story-grid-layer[template="fill"] { z-index: 0; }
+    amp-story-grid-layer[template="vertical"] { z-index: 2; }
+    amp-story-grid-layer[template="vertical"] .slide-caption-wrap,
+    amp-story-grid-layer[template="vertical"] .caption-card {
+      position: relative;
+      z-index: 1;
+      background-color: rgba(8, 10, 18, 0.92);
+    }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Article","headline":"AI‑Powered Language Learning: 2026 Tool Guide","description":"Explore top AI language tools, compare features, and learn how AI boosts pronunciation, vocabulary, and conversation practice for efficient learning.","image":["https://aitoolsnova.com/web-stories/img/ai-language-learning-2026-tools-story-cover.jpg"],"datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Organization","name":"AIToolsNova"},"publisher":{"@type":"Organization","name":"AIToolsNova","logo":{"@type":"ImageObject","url":"https://aitoolsnova.com/images/publisher-logo.png"}},"mainEntityOfPage":"https://aitoolsnova.com/web-stories/ai-language-learning-2026-tools-story"}

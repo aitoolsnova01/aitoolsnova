@@ -542,7 +542,17 @@
                 font-size: 48px;
             }
         }
-    </style>
+    
+    /* Readability fix: keep photo/scrim layers behind story copy. */
+    amp-story-grid-layer[template="fill"] { z-index: 0; }
+    amp-story-grid-layer[template="vertical"] { z-index: 2; }
+    amp-story-grid-layer[template="vertical"] .slide-caption-wrap,
+    amp-story-grid-layer[template="vertical"] .caption-card {
+      position: relative;
+      z-index: 1;
+      background-color: rgba(8, 10, 18, 0.92);
+    }
+  </style>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",

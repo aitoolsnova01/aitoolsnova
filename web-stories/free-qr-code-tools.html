@@ -68,6 +68,16 @@
     .cta-urgency { color:#ffd166; font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; background:rgba(255,209,102,0.06); padding:4px 16px; border-radius:999px; border:1px solid rgba(255,209,102,0.08); margin-bottom:8px; }
     @media (max-width:420px) { .slide-heading { font-size:34px; } .cover-title { font-size:38px; } .caption-card p { font-size:15px; } .caption-card .feature-list span { font-size:10px; } .cta-title { font-size:34px; } .cover-stats .stat .num { font-size:22px; } .slide-layer { padding:22px 18px 18px 18px; } .caption-card { padding:16px 18px; } .cta-wrap { padding:30px 18px; } .cover-body { padding:30px 18px 20px 18px; } }
     @media (min-width:500px) { .slide-heading { font-size:48px; } .cover-title { font-size:56px; } .caption-card p { font-size:19px; } .cta-title { font-size:48px; } }
+  
+    /* Readability fix: keep photo/scrim layers behind story copy. */
+    amp-story-grid-layer[template="fill"] { z-index: 0; }
+    amp-story-grid-layer[template="vertical"] { z-index: 2; }
+    amp-story-grid-layer[template="vertical"] .slide-caption-wrap,
+    amp-story-grid-layer[template="vertical"] .caption-card {
+      position: relative;
+      z-index: 1;
+      background-color: rgba(8, 10, 18, 0.92);
+    }
   </style>
   <script type="application/ld+json">
 {
