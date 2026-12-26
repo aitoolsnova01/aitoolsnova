@@ -41,6 +41,8 @@ const checks = [
     ['amp-story-page id="cta"', 'cta page present'],
     ['amp-story-page id="s-8"', '10th slide present (exactly 10 content slides)'],
     ['slide-caption', 'caption class present'],
+    ['amp-story-grid-layer[template="vertical"] { z-index: 3; }', 'text layer explicitly stacked above image layers'],
+    ['background:rgba(8,10,18,0.88)', 'caption panel remains opaque enough to protect text contrast'],
     ['Playfair+Display', 'google font imported'],
     ['application/ld+json', 'schema.org json-ld present'],
     ['Ten must-know AI hacks', 'meta description escaped correctly'],

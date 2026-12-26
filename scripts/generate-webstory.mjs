@@ -736,13 +736,18 @@ function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', cano
   <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;animation:none}</style></noscript>
   <style amp-custom>
     amp-story-page { background:#0b0b12; font-family:'Poppins', Arial, sans-serif; }
-    .scrim { width:100%; height:100%; background:linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.25) 35%, rgba(0,0,0,0.85) 100%); }
-    .slide-layer { padding: 32px 28px; }
-    .slide-body { margin-top: 24px; }
+    /* Keep artwork and its readability overlay behind all editorial copy.
+       Explicit stacking avoids generated/local AMP images covering slide text
+       in browsers that do not preserve the expected grid-layer paint order. */
+    amp-story-grid-layer[template="fill"] { z-index: 0; }
+    amp-story-grid-layer[template="vertical"] { z-index: 3; }
+    .scrim { width:100%; height:100%; background:linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.38) 48%, rgba(0,0,0,0.9) 100%); }
+    .slide-layer { z-index: 3; padding: 32px 28px; }
+    .slide-body { margin-top: 24px; position:relative; z-index:1; }
     .pill { display:inline-block; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,0.16); backdrop-filter: blur(8px); color:#fff; font-size:12px; letter-spacing:1.2px; text-transform:uppercase; font-weight:700; }
-    .slide-heading { font-family:'Playfair Display', serif; color:#fff; font-size:38px; line-height:1.1; margin-top:14px; font-weight:900; text-shadow:0 2px 12px rgba(0,0,0,0.55); max-width:92%; }
-    .slide-caption-wrap { margin-top:auto; padding:16px 18px; background:rgba(0,0,0,0.55); border-left:4px solid #ffd166; border-radius:10px; backdrop-filter: blur(6px); }
-    .slide-caption { color:#fff; font-size:18px; line-height:1.45; font-weight:500; margin:0; }
+    .slide-heading { font-family:'Playfair Display', serif; color:#fff; font-size:38px; line-height:1.1; margin-top:14px; font-weight:900; text-shadow:0 2px 12px rgba(0,0,0,0.75); max-width:92%; }
+    .slide-caption-wrap { position:relative; z-index:1; margin-top:auto; padding:18px 20px; background:rgba(8,10,18,0.88); border:1px solid rgba(255,255,255,0.22); border-left:4px solid #ffd166; border-radius:12px; }
+    .slide-caption { color:#fff; font-size:18px; line-height:1.5; font-weight:500; margin:0; }
     .cover-body { text-align:center; padding:40px 26px; }
     .cover-brand { font-size:12px; letter-spacing:3px; color:#ffd166; text-transform:uppercase; font-weight:800; }
     .cover-title { font-family:'Playfair Display', serif; color:#fff; font-size:44px; line-height:1.08; font-weight:900; margin-top:14px; text-shadow:0 3px 14px rgba(0,0,0,0.6); }
