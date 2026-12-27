@@ -436,13 +436,13 @@ const ARTICLES = [
 ];
 
 const BLOG_IMAGES = {
- 'ai-calculators-guide-2027':'/manus-storage/public/async-images/Z20okg2UTmnhLPxmcO3IqC/image-1.webp',
- 'ai-image-prompts-guide':'/manus-storage/public/async-images/Z20okg2UTmnhLPxmcO3IqC/image-2.webp',
- 'ai-video-tools-2027':'/manus-storage/public/async-images/unw1xCxjpxtuh6Cv91KctU/image-3.webp',
- 'best-free-ai-tools-2027':'/manus-storage/public/async-images/Z20okg2UTmnhLPxmcO3IqC/image-4.webp',
- 'how-to-pass-ats-2027':'/manus-storage/public/async-images/Z20okg2UTmnhLPxmcO3IqC/image-5.webp',
- 'make-money-with-ai-tools-2027':'/manus-storage/public/async-images/unw1xCxjpxtuh6Cv91KctU/image-1.webp',
- 'google-adsense-approval-guide':'/manus-storage/public/async-images/unw1xCxjpxtuh6Cv91KctU/image-2.webp',
+ 'ai-calculators-guide-2027':'/images/blog/ai-calculators-guide-2027.webp',
+ 'ai-image-prompts-guide':'/images/blog/ai-image-prompts-guide.webp',
+ 'ai-video-tools-2027':'/images/blog/ai-video-tools-2027.webp',
+ 'best-free-ai-tools-2027':'/images/blog/best-free-ai-tools-2027.webp',
+ 'how-to-pass-ats-2027':'/images/blog/how-to-pass-ats-2027.webp',
+ 'make-money-with-ai-tools-2027':'/images/blog/make-money-with-ai-tools-2027.webp',
+ 'google-adsense-approval-guide':'/images/blog/google-adsense-approval-guide.webp',
 };
 function blogImageFor(a){ return a.image || BLOG_IMAGES[a.slug] || ''; }
 function articlePage(a){
@@ -576,7 +576,7 @@ bestToolsPage();
 bestCalcPage();
 // ---- Web Stories (daily, 8-10 slides, HD images) ----
 const STORY_IMAGES = (()=>{ try { return JSON.parse(fs.readFileSync(path.join(ROOT,'scripts','story-images.json'),'utf8')); } catch { return {}; } })();
-STORY_IMAGES['emi-calculator-guide-2027'] = STORY_IMAGES['emi-calculator-guide-2027'] || ['/manus-storage/public/async-images/unw1xCxjpxtuh6Cv91KctU/image-4.webp'];
+STORY_IMAGES['emi-calculator-guide-2027'] = STORY_IMAGES['emi-calculator-guide-2027'] || ['/images/stories/emi-calculator-guide-2027-cover.webp'];
 const STORIES_DATA = (()=>{ try { return JSON.parse(fs.readFileSync(path.join(ROOT,'scripts','story-data.json'),'utf8')); } catch { return []; } })();
 // Today's story (always present so /web-stories/ is never empty)
 const DEFAULT_STORY = {slug:'best-free-ai-tools-2027',title:'Best Free AI Tools in 2027',desc:'8 free AI tools that actually work in 2027 — no signup needed.',tool:'/tools/',toolName:'All Free Tools',date:TODAY,slides:[['cover','🔥 Best FREE AI Tools in 2027','No signup. No paywall games. Just tools that work.'],['chat','1. AI Chat — instant answers','Drafts, plans, explanations in seconds.'],['image','2. AI Image Prompts','Perfect prompts = perfect images, every time.'],['writer','3. AI Writer','Emails, captions, blogs — copy-ready in 30 seconds.'],['resume','4. AI Resume Builder','Job-winning resumes in minutes.'],['ats','5. ATS Checker','Pass the robots before the humans.'],['pdf','6. PDF Merger + Compressor','Private, unlimited, on your device.'],['calc','7. ROI, EMI, Salary Calculators','Money math everyone needs daily.'],['cta','Try all 18 free tools →','aitoolsnova.com — tap below to start.']]};
