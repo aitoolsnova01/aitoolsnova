@@ -45,7 +45,10 @@ def excluded(p: Path) -> bool:
     slug = rel[:-5] if rel.endswith('.html') else rel
     if slug in REDIRECTED_PATHS: return True
     if p.name in EXCLUDE_NAMES: return True
-    if p.name.startswith('google') and p.name.endswith('.html'): return True
+    # Only root-level Google verification/ownership files are excluded.
+    # (The old blanket rule also dropped the real blog post
+    # blog/google-adsense-approval-guide.html from the sitemap.)
+    if '/' not in rel and p.name.startswith('google') and p.name.endswith('.html'): return True
     if p.parent.name == 'tools' and p.name in EXCLUDE_TOOL_ALIASES: return True
     if p.parent.name == 'tools' and p.stem in RETIRED_TOOLS: return True
     if p.parent.name == 'web-stories':

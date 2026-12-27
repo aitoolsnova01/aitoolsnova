@@ -118,6 +118,12 @@ jobs:
           NODE
           fi
 
+      # Sitemap safety net (added 2026-12-28): rebuild the canonical sitemap
+      # from the real files on disk before committing, so a new story can
+      # never be missing from sitemap.xml.
+      - name: Rebuild sitemap.xml from real pages
+        run: python3 scripts/rebuild-sitemap.py
+
       - name: Commit and push (index-safe, authenticated)
         if: ${{ steps.generate.outputs.published == 'true' && github.event.inputs.dry_run != 'true' }}
         env:

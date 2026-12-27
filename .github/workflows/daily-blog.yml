@@ -128,6 +128,12 @@ jobs:
           NODE
           fi
 
+      # Sitemap safety net (added 2026-12-28): rebuild the canonical sitemap
+      # from the real files on disk before committing, so a new blog can
+      # never be missing from sitemap.xml (the bug that failed daily runs).
+      - name: Rebuild sitemap.xml from real pages
+        run: python3 scripts/rebuild-sitemap.py
+
       - name: Commit and push (index-safe, authenticated)
         if: ${{ github.event_name == 'schedule' || github.event.inputs.dry_run != 'true' }}
         env:

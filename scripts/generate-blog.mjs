@@ -1302,8 +1302,18 @@ async function updateSitemap(topic, todayISO) {
     let xml = await fs.readFile(SITEMAP_XML, 'utf-8');
     const START = '<!-- AUTO-BLOG-SITEMAP-START -->';
     if (!xml.includes(START)) {
-        console.warn('⚠️  sitemap.xml insertion marker missing — skipping.');
-        return;
+        // Self-heal (2026-12-28 fix): the 2027 rebuild overwrote sitemap.xml
+        // with a small hand-made file that had no marker, so updateSitemap
+        // silently skipped every new post and verify-publish failed daily
+        // ("missing from sitemap.xml"). Recreate the marker inside <urlset>
+        // instead of skipping — a missing marker must never drop a new page.
+        if (/<\/urlset>\s*$/.test(xml)) {
+            xml = xml.replace(/<\/urlset>\s*$/, `    ${START}\n</urlset>\n`);
+            console.warn('⚠️  sitemap.xml marker missing — recreated it inside <urlset> (self-heal).');
+        } else {
+            console.warn('⚠️  sitemap.xml has no marker and no closing </urlset> — skipping.');
+            return;
+        }
     }
     const loc = `https://aitoolsnova.com/blog/${topic.slug}`;
 
