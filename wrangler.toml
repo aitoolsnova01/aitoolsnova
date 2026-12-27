@@ -1,17 +1,6 @@
 name = "aitoolsnova"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
-
 pages_build_output_dir = "."
-
-# Workers AI binding — makes `env.AI.run(...)` available inside Pages Functions
-# with NO API key/token. This is the fallback provider for the site's AI tools
-# and human-approved blog/Web Story publishing workflows (/api/gemini), so
-# those workflows can still operate when optional provider keys are missing.
-#
-# If the Cloudflare Pages project is wired to Git (it is), the dashboard also
-# needs the binding once: Pages -> aitoolsnova -> Settings -> Functions ->
-# Workers AI bindings -> Add binding -> Variable name "AI". wrangler-based deploys
-# pick this block up automatically.
 [ai]
 binding = "AI"

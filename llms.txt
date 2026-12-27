@@ -1,0 +1,11 @@
+# AIToolsNova
+
+> Free AI tools & calculators (18 tools). No signup. Tools run in-browser for privacy.
+
+Key pages:
+- https://aitoolsnova.com/tools/ — all tools
+- https://aitoolsnova.com/calculators/ — ROI, EMI, salary, BMI, age, percentage
+- https://aitoolsnova.com/best-ai-tools-2027.html — tested picks
+- https://aitoolsnova.com/blog/ — guides
+
+Popular tools: /tools/ai-chat.html, /tools/ai-resume-builder.html, /tools/ats-resume-checker.html, /tools/roi-calculator.html, /tools/emi-calculator.html

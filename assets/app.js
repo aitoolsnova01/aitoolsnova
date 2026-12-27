@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('a[href^="/tools/"]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('atnv_last',a.getAttribute('href'))}catch(e){}})})});

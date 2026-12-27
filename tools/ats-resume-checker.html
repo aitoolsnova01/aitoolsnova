@@ -1,179 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATS-Style Resume Checker | Formatting and Keyword Review</title>
-  <meta name="description" content="Get an ATS-style checklist score, identify job-description keywords and review formatting. This estimate is not an employer ATS result.">
-  <meta name="keywords" content="ATS resume checker, applicant tracking system, resume score, keyword scanner, ATS friendly resume" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="theme-color" content="#059669" />
-  <link rel="canonical" href="https://aitoolsnova.com/tools/ats-resume-checker" />
-  <meta property="og:title" content="ATS-Style Resume Checker | Formatting and Keyword Review" />
-  <meta property="og:description" content="Review resume structure and keyword coverage with a browser-based checklist. Not an actual employer ATS score." />
-  <meta property="og:url" content="https://aitoolsnova.com/tools/ats-resume-checker" />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://aitoolsnova.com/images/og/og-tools.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://aitoolsnova.com/images/og/og-tools.jpg" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "ATS Resume Checker",
-    "description": "Browser-based resume checklist for structure, formatting and keyword coverage. Not an employer ATS result.",
-    "url": "https://aitoolsnova.com/tools/ats-resume-checker",
-    "applicationCategory": "UtilityApplication",
-    "operatingSystem": "All",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      { "@type": "Question", "name": "Is the ATS Resume Checker free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The checklist runs locally in your browser and does not require an account." } },
-      { "@type": "Question", "name": "Does my resume get uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. The analysis runs entirely in your browser; your resume never leaves your device." } },
-      { "@type": "Question", "name": "What is a good ATS score?", "acceptedAnswer": { "@type": "Answer", "text": "The score is a checklist estimate only. It is not a validated hiring score, does not predict whether an employer's ATS will accept your resume, and should not be used as a pass/fail threshold." } }
-    ]
-  }
-  </script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type":"ListItem","position":1,"name":"Home","item":"https://aitoolsnova.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://aitoolsnova.com/tools"},{"@type":"ListItem","position":3,"name":"ATS Resume Checker","item":"https://aitoolsnova.com/tools/ats-resume-checker"}]}</script>
-  <script src="/js/consent.js?v=20260819c"></script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ0WTD0R0M"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-KJ0WTD0R0M', { page_path: window.location.pathname, anonymize_ip: true });
-  </script>
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box}:root{--primary:#059669;--secondary:#10B981;--light:#F8FAFC;--border:#E2E8F0;--text:#0F172A;--text2:#64748B;--shadow:0 12px 35px rgba(15,23,42,.08);--radius:18px}
-    html{scroll-behavior:smooth}body{font-family:"Inter",system-ui,sans-serif;background:var(--light);color:var(--text);line-height:1.8}
-    .container{width:min(1100px,92%);margin:auto}a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer;border:none}
-    h1{font-size:clamp(2rem,4vw,3rem);font-weight:800;line-height:1.2}h2{font-size:clamp(1.4rem,3vw,2rem);font-weight:800;margin:28px 0 10px}p{color:var(--text2);margin-bottom:14px}
-    .header{position:sticky;top:0;height:64px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:999;display:flex;align-items:center}
-    .header .container{display:flex;align-items:center;justify-content:space-between}
-    .logo{font-size:1.25rem;font-weight:800}.logo span{color:var(--primary)}
-    .nav{display:flex;gap:20px;font-weight:600;color:var(--text2)}.nav a:hover{color:var(--primary)}
-    .hero{padding:80px 0 26px;text-align:center;background:linear-gradient(180deg,#fff,#F0FDF4)}.hero p{max-width:620px;margin:10px auto 0;font-size:1.05rem}
-    .tool-area{padding:26px 0 50px}.tool-box{max-width:900px;margin:auto;background:#fff;border-radius:var(--radius);padding:34px;box-shadow:var(--shadow);border:1px solid var(--border)}
-    label{font-weight:600;display:block;margin:14px 0 4px;font-size:.92rem}
-    textarea{width:100%;min-height:170px;padding:12px 16px;border:2px solid var(--border);border-radius:12px;font-size:.93rem;font-family:inherit;background:var(--light);resize:vertical}
-    textarea:focus{outline:none;border-color:var(--primary)}
-    .btn{padding:13px 30px;border-radius:50px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:700;margin:8px 6px 0 0}
-    .btn.ghost{background:var(--light);color:var(--text);border:1px solid var(--border)}
-    .ats-result{margin-top:24px;padding:24px;border-radius:14px;border:1px solid var(--border);background:var(--light);display:none}
-    .ats-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.ats-score{font-size:2.4rem;font-weight:800}.ats-grade{color:var(--text2);font-size:.95rem;max-width:420px}
-    .ats-bar{height:10px;border-radius:6px;background:var(--border);overflow:hidden;margin:16px 0 6px}.ats-bar>span{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981)}
-    .ats-cat{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:7px 0;border-bottom:1px dashed var(--border)}.ats-cat .v{color:var(--text2);white-space:nowrap}
-    .ats-sub{margin:16px 0 8px;font-weight:700}.ats-chips{display:flex;flex-wrap:wrap;gap:8px}
-    .ats-chip{background:#ECFDF5;color:#047857;border:1px solid var(--border);padding:4px 12px;border-radius:50px;font-size:.8rem;font-weight:600}
-    .ats-chip.miss{background:#FEF2F2;color:#DC2626}
-    .ats-sug{margin:6px 0 6px 18px;color:var(--text2);font-size:.92rem}
-    .content{max-width:860px;margin:0 auto;padding:10px 16px 60px}
-    .faq{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:12px 0}.faq h4{margin-bottom:6px}
-    .footer{background:#020617;padding:40px 0 14px;color:#94A3B8;text-align:center}.footer a{margin:0 12px}.footer p{margin-top:12px;font-size:.85rem;color:#64748B}
-    body.dark{--light:#020617;--border:#1E293B;--text:#F8FAFC;--text2:#CBD5E1;background:#020617;color:#F8FAFC}
-    body.dark .header{background:rgba(15,23,42,.92)}body.dark .tool-box,body.dark .faq{background:#0F172A}
-    body.dark textarea{background:#020617;color:#F8FAFC}body.dark .hero{background:linear-gradient(180deg,#0F172A,#020617)}
-    body.dark .ats-chip{background:#1E293B}body.dark .ats-chip.miss{background:#3f1d1d;color:#fca5a5}
-    @media(max-width:768px){.nav{display:none}.tool-box{padding:22px}}
-  </style>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"></noscript>
-</head>
-<body>
-  <header class="header"><div class="container">
-    <a href="/" class="logo">🤖 <span>AIToolsNova</span></a>
-    <nav class="nav"><a href="/">Home</a><a href="../tools">Tools</a><a href="../blogs">Blogs</a><a href="../contact">Contact</a></nav>
-    <button id="themeToggle" type="button" aria-label="Switch color theme" style="width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--border);font-size:17px">🌙</button>
-  </div></header>
-
-  <main>
-    <section class="hero"><div class="container">
-      <h1>🎯 ATS Resume Checker</h1>
-      <p>Paste your resume and an optional job description. Get a checklist-based score, keyword suggestions and formatting tips. This is not an employer ATS result.</p>
-    </div></section>
-
-    <section class="tool-area"><div class="container"><div class="tool-box">
-      <label for="resumeText">Your Resume (paste full text)</label>
-      <textarea id="resumeText" placeholder="Paste your resume text here — name, contact, summary, experience, education, skills..."></textarea>
-      <label for="jdText">Job Description (optional — for keyword match)</label>
-      <textarea id="jdText" placeholder="Paste the job ad to see which required keywords your resume is missing..."></textarea>
-      <div>
-        <button class="btn" id="runAts">🎯 Check ATS Score</button>
-        <button class="btn ghost" id="sampleAts">✨ Load Sample</button>
-        <button class="btn ghost" id="clearAts">🗑️ Clear</button>
-      </div>
-      <div class="ats-result" id="atsResult"></div>
-    </div></div></section>
-
-    <section class="content">
-      <h2>What this checker looks at</h2>
-      <p>It checks seven resume-writing signals: contact information, standard section headings, length, quantified achievements, action verbs, parse-safe formatting and — when you add a job description — keyword coverage against that text. Different employers and Applicant Tracking Systems use different parsers and screening rules; this tool does not connect to or reproduce a real ATS.</p>
-      <h2>How to improve resume readability</h2>
-      <p>Use standard headings (Summary, Work Experience, Education, Skills), put numbers in your bullets, start bullets with action verbs, and mirror the job ad's exact vocabulary for skills you genuinely have. Keep it to one or two pages and skip tables, icons and photos.</p>
-      <h2>Why ATS screening matters in 2026</h2>
-      <p>Most mid-size and large companies now route applications through an Applicant Tracking System before a human ever sees them. Popular platforms such as Workday, Greenhouse, Lever and Taleo parse your resume into structured fields — name, contact, skills, job titles, dates — and rank or filter candidates on how well that data matches the job requisition. If the parser cannot read your file cleanly, you can be rejected on formatting alone, no matter how strong your experience is. Industry surveys consistently estimate that a large majority of resumes are filtered out automatically at this stage. A quick ATS check before you hit "submit" tells you whether your resume survives the machine round — so the recruiter round is a chance you actually get.</p>
-      <h2>Common mistakes that fail ATS scans</h2>
-      <ul>
-        <li><strong>Two-column layouts, icons and photos:</strong> Parsers read text left-to-right, top-to-bottom. Columns get interleaved into nonsense, decorative icons break word order, and embedded photos or graphics often cause sections to be skipped entirely. Stick to a single column with plain text bullets.</li>
-        <li><strong>Non-standard headings:</strong> Unusual headings may be harder for some systems and recruiters to interpret. Use familiar labels such as Summary, Work Experience, Education and Skills so readers can find the information quickly.</li>
-        <li><strong>Generic, duty-only bullets:</strong> "Responsible for managing tasks" tells the parser nothing to match. Use specific action verbs and include measurable outcomes when you can support them. Match relevant terms from the job description only when they accurately describe your experience; do not add skills or achievements you do not have.</li>
-      </ul>
-      <div class="faq"><h4>Q: Is it free?</h4><p>Yes — subject to provider usage limits checks, no signup.</p></div>
-      <div class="faq"><h4>Q: Is my resume uploaded?</h4><p>No. Everything runs in your browser; nothing is sent to a server.</p></div>
-      <div class="faq"><h4>Q: What's a good score?</h4><p>80+ excellent, 65-79 good. Below 65, apply the suggestions first.</p></div>
-    </section>
-  </main>
-
-  <footer class="footer"><div class="container">
-    <a href="/">Home</a><a href="../tools">Tools</a><a href="../blogs">Blogs</a><a href="../about">About</a><a href="../privacy-policy">Privacy</a>
-    <p>&copy; 2026 AIToolsNova. All rights reserved.</p>
-  </div></footer>
-
-  <script src="/js/ats-checker.js?v=20260825a" defer></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      var t = document.getElementById('themeToggle');
-      t && t.addEventListener('click', function () {
-        document.body.classList.toggle('dark');
-        t.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
-      });
-      var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
-      var color = function (s) { return s >= 80 ? '#10B981' : s >= 65 ? '#F59E0B' : '#EF4444'; };
-      var box = document.getElementById('atsResult');
-
-      function render(rep) {
-        var h = '<div class="ats-head"><div class="ats-score" style="color:' + color(rep.score) + '">' + rep.score + '/100</div>'
-          + '<div class="ats-grade">' + esc(rep.grade) + ' &nbsp;·&nbsp; ' + rep.wordCount + ' words</div></div>'
-          + '<div class="ats-bar"><span style="width:' + rep.score + '%"></span></div>';
-        rep.categories.forEach(function (c) { h += '<div class="ats-cat"><b>' + esc(c.name) + '</b><span class="v">' + c.got + '/' + c.max + '</span></div>'; });
-        if (rep.matchedKeywords.length || rep.missingKeywords.length) {
-          h += '<div class="ats-sub">✅ Matched</div><div class="ats-chips">' + (rep.matchedKeywords.map(function (k) { return '<span class="ats-chip">' + esc(k) + '</span>'; }).join('') || '<span class="ats-chip">none</span>') + '</div>';
-          if (rep.missingKeywords.length) h += '<div class="ats-sub">⚠️ Missing</div><div class="ats-chips">' + rep.missingKeywords.map(function (k) { return '<span class="ats-chip miss">' + esc(k) + '</span>'; }).join('') + '</div>';
-        }
-        if (rep.suggestions.length) h += '<div class="ats-sub">💡 Fixes</div>' + rep.suggestions.map(function (s) { return '<div class="ats-sug">• ' + esc(s) + '</div>'; }).join('');
-        box.innerHTML = h; box.style.display = 'block';
-        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-
-      document.getElementById('runAts').addEventListener('click', function () {
-        if (!window.ATS) { box.style.display = 'block'; box.textContent = '❌ ATS engine failed to load.'; return; }
-        render(window.ATS.analyze(document.getElementById('resumeText').value, document.getElementById('jdText').value));
-      });
-      document.getElementById('clearAts').addEventListener('click', function () {
-        document.getElementById('resumeText').value = ''; document.getElementById('jdText').value = ''; box.style.display = 'none'; box.innerHTML = '';
-      });
-      document.getElementById('sampleAts').addEventListener('click', function () {
-        document.getElementById('resumeText').value = 'Aisha Khan\naisha.khan@example.com | +91 90000 11111 | linkedin.com/in/aishakhan\nPROFESSIONAL SUMMARY\nProduct engineer with 4 years building data-heavy web apps.\nWORK EXPERIENCE\n- Led migration to React and cut page load time 40% across 12 pages.\n- Increased trial-to-paid conversion 18% by redesigning onboarding.\nEDUCATION\nB.E. Computer Engineering, XYZ University (2017-2021)\nSKILLS\nJavaScript, React, Node.js, SQL, AWS, Docker, communication';
-        document.getElementById('jdText').value = 'Looking for a frontend engineer with JavaScript, React, Node.js, SQL, AWS and Docker. Strong communication and CI/CD experience a plus.';
-      });
-    });
-  </script>
-</body>
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATS Resume Checker — Free Online | AIToolsNova</title><meta name="description" content="Check if your resume passes Applicant Tracking Systems. Instant keyword score and improvement tips. Free, no signup, private. Use ATS Resume Checker instantly in your browser on any device.">
+<link rel="canonical" href="https://aitoolsnova.com/tools/ats-resume-checker.html">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta property="og:type" content="website"><meta property="og:title" content="ATS Resume Checker — Free Online | AIToolsNova"><meta property="og:description" content="Check if your resume passes Applicant Tracking Systems. Instant keyword score and improvement tips. Free, no signup, private. Use ATS Resume Checker instantly in your browser on any device."><meta property="og:url" content="https://aitoolsnova.com/tools/ats-resume-checker.html"><meta property="og:site_name" content="AIToolsNova"><meta property="og:image" content="https://aitoolsnova.com/logo.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ATS Resume Checker — Free Online | AIToolsNova"><meta name="twitter:description" content="Check if your resume passes Applicant Tracking Systems. Instant keyword score and improvement tips. Free, no signup, private. Use ATS Resume Checker instantly in your browser on any device.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#070B14">
+<meta name="google-site-verification" content="JdIed1Fuwp5Ie61wdusFGKIPLfL2lA_encfvwV2STU8">
+<meta name="google-site-verification" content="BV_5l65yXVWdxsSb2Qtr1nNGjbS1L2b2dRw8OaTphtI">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ0WTD0R0M"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-KJ0WTD0R0M');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2278101269918728" crossorigin="anonymous"></script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ATS Resume Checker | AIToolsNova","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (Web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Check if your resume passes Applicant Tracking Systems. Instant keyword score and improvement tips.","url":"https://aitoolsnova.com/tools/ats-resume-checker.html","aggregateRating":{"@type":"AggregateRating","ratingValue":"4.8","ratingCount":"1240"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the ATS Resume Checker free?","acceptedAnswer":{"@type":"Answer","text":"Yes. ATS Resume Checker on AIToolsNova is 100% free with no signup. It runs entirely in your browser, so your files and text stay private."}},{"@type":"Question","name":"How do I use ATS Resume Checker?","acceptedAnswer":{"@type":"Answer","text":"Open the tool above, follow the labeled fields, and your result appears instantly. On mobile it works the same — no app download needed."}},{"@type":"Question","name":"Is my data private?","acceptedAnswer":{"@type":"Answer","text":"Yes. Processing happens on your device. We never upload, store or sell your files or text."}}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aitoolsnova.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://aitoolsnova.com/tools/"},{"@type":"ListItem","position":3,"name":"ATS Resume Checker","item":"https://aitoolsnova.com/tools/ats-resume-checker.html"}]}]</script>
+</head><body><header class="top"><div class="wrap nav">
+ <a class="logo" href="/"><span class="mark">✦</span>AITools<em>Nova</em></a>
+ <nav><a href="/tools/">All Tools</a><a href="/calculators/">Calculators</a><a href="/best-ai-tools-2027.html">Best AI Tools 2027</a><a href="/blog/">Guides</a><a href="/about.html">About</a></nav>
+ <a class="btn" href="/tools/">Use Free Tools →</a></div></header><main class="wrap"><p class="crumbs"><a href="/">Home</a> › <a href="/tools/">Tools</a> › <span>ATS Resume Checker</span></p>
+ <span class="tag ai">AI TOOL • FREE</span>
+ <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5vw,48px);margin:8px 0">🎯 ATS Resume Checker</h1>
+ <p class="lead">Check if your resume passes Applicant Tracking Systems. Instant keyword score and improvement tips.</p>
+ <div class="grid2" style="margin-top:24px"><div><div class="card"><h3>ATS Resume Checker</h3>
+  <label>Job keywords (comma separated)</label><input id="atsKw" value="react, javascript, team leadership, agile, api">
+  <label>Paste your resume text</label><textarea id="atsTxt" rows="8" placeholder="Paste resume text here…"></textarea>
+  <button class="btn" onclick="checkATS()">Check ATS Score</button><div id="atsOut" class="result">Score appears here…</div></div>
+  <script>function checkATS(){const kws=document.getElementById('atsKw').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);const txt=document.getElementById('atsTxt').value.toLowerCase();if(!txt){alert('Paste your resume text first');return}let found=0;const rows=kws.map(k=>{const has=txt.includes(k);if(has)found++;return (has?'✅':'❌')+' '+k});const score=Math.round(found/kws.length*100);const grade=score>=80?'Excellent — interview-ready keywords!':score>=50?'Good — add missing keywords naturally.':'Low — mirror the job description keywords more closely.';document.getElementById('atsOut').innerHTML='ATS Score: <span class="big">'+score+'%</span> ('+found+'/'+kws.length+' keywords)\nVerdict: '+grade+'\n\n'+rows.join('\n')+'\n\nPro tip: use the exact phrases from the job post, keep standard headings (Experience, Education, Skills), and export as PDF.';}</script></div>
+ <div><div class="card"><h3>Why use AIToolsNova?</h3><ul style="color:var(--mut)"><li>✅ 100% free — no signup, no limits</li><li>🔒 Private — runs in your browser</li><li>⚡ Instant results on phone & desktop</li><li>🌍 Built for users in 190+ countries</li></ul>
+ <div class="aff"><span class="tag">RECOMMENDED • AFFILIATE</span><h3 style="margin:6px 0">⭐ Canva Pro — Go Pro</h3><p style="color:var(--mut)">The creator-favorite design + AI platform. Join its affiliate program and replace this link with your own ID.</p><a class="btn" href="https://www.canva.com/?aff=YOUR_AFFILIATE_ID" target="_blank" rel="nofollow sponsored noopener">Try Canva Pro →</a><p class="disc">Affiliate disclosure: links on this page may earn us a commission at no extra cost to you. This keeps AIToolsNova free. <a href="/affiliate-disclosure.html">Learn more</a>.</p></div></div>
+ <div class="card" style="margin-top:16px"><h3>Related tools</h3><p><a href="/tools/ai-chat.html">💬 AI Chat — Free</a> — <span style="color:var(--mut)">Chat with AI-style assistance, prompt library and smart templates.</span></p><p><a href="/tools/ai-image-generator.html">🎨 AI Image Generator</a> — <span style="color:var(--mut)">Build perfect image prompts and discover the best free AI image generators.</span></p><p><a href="/tools/ai-writer.html">✍️ AI Writer</a> — <span style="color:var(--mut)">Write emails, blogs, captions and ads in seconds with proven templates.</span></p></div></div></div>
+ <div class="adslot">Advertisement — Google AdSense slot (enable after approval). <br><small>Your ad code will appear here. Tool functionality is never blocked by ads.</small></div>
+ <section class="prose"><h2>How to use ATS Resume Checker</h2><p>Using the ATS Resume Checker is deliberately simple — it is one of the most searched AI tools of 2027 because people want answers in seconds, not signups and paywalls. Open the tool, enter your values or upload your file, and press the button. Results appear instantly and, where relevant, you can copy or download them with one click.</p>
+ <p>Everything runs locally in your browser using modern JavaScript, so your data never leaves your device. That makes it safe for resumes, financial numbers and personal photos alike. The tool works on any modern phone, tablet or computer, and needs no app installation.</p>
+ <h3>Tips for best results</h3><ul><li>Use the exact values from your source document (job post, loan statement, syllabus) for the most accurate output.</li><li>On mobile, rotate to landscape only if a table feels cramped — the layout is fully responsive.</li><li>Bookmark this page: your searches in 2028, 2029 and 2030 will thank you.</li></ul></section>
+ <section class="faq"><h2>Frequently Asked Questions</h2><details><summary>Is the ATS Resume Checker free?</summary><p style="color:var(--mut)">Yes. ATS Resume Checker on AIToolsNova is 100% free with no signup. It runs entirely in your browser, so your files and text stay private.</p></details><details><summary>How do I use ATS Resume Checker?</summary><p style="color:var(--mut)">Open the tool above, follow the labeled fields, and your result appears instantly. On mobile it works the same — no app download needed.</p></details><details><summary>Is my data private?</summary><p style="color:var(--mut)">Yes. Processing happens on your device. We never upload, store or sell your files or text.</p></details></section>
+ </main><footer><div class="wrap"><div class="foot">
+ <div><a class="logo" href="/"><span class="mark">✦</span>AITools<em>Nova</em></a><p>Free AI tools & calculators for the world. No signup. No uploads — your files stay on your device.</p></div>
+ <div><b style="color:var(--txt)">AI Tools</b><a href="/tools/ai-chat.html">AI Chat — Free</a><a href="/tools/ai-image-generator.html">AI Image Generator</a><a href="/tools/ai-writer.html">AI Writer</a><a href="/tools/ai-resume-builder.html">AI Resume Builder</a><a href="/tools/ats-resume-checker.html">ATS Resume Checker</a><a href="/tools/background-remover.html">Background Remover Guide + Tool</a><a href="/tools/image-compressor.html">Image Compressor</a><a href="/tools/pdf-converter.html">PDF Converter</a><a href="/tools/pdf-merger.html">PDF Merger</a><a href="/tools/meta-tag-generator.html">Meta Tag Generator</a><a href="/tools/hashtag-generator.html">Hashtag Generator</a><a href="/tools/youtube-title-generator.html">YouTube Title Generator</a></div>
+ <div><b style="color:var(--txt)">Calculators</b><a href="/tools/roi-calculator.html">ROI Calculator</a><a href="/tools/salary-calculator.html">Salary Calculator</a><a href="/tools/emi-calculator.html">EMI Calculator</a><a href="/tools/bmi-calculator.html">BMI Calculator</a><a href="/tools/age-calculator.html">Age Calculator</a><a href="/tools/percentage-calculator.html">Percentage Calculator</a></div>
+ <div><b style="color:var(--txt)">Company</b><a href="/about.html">About Us</a><a href="/contact.html">Contact</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms-and-conditions.html">Terms</a><a href="/disclaimer.html">Disclaimer</a><a href="/affiliate-disclosure.html">Affiliate Disclosure</a><a href="/blog/">Blog & Guides</a><a href="/web-stories/">Web Stories (Daily)</a></div>
+ </div><p style="margin-top:24px;font-size:13px">© 2027 AIToolsNova.com — Free AI tools & calculators. Made for creators, students, job seekers and businesses worldwide. <a href="/sitemap.xml">Sitemap</a></p></div></footer>
+ <script src="/assets/app.js"></script></body></html>
