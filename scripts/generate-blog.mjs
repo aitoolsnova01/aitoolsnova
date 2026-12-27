@@ -1030,6 +1030,8 @@ function buildHtml(topic, content, todayISO, todayHuman, heroLocal = null, secti
     <meta name="keywords" content="${esc(content.meta_keywords)}">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="${canonicalUrl}">
+    <link rel="alternate" hreflang="en" href="${canonicalUrl}">
+    <link rel="alternate" hreflang="x-default" href="${canonicalUrl}">
 
     <!-- Open Graph -->
     <meta property="og:title" content="${esc(topic.title)} | AIToolsNova">
