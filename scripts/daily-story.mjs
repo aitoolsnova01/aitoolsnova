@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HIST = path.join(ROOT,'scripts','story-history.json');
 const DATA = path.join(ROOT,'scripts','story-data.json');
-const dry = process.argv.includes('--dry-run');
+const dry = process.argv.includes('--dry-run') || process.argv.includes('--dry');
 const DOMAIN = 'https://aitoolsnova.com';
 
 const STORIES = [
@@ -83,6 +83,7 @@ if(dry){ console.log('DRY RUN story:',s.slug,'slides:',s.slides.length); prompts
 
 const entry = { slug:s.slug, title:s.title, desc:s.desc, date:today, tool:s.tool, toolName:s.toolName, slides:s.slides,
   images: load(path.join(ROOT,'scripts','story-images.json'),{})[s.slug] || [] };
+if (data.some(x=>x.slug===entry.slug)) { console.log('Story already queued, skipping:', entry.slug); process.exit(0); }
 data.push(entry);
 fs.writeFileSync(DATA, JSON.stringify(data,null,2));
 history.published.push({slug:s.slug,title:s.title,date:today});

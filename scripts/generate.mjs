@@ -17,62 +17,67 @@ fs.mkdirSync(path.join(OUT, 'calculators'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 
 const css = `
-:root{--bg:#070B14;--bg2:#0B1220;--card:#0E1626;--line:#1E2A44;--txt:#E8EEF9;--mut:#93A4C3;--cyan:#22D3EE;--lime:#A3E635;--vio:#8B7CFF;--radius:18px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65}
-a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+:root{--bg:#F6F8FC;--bg2:#EEF2F9;--card:#FFFFFF;--line:#D9E1EF;--txt:#0F1B2E;--mut:#52627A;--cyan:#0EA5C6;--lime:#65A30D;--vio:#6D5DF6;--radius:18px;--shadow:0 10px 30px rgba(15,27,46,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65;font-size:17px}
+a{color:#0284C7;text-decoration:none}a:hover{text-decoration:underline}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header.top{position:sticky;top:0;z-index:50;background:rgba(7,11,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;gap:18px;padding:14px 0;flex-wrap:wrap}
+header.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(15,27,46,.06)}
+.nav{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk",Inter,sans-serif;font-weight:800;font-size:22px;color:var(--txt)}
-.logo:hover{text-decoration:none}.logo .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--vio));display:grid;place-items:center;color:#04121A;font-size:20px}
-.logo em{font-style:normal;color:var(--cyan)}
-.nav nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}.nav nav a{color:var(--mut);font-weight:600;font-size:15px}.nav nav a:hover{color:var(--txt);text-decoration:none}
-.btn{display:inline-block;background:var(--cyan);color:#03202B!important;font-weight:800;padding:12px 20px;border-radius:999px;border:0;cursor:pointer;font-size:15px}
-.btn:hover{text-decoration:none;filter:brightness(1.1)}.btn.ghost{background:transparent;color:var(--txt)!important;border:1px solid var(--line)}
-.hero{padding:64px 0 40px;background:radial-gradient(900px 420px at 80% -10%,rgba(34,211,238,.18),transparent 60%),radial-gradient(700px 380px at 10% 0%,rgba(139,124,255,.14),transparent 60%)}
-.hero h1{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(36px,6vw,64px);line-height:1.05;margin:14px 0}
-.hero h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--vio),var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{color:var(--mut);font-size:19px;max-width:720px}
+.logo:hover{text-decoration:none}.logo .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--vio));display:grid;place-items:center;color:#fff;font-size:20px}
+.logo em{font-style:normal;color:#0284C7}
+.nav nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}.nav nav a{color:var(--mut);font-weight:700;font-size:15px}.nav nav a:hover{color:var(--txt);text-decoration:none}
+.btn{display:inline-block;background:#0284C7;color:#fff!important;font-weight:700;padding:11px 18px;border-radius:10px;border:0;cursor:pointer;font-size:15px;line-height:1.3}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}.btn.ghost{background:#fff;color:#0F1B2E!important;border:1.5px solid var(--line)}
+.btn.support{background:#fff;color:#0F1B2E!important;border:1.5px solid var(--line)}.btn.support:hover{border-color:#0284C7;color:#0284C7!important;text-decoration:none}
+.hero{padding:48px 0 8px;background:#fff;border-bottom:1px solid var(--line)}
+.hero h1{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(34px,5.4vw,58px);line-height:1.08;margin:14px 0}
+.hero h1 .grad{background:linear-gradient(90deg,#0284C7,#6D5DF6,#65A30D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#334155;font-size:19px;max-width:760px}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.pill{border:1px solid var(--line);background:var(--bg2);color:var(--mut);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
-.pill.hot{color:var(--lime);border-color:#3A4A22}
+.pill{border:1px solid var(--line);background:#fff;color:#334155;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 1px 4px rgba(15,27,46,.05)}
+.pill.hot{color:#3F6212;border-color:#A3E635;background:#F7FEE7}
 .grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 1px 3px rgba(15,27,46,.05)}
 .card h3{margin-top:0;font-family:"Space Grotesk",sans-serif}
 .bento{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:28px 0}
-.toolcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:block;color:var(--txt);transition:.2s}
-.toolcard:hover{text-decoration:none;transform:translateY(-3px);border-color:var(--cyan)}
-.toolcard .ic{font-size:30px}.toolcard h3{margin:10px 0 6px;font-size:18px;font-family:"Space Grotesk",sans-serif}.toolcard p{color:var(--mut);margin:0;font-size:14.5px}
-.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:999px;background:rgba(34,211,238,.14);color:var(--cyan);margin-bottom:8px}
-.tag.calc{background:rgba(163,230,53,.14);color:var(--lime)}.tag.ai{background:rgba(139,124,255,.16);color:#B7AEFF}
-label{display:block;font-weight:700;margin:14px 0 6px;font-size:14px;color:var(--mut)}
-input,select,textarea{width:100%;background:#0A1120;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.toolcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:block;color:var(--txt);transition:.2s;box-shadow:0 1px 3px rgba(15,27,46,.05)}
+.toolcard:hover{text-decoration:none;transform:translateY(-3px);border-color:#0284C7}
+.toolcard .ic{width:48px;height:48px;border-radius:12px;background:#EFF6FF;display:grid;place-items:center;font-size:24px;margin:10px 0 4px}.toolcard h3{margin:10px 0 6px;font-size:18px;font-family:"Space Grotesk",sans-serif}.toolcard p{color:var(--mut);margin:0;font-size:14.5px}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:999px;background:#E0F2FE;color:#0369A1;margin-bottom:8px}
+.tag.calc{background:#ECFCCB;color:#3F6212}.tag.ai{background:#EDE9FE;color:#5B21B6}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:14px;color:#334155}
+input,select,textarea{width:100%;background:#fff;border:1.5px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #0284C7;outline-offset:1px;border-color:#0284C7}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.row{grid-template-columns:1fr}}
-.result{background:#04121C;border:1px dashed #155E75;border-radius:14px;padding:16px;margin-top:18px;font-family:"JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word}
-.big{font-size:32px;font-weight:800;color:var(--cyan)}
+.result{background:#EFF6FF;border:1.5px dashed #7DD3FC;border-radius:14px;padding:16px;margin-top:18px;font-family:"JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;color:#0F1B2E}
+.big{font-size:30px;font-weight:800;color:#0369A1}
 section{padding:36px 0}h2{font-family:"Space Grotesk",sans-serif;font-size:clamp(26px,4vw,38px);margin:0 0 12px}
 .sub{color:var(--mut);max-width:760px}
-.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:10px 0}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:10px 0;box-shadow:var(--shadow)}
 .faq summary{font-weight:800;cursor:pointer}
 table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid var(--line);padding:11px 12px;text-align:left}th{background:var(--bg2)}
-.aff{background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(139,124,255,.10));border:1px solid #1D4A5F;border-radius:var(--radius);padding:20px;margin:22px 0}
+.aff{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 1px 3px rgba(15,27,46,.05)}.aff h3{font-size:17px}
 .aff .disc{font-size:12.5px;color:var(--mut)}
-.adslot{border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mut);margin:22px 0;background:var(--bg2)}
-footer{border-top:1px solid var(--line);margin-top:40px;padding:36px 0 50px;color:var(--mut)}
+.adslot{border:1.5px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mut);margin:22px 0;background:#fff}
+.supportbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:28px 0 0;box-shadow:0 1px 3px rgba(15,27,46,.05)}.supportbar strong{display:block;font-size:16px;color:var(--txt)}.supportbar span{color:var(--mut);font-size:14px}
+footer{margin-top:36px;padding:44px 0 34px;color:#94A3B8;background:#0B1526}footer .logo{color:#fff}footer .logo em{color:#38BDF8}.footh{color:#fff;display:block;margin-bottom:10px;font-size:15px}
 .foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
-.foot a{color:var(--mut);display:block;margin:6px 0}.foot a:hover{color:var(--txt)}
+.foot a{color:#94A3B8;display:block;margin:6px 0;font-size:14.5px}.foot a:hover{color:#fff;text-decoration:none}
 .crumbs{color:var(--mut);font-size:14px;margin:18px 0 0}
-.prose p,.prose li{color:#C7D2E8}.prose h3{color:var(--txt)}
-.badge-free{background:var(--lime);color:#16260A;font-weight:900;padding:3px 9px;border-radius:999px;font-size:12px}
+.prose p,.prose li{color:#24344D}.prose h3{color:var(--txt)}
+.badge-free{background:var(--lime);color:#fff;font-weight:900;padding:3px 9px;border-radius:999px;font-size:12px}
 .mono{font-family:"JetBrains Mono",monospace}
 .statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
-.stat b{display:block;font-size:26px;color:var(--cyan);font-family:"Space Grotesk",sans-serif}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:26px;color:#0284C7;font-family:"Space Grotesk",sans-serif}
 .searchbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.searchbar input{flex:1;min-width:220px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{border:1px solid var(--line);background:var(--bg2);color:var(--mut);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:700}
-.chip.active{background:var(--cyan);color:#03202B;border-color:var(--cyan)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{border:1.5px solid var(--line);background:#fff;color:#334155;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+.chip.active{background:#0284C7;color:#fff;border-color:#0284C7}
+.currency-note{font-size:13px;color:var(--mut);margin-top:8px}
+.bloghero{margin:18px 0 22px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#EEF2F9}.bloghero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.blogthumb{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:12px;background:#EEF2F9}img{max-width:100%}
+.cleanlist{margin:0;padding-left:18px;color:var(--mut)}.cleanlist li{margin:7px 0}.related p{margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.related p:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
 `;
 
 const TOOLS = [
@@ -104,6 +109,7 @@ const AFF = {
  'youtube-title-generator':{name:'vidIQ',why:'Grow your YouTube channel faster with AI insights and SEO scores.',url:'https://vidiq.com/?aff=YOUR_AFFILIATE_ID'},
  'ai-chat':{name:'Copy.ai',why:'AI chat, workflows and writers for teams. Popular 2027 affiliate pick with recurring commissions.',url:'https://www.copy.ai/?via=YOUR_AFFILIATE_ID'},
 };
+const AMAZON_TAG='aitoolsnova-21'; const FLIPKART_AFFID='aitoolsnova';
 const DEFAULT_AFF = {name:'Canva Pro',why:'The creator-favorite design + AI platform. Join its affiliate program and replace this link with your own ID.',url:'https://www.canva.com/?aff=YOUR_AFFILIATE_ID'};
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
@@ -115,12 +121,18 @@ function head({title,desc,path:p,schema=''}){
  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="en" href="${url}">
+<link rel="alternate" hreflang="x-default" href="${DOMAIN}/">
+<meta name="keywords" content="free AI tools, online calculators, AI chat, EMI calculator, ROI calculator, salary calculator, BMI calculator, resume builder, PDF tools">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="AIToolsNova"><meta property="og:image" content="${DOMAIN}/logo.png">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="AIToolsNova"><meta property="og:image" content="${DOMAIN}/logo.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#070B14">
+<meta name="theme-color" content="#F6F8FC">
+<meta name="author" content="AIToolsNova">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:image" content="${DOMAIN}/logo.png">
 <meta name="google-site-verification" content="JdIed1Fuwp5Ie61wdusFGKIPLfL2lA_encfvwV2STU8">
 <meta name="google-site-verification" content="BV_5l65yXVWdxsSb2Qtr1nNGjbS1L2b2dRw8OaTphtI">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KJ0WTD0R0M"></script>
@@ -134,18 +146,18 @@ ${schema?`<script type="application/ld+json">${schema}</script>`:''}
 function header(active=''){
  return `<header class="top"><div class="wrap nav">
  <a class="logo" href="/"><span class="mark">✦</span>AITools<em>Nova</em></a>
- <nav><a href="/tools/">All Tools</a><a href="/calculators/">Calculators</a><a href="/best-ai-tools-2027.html">Best AI Tools 2027</a><a href="/blog/">Guides</a><a href="/about.html">About</a></nav>
- <a class="btn" href="/tools/">Use Free Tools →</a></div></header>`;
+ <nav><a href="/tools/">All Tools</a><a href="/calculators/">Calculators</a><a href="/web-stories/">Web Stories</a><a href="/blog/">Guides</a><a href="/about.html">About</a></nav>
+ <a class="btn" href="/tools/">Free Tools</a></div></header>`;
 }
 function footer(){
  const ai = TOOLS.filter(t=>t.tag==='ai').map(t=>`<a href="/tools/${t.slug}.html">${esc(t.name)}</a>`).join('');
  const calc = TOOLS.filter(t=>t.tag==='calc').map(t=>`<a href="/tools/${t.slug}.html">${esc(t.name)}</a>`).join('');
- return `<footer><div class="wrap"><div class="foot">
+ return `<div class="wrap"><div class="supportbar" id="donate"><div><strong>Support AIToolsNova</strong><span>All tools stay free with no signup. Optional donations via PayPal help cover server costs.</span></div><a class="btn support" href="https://paypal.me/mohd0787" target="_blank" rel="noopener">Donate via PayPal</a></div></div><footer><div class="wrap"><div class="foot">
  <div><a class="logo" href="/"><span class="mark">✦</span>AITools<em>Nova</em></a><p>Free AI tools & calculators for the world. No signup. No uploads — your files stay on your device.</p></div>
- <div><b style="color:var(--txt)">AI Tools</b>${ai}</div>
- <div><b style="color:var(--txt)">Calculators</b>${calc}</div>
- <div><b style="color:var(--txt)">Company</b><a href="/about.html">About Us</a><a href="/contact.html">Contact</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms-and-conditions.html">Terms</a><a href="/disclaimer.html">Disclaimer</a><a href="/affiliate-disclosure.html">Affiliate Disclosure</a><a href="/blog/">Blog & Guides</a><a href="/web-stories/">Web Stories (Daily)</a></div>
- </div><p style="margin-top:24px;font-size:13px">© ${YEAR} AIToolsNova.com — Free AI tools & calculators. Made for creators, students, job seekers and businesses worldwide. <a href="/sitemap.xml">Sitemap</a></p></div></footer>
+ <div><span class="footh">AI Tools</span>${ai}</div>
+ <div><span class="footh">Calculators</span>${calc}</div>
+ <div><span class="footh">Company</span><a href="/about.html">About Us</a><a href="/contact.html">Contact</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms-and-conditions.html">Terms</a><a href="/disclaimer.html">Disclaimer</a><a href="/affiliate-disclosure.html">Affiliate Disclosure</a><a href="/blog/">Blog & Guides</a><a href="/web-stories/">Web Stories (Daily)</a><a href="https://paypal.me/mohd0787" target="_blank" rel="noopener">Donate via PayPal</a></div>
+ </div><p style="margin-top:24px;font-size:13px">© AIToolsNova.com — Free AI tools & calculators. Made for creators, students, job seekers and businesses worldwide. <a href="/sitemap.xml">Sitemap</a></p></div></footer>
  <script src="/assets/app.js"></script></body></html>`;
 }
 function crumbs(items){
@@ -153,9 +165,12 @@ function crumbs(items){
 }
 function affBox(tool){
  const a = AFF[tool.slug]||DEFAULT_AFF;
- return `<div class="aff"><span class="tag">RECOMMENDED • AFFILIATE</span><h3 style="margin:6px 0">⭐ ${esc(a.name)} — Go Pro</h3><p style="color:var(--mut)">${esc(a.why)}</p><a class="btn" href="${a.url}" target="_blank" rel="nofollow sponsored noopener">Try ${esc(a.name)} →</a><p class="disc">Affiliate disclosure: links on this page may earn us a commission at no extra cost to you. This keeps AIToolsNova free. <a href="/affiliate-disclosure.html">Learn more</a>.</p></div>`;
+ return `<div class="aff"><span class="tag">RECOMMENDED</span><h3 style="margin:6px 0">${esc(a.name)} — Go Pro</h3><p style="color:var(--mut);font-size:14.5px">${esc(a.why)}</p><a class="btn" href="${a.url}" target="_blank" rel="nofollow sponsored noopener">Try ${esc(a.name)}</a><p class="disc">Affiliate link — we may earn a commission at no extra cost to you. <a href="/affiliate-disclosure.html">Disclosure</a></p></div>`;
 }
-function adSlot(){ return `<div class="adslot">Advertisement — Google AdSense slot (enable after approval). <br><small>Your ad code will appear here. Tool functionality is never blocked by ads.</small></div>`; }
+function shopBox(title){
+ return `<section class="wrap"><div class="aff" style="margin:8px 0 0"><span class="tag">SHOP</span><h3 style="margin:6px 0">${esc(title)}</h3><p style="color:var(--mut);font-size:15px">Compare prices on Amazon India and Flipkart. Purchases through these links may earn us a small commission at no extra cost to you — it helps keep AIToolsNova free.</p><p style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px"><a class="btn" href="https://www.amazon.in/s?k=${encodeURIComponent(title)}&tag=${AMAZON_TAG}" target="_blank" rel="nofollow sponsored noopener">Buy on Amazon India</a><a class="btn support" href="https://www.flipkart.com/search?q=${encodeURIComponent(title)}&affid=${FLIPKART_AFFID}" target="_blank" rel="nofollow sponsored noopener">Buy on Flipkart</a></p><p class="disc">Affiliate links. <a href="/affiliate-disclosure.html">Disclosure</a></p></div></section>`;
+}
+function adSlot(){ return ''; }
 function faqSchema(faqs){
  return JSON.stringify({"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(f=>({"@type":"Question","name":f[0],"acceptedAnswer":{"@type":"Answer","text":f[1]}}))});
 }
@@ -175,19 +190,19 @@ function toolBody(t){
   <label>Holding period (years)</label><input id="roiYrs" type="number" value="2" min="0.1" step="0.1">
   <button class="btn" onclick="calcROI()">Calculate ROI</button>
   <div id="roiOut" class="result">Your result will appear here…</div></div>
-  <script>function calcROI(){const i=+document.getElementById('roiInv').value||0,f=+document.getElementById('roiFin').value||0,y=+document.getElementById('roiYrs').value||1;const gain=f-i;const roi=i?gain/i*100:0;const ann=y>0?((Math.pow(f/i,1/y)-1)*100):0;document.getElementById('roiOut').innerHTML='Net profit: <span class="big">$'+gain.toLocaleString(undefined,{maximumFractionDigits:2})+'</span>\\nROI: '+roi.toFixed(2)+'%\\nAnnualized return: '+ann.toFixed(2)+'% per year\\nMultiple: '+(i?(f/i).toFixed(2)+'x':'—');}</script>`;
+  <script>window.__INR=88.5;fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates&&j.rates.INR)window.__INR=j.rates.INR}).catch(()=>{});function fmtMoney(v){return '$'+v.toLocaleString(undefined,{maximumFractionDigits:2})+' (≈ ₹'+Math.round(v*window.__INR).toLocaleString('en-IN')+')'}function fxNote(){return 'Note: $ = USD, ₹ = INR at live rate 1 USD = ₹'+window.__INR+'. Enter amounts in USD; ₹ equivalent updates automatically.'}function calcROI(){const i=+document.getElementById('roiInv').value||0,f=+document.getElementById('roiFin').value||0,y=+document.getElementById('roiYrs').value||1;const gain=f-i;const roi=i?gain/i*100:0;const ann=y>0?((Math.pow(f/i,1/y)-1)*100):0;document.getElementById('roiOut').innerHTML='Net profit: <span class=big>'+fmtMoney(gain)+'</span>\nROI: '+roi.toFixed(2)+'%\nAnnualized return: '+ann.toFixed(2)+'% per year\nMultiple: '+(i?(f/i).toFixed(2)+'x':'—')+'\n\n'+fxNote();}</script>`;
  case 'salary-calculator': return `<div class="card"><h3>Salary Calculator</h3>
   <label>Amount</label><input id="salAmt" type="number" value="60000">
   <label>Convert from</label><select id="salFrom"><option value="annual">Annual</option><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="hourly">Hourly</option></select>
   <label>Hours per week (for hourly)</label><input id="salHrs" type="number" value="40">
   <button class="btn" onclick="calcSal()">Convert Salary</button><div id="salOut" class="result">Result…</div></div>
-  <script>function calcSal(){const a=+document.getElementById('salAmt').value||0,from=document.getElementById('salFrom').value,h=+document.getElementById('salHrs').value||40;let ann=from==='annual'?a:from==='monthly'?a*12:from==='weekly'?a*52:a*h*52;document.getElementById('salOut').innerHTML='Annual: <span class="big">$'+ann.toLocaleString(undefined,{maximumFractionDigits:0})+'</span>\\nMonthly: $'+(ann/12).toLocaleString(undefined,{maximumFractionDigits:2})+'\\nWeekly: $'+(ann/52).toLocaleString(undefined,{maximumFractionDigits:2})+'\\nHourly (40h/wk): $'+(ann/2080).toLocaleString(undefined,{maximumFractionDigits:2})+'\\nDaily (260 days): $'+(ann/260).toLocaleString(undefined,{maximumFractionDigits:2});}</script>`;
+  <script>function calcSal(){const a=+document.getElementById('salAmt').value||0,from=document.getElementById('salFrom').value,h=+document.getElementById('salHrs').value||40;let ann=from==='annual'?a:from==='monthly'?a*12:from==='weekly'?a*52:a*h*52;document.getElementById('salOut').innerHTML='Annual: <span class=big>'+fmtMoney(ann)+'</span>\nMonthly: '+fmtMoney(ann/12)+'\nWeekly: '+fmtMoney(ann/52)+'\nHourly (40h/wk): '+fmtMoney(ann/2080)+'\nDaily (260 days): '+fmtMoney(ann/260)+'\n\n'+fxNote();}</script>`;
  case 'emi-calculator': return `<div class="card"><h3>EMI Calculator</h3>
   <label>Loan amount</label><input id="emiAmt" type="number" value="500000">
   <label>Interest rate (% per year)</label><input id="emiRate" type="number" value="9.5" step="0.1">
   <label>Tenure (months)</label><input id="emiMon" type="number" value="60">
   <button class="btn" onclick="calcEMI()">Calculate EMI</button><div id="emiOut" class="result">Result…</div></div>
-  <script>function calcEMI(){const P=+document.getElementById('emiAmt').value||0,r=(+document.getElementById('emiRate').value||0)/1200,n=+document.getElementById('emiMon').value||1;const emi=r>0?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;const total=emi*n;document.getElementById('emiOut').innerHTML='Monthly EMI: <span class="big">'+emi.toLocaleString(undefined,{maximumFractionDigits:2})+'</span>\\nTotal interest: '+(total-P).toLocaleString(undefined,{maximumFractionDigits:2})+'\\nTotal payment: '+total.toLocaleString(undefined,{maximumFractionDigits:2});}</script>`;
+  <script>function calcEMI(){const P=+document.getElementById('emiAmt').value||0,r=(+document.getElementById('emiRate').value||0)/1200,n=+document.getElementById('emiMon').value||1;const emi=r>0?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;const total=emi*n;document.getElementById('emiOut').innerHTML='Monthly EMI: <span class=big>'+fmtMoney(emi)+'</span>\nTotal interest: '+fmtMoney(total-P)+'\nTotal payment: '+fmtMoney(total)+'\n\n'+fxNote();}</script>`;
  case 'bmi-calculator': return `<div class="card"><h3>BMI Calculator</h3>
   <div class="row"><div><label>Height (cm)</label><input id="bmiH" type="number" value="175"></div><div><label>Weight (kg)</label><input id="bmiW" type="number" value="72"></div></div>
   <button class="btn" onclick="calcBMI()">Calculate BMI</button><div id="bmiOut" class="result">Result…</div></div>
@@ -293,16 +308,16 @@ function toolPage(t){
  + header()
  + `<main class="wrap">${crumbs([['Home','/'],['Tools','/tools/'],[t.name,'/tools/'+t.slug+'.html']])}
  <span class="tag ${t.tag}">${t.tag==='calc'?'CALCULATOR':'AI TOOL'} • FREE</span>
- <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5vw,48px);margin:8px 0">${t.icon} ${esc(t.name)}</h1>
+ <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5vw,44px);margin:8px 0">${esc(t.name)}</h1>
  <p class="lead">${esc(t.short)}</p>
  <div class="grid2" style="margin-top:24px"><div>${toolBody(t)}</div>
- <div><div class="card"><h3>Why use AIToolsNova?</h3><ul style="color:var(--mut)"><li>✅ 100% free — no signup, no limits</li><li>🔒 Private — runs in your browser</li><li>⚡ Instant results on phone & desktop</li><li>🌍 Built for users in 190+ countries</li></ul>
- ${affBox(t)}</div>
- <div class="card" style="margin-top:16px"><h3>Related tools</h3>${allRel.map(r=>`<p><a href="/tools/${r.slug}.html">${r.icon} ${esc(r.name)}</a> — <span style="color:var(--mut)">${esc(r.short.split('.')[0])}.</span></p>`).join('')}</div></div></div>
+ <div><div class="card"><h3>Why use AIToolsNova?</h3><ul class="cleanlist"><li>100% free — no signup, no limits</li><li>Private — everything runs in your browser</li><li>Instant results on phone and desktop</li><li>Works in 190+ countries, in English</li></ul></div>
+ ${affBox(t)}
+ <div class="card related" style="margin-top:16px"><h3>Related tools</h3>${allRel.map(r=>`<p><a href="/tools/${r.slug}.html">${esc(r.name)}</a><br><span style="color:var(--mut);font-size:14px">${esc(r.short.split('.')[0])}.</span></p>`).join('')}</div></div></div>
  ${adSlot()}
  <section class="prose"><h2>How to use ${esc(t.name)}</h2><p>Using the ${esc(t.name)} is deliberately simple — it is one of the most searched ${t.tag==='calc'?'calculators':'AI tools'} of 2027 because people want answers in seconds, not signups and paywalls. Open the tool, enter your values or upload your file, and press the button. Results appear instantly and, where relevant, you can copy or download them with one click.</p>
  <p>Everything runs locally in your browser using modern JavaScript, so your data never leaves your device. That makes it safe for resumes, financial numbers and personal photos alike. The tool works on any modern phone, tablet or computer, and needs no app installation.</p>
- <h3>Tips for best results</h3><ul><li>Use the exact values from your source document (job post, loan statement, syllabus) for the most accurate output.</li><li>On mobile, rotate to landscape only if a table feels cramped — the layout is fully responsive.</li><li>Bookmark this page: your searches in 2028, 2029 and 2030 will thank you.</li></ul></section>
+ <h3>Tips for best results</h3><ul><li>Use the exact values from your source document (job post, loan statement, syllabus) for the most accurate output.</li><li>On mobile, rotate to landscape only if a table feels cramped — the layout is fully responsive.</li><li>Bookmark this page — you will use it again and again.</li></ul></section>
  <section class="faq"><h2>Frequently Asked Questions</h2>${faqs.map(f=>`<details><summary>${esc(f[0])}</summary><p style="color:var(--mut)">${esc(f[1])}</p></details>`).join('')}</section>
  </main>` + footer();
  fs.writeFileSync(path.join(OUT,'tools',t.slug+'.html'), html);
@@ -311,31 +326,31 @@ function toolPage(t){
 
 // Homepage
 function homePage(){
- const schema = JSON.stringify([{"@context":"https://schema.org","@type":"WebSite","name":"AIToolsNova","url":DOMAIN,"potentialAction":{"@type":"SearchAction","target":DOMAIN+"/tools/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@context":"https://schema.org","@type":"Organization","name":"AIToolsNova","url":DOMAIN,"logo":DOMAIN+"/logo.png"}]);
+ const schema = JSON.stringify([{"@context":"https://schema.org","@type":"WebSite","name":"AIToolsNova","url":DOMAIN,"description":"Free AI tools and calculators used worldwide. No signup, private, instant.","inLanguage":"en"}, {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is AIToolsNova really free?","acceptedAnswer":{"@type":"Answer","text":"Yes — every tool and calculator is free with no signup."}},{"@type":"Question","name":"Are my files uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Tools run 100% in your browser; your files never leave your device."}}]}, {"@context":"https://schema.org","@type":"ItemList","itemListElement":TOOLS.map((t,i)=>({"@type":"ListItem","position":i+1,"url":DOMAIN+"/tools/"+t.slug+".html","name":t.name}))}, {"@context":"https://schema.org","@type":"WebSite","name":"AIToolsNova","url":DOMAIN,"potentialAction":{"@type":"SearchAction","target":DOMAIN+"/tools/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@context":"https://schema.org","@type":"Organization","name":"AIToolsNova","url":DOMAIN,"logo":DOMAIN+"/logo.png"}]);
  const cards = TOOLS.map(t=>`<a class="toolcard" href="/tools/${t.slug}.html"><span class="tag ${t.tag}">${t.tag==='calc'?'CALCULATOR':'AI TOOL'}</span><div class="ic">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.short)}</p></a>`).join('');
- const html = head({title:'AIToolsNova — Free AI Tools & Calculators 2027 | No Signup', desc:'100% free AI tools and calculators used worldwide: AI chat, image generator, resume checker, PDF tools, ROI, EMI, salary & BMI calculators. No signup, private, instant.', path:'/', schema})
+ const html = head({title:'AIToolsNova — Free AI Tools & Calculators | No Signup', desc:'100% free AI tools and calculators used worldwide: AI chat, image generator, resume checker, PDF tools, ROI, EMI, salary & BMI calculators. No signup, private, instant.', path:'/', schema})
  + header()
  + `<main><section class="hero"><div class="wrap grid2">
- <div><span class="pill hot">● TRENDING 2027 — USED IN 190+ COUNTRIES</span>
- <h1>Free AI Tools & <span class="grad">AI Calculators</span> the World Actually Searches For.</h1>
- <p class="lead">Chat, create, compress, convert and calculate — 18 expert-picked tools, zero signup, zero uploads. Your files never leave your device.</p>
+ <div><span class="pill hot">Free tools — no signup required</span>
+ <h1>Free AI Tools & <span class="grad">Calculators</span> for Everyday Work</h1>
+ <p class="lead">Chat, create, compress, convert and calculate with 18 free tools. No signup, no uploads — your files never leave your device.</p>
  <div class="pills"><span class="pill">✓ No signup</span><span class="pill">✓ 100% free</span><span class="pill">✓ Private by design</span><span class="pill">✓ Works on any phone</span></div>
  <p><a class="btn" href="/tools/">Explore All 18 Free Tools →</a> <a class="btn ghost" href="/calculators/">AI Calculators</a></p>
  <div class="statrow"><div class="stat"><b>18</b>Expert tools</div><div class="stat"><b>190+</b>Countries</div><div class="stat"><b>$0</b>Forever free</div><div class="stat"><b>24/7</b>Instant access</div></div></div>
- <div class="card"><span class="tag calc">TRY IT NOW • ROI CALCULATOR</span><h3>📈 ROI Calculator</h3>
+ <div class="card"><span class="tag calc">TRY IT NOW</span><h3>ROI Calculator</h3>
  <label>Investment ($)</label><input id="hInv" type="number" value="10000"><label>Final value ($)</label><input id="hFin" type="number" value="15000"><label>Years</label><input id="hYrs" type="number" value="3" step="0.5">
  <button class="btn" onclick="homeROI()">Calculate</button><div id="hOut" class="result">Live result here…</div>
  <p style="margin-top:12px"><a href="/tools/roi-calculator.html">Open full ROI Calculator →</a></p></div>
  </div></section>
- <script>function homeROI(){const i=+document.getElementById('hInv').value||0,f=+document.getElementById('hFin').value||0,y=+document.getElementById('hYrs').value||1;const roi=i?((f-i)/i*100):0;document.getElementById('hOut').innerHTML='ROI: <span class="big">'+roi.toFixed(1)+'%</span>\\nProfit: $'+(f-i).toLocaleString()+'\\nAnnualized: '+(i&&y?((Math.pow(f/i,1/y)-1)*100).toFixed(1):'—')+'% / year';}</script>
- <section class="wrap"><h2>🔥 Most Demanding Tools of 2027</h2><p class="sub">Hand-picked from global search trends for 2027–2030: AI writing, images, resumes, PDFs and the calculators everyone needs — salaries, EMIs, ROI, BMI.</p>
+ <script>window.__INR=88.5;fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates&&j.rates.INR)window.__INR=j.rates.INR}).catch(()=>{});function homeROI(){const i=+document.getElementById('hInv').value||0,f=+document.getElementById('hFin').value||0,y=+document.getElementById('hYrs').value||1;const roi=i?((f-i)/i*100):0;var __R=window.__INR||88.5;document.getElementById('hOut').innerHTML='ROI: <span class=big>'+roi.toFixed(1)+'%</span>\nProfit: $'+(f-i).toLocaleString()+' (≈ ₹'+Math.round((f-i)*__R).toLocaleString('en-IN')+')\nAnnualized: '+(i&&y?((Math.pow(f/i,1/y)-1)*100).toFixed(1):'—')+'% / year\n\n1 USD ≈ ₹'+__R+' (live rate)';}</script>
+ <section class="wrap"><h2>Most Used Free Tools</h2><p class="sub">Hand-picked from global search trends worldwide: AI writing, images, resumes, PDFs and the calculators everyone needs — salaries, EMIs, ROI, BMI.</p>
  <div class="bento">${cards}</div></section>
- <section class="wrap"><div class="grid2"><div class="card"><h3>🎯 Built for 2027–2030 search</h3><p style="color:var(--mut)">Search is changing: by 2027 a huge share of queries are answered by AI assistants. AIToolsNova pages are structured with clear answers, FAQ schema and tool functionality Google and AI search engines love to cite — so you find us on Google, ChatGPT, Perplexity and Gemini alike.</p><p><a class="btn ghost" href="/blog/best-free-ai-tools-2027.html">Read: Best Free AI Tools 2027 →</a></p></div>
- <div class="card"><h3>💡 Why creators & students love us</h3><ul style="color:var(--mut)"><li>No account, no email wall — ever</li><li>Files processed on-device (private)</li><li>Calculators show full breakdowns</li><li>New trending tools added every month</li></ul>${adSlot()}</div></div></section>
+ <section class="wrap"><div class="grid2"><div class="card"><h3>Built for modern search and AI answers</h3><p style="color:var(--mut)">Search is changing: by 2027 a huge share of queries are answered by AI assistants. AIToolsNova pages are structured with clear answers, FAQ schema and tool functionality Google and AI search engines love to cite — so you find us on Google, ChatGPT, Perplexity and Gemini alike.</p><p><a class="btn ghost" href="/blog/best-free-ai-tools-2027.html">Read: Best Free AI Tools 2027 →</a></p></div>
+ <div class="card"><h3>Why creators and students use AIToolsNova</h3><ul style="color:var(--mut)"><li>No account, no email wall — ever</li><li>Files processed on-device (private)</li><li>Calculators show full breakdowns</li><li>New trending tools added every month</li></ul>${adSlot()}</div></div></section>
  <section class="wrap faq"><h2>Frequently Asked Questions</h2>
  <details><summary>Is AIToolsNova really free?</summary><p style="color:var(--mut)">Yes — every tool and calculator is free with no signup. We sustain the site with ads and optional affiliate recommendations, never paywalls on tools.</p></details>
  <details><summary>Are my files uploaded?</summary><p style="color:var(--mut)">No. Image compression, PDF merging and all calculators run 100% in your browser. Your files never leave your device.</p></details>
- <details><summary>Which tools will trend in 2028–2030?</summary><p style="color:var(--mut)">AI agents/chat, image & video creation, ATS resume tools, and everyday calculators (EMI, salary, ROI) — exactly the toolkit we built this site around.</p></details>
+ <details><summary>Which tools will trend next?</summary><p style="color:var(--mut)">AI agents/chat, image & video creation, ATS resume tools, and everyday calculators (EMI, salary, ROI) — exactly the toolkit we built this site around.</p></details>
  </section></main>` + footer();
  fs.writeFileSync(path.join(OUT,'index.html'), html);
  reg('/',1.0);
@@ -358,11 +373,11 @@ function directoryPage(){
 function calculatorsPage(){
  const calcs = TOOLS.filter(t=>t.tag==='calc');
  const schema = JSON.stringify({"@context":"https://schema.org","@type":"ItemList","itemListElement":calcs.map((t,i)=>({"@type":"ListItem","position":i+1,"url":DOMAIN+"/tools/"+t.slug+".html","name":t.name}))});
- const html = head({title:'Free AI Calculators 2027 — ROI, EMI, Salary, BMI | AIToolsNova', desc:'Free online calculators: ROI, salary, EMI loan, BMI, age and percentage calculators with instant breakdowns. No signup, private.', path:'/calculators/', schema})
+ const html = head({title:'Free Online Calculators — ROI, EMI, Salary, BMI | AIToolsNova', desc:'Free online calculators: ROI, salary, EMI loan, BMI, age and percentage calculators with instant breakdowns. No signup, private.', path:'/calculators/', schema})
  + header() + `<main class="wrap">${crumbs([['Home','/'],['Calculators','/calculators/']])}
  <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,52px)">🧮 AI Calculators</h1><p class="lead">The calculators the whole world searches for — money, health and everyday math, solved instantly with full breakdowns.</p>
  <div class="bento">${calcs.map(t=>`<a class="toolcard" href="/tools/${t.slug}.html"><span class="tag calc">CALCULATOR</span><div class="ic">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.short)}</p></a>`).join('')}</div>
- <section class="prose"><h2>Why calculators dominate search in 2027–2030</h2><p>Calculators are evergreen: every salary offer, loan, investment and fitness goal triggers a "calculator" search. Unlike fads, these queries repeat daily in every country and language — which is why AIToolsNova focuses its calculator suite on money (ROI, salary, EMI) and life (BMI, age, percentage) essentials.</p></section>
+ <section class="prose"><h2>Why calculators dominate search worldwide</h2><p>Calculators are evergreen: every salary offer, loan, investment and fitness goal triggers a "calculator" search. Unlike fads, these queries repeat daily in every country and language — which is why AIToolsNova focuses its calculator suite on money (ROI, salary, EMI) and life (BMI, age, percentage) essentials.</p></section>
  ${adSlot()}</main>` + footer();
  fs.writeFileSync(path.join(OUT,'calculators','index.html'), html);
  reg('/calculators/',0.9);
@@ -420,15 +435,26 @@ const ARTICLES = [
  ...AUTO_ARTICLES,
 ];
 
+const BLOG_IMAGES = {
+ 'ai-calculators-guide-2027':'/manus-storage/public/async-images/Z20okg2UTmnhLPxmcO3IqC/image-1.webp',
+ 'ai-image-prompts-guide':'/manus-storage/public/async-images/Z20okg2UTmnhLPxmcO3IqC/image-2.webp',
+ 'ai-video-tools-2027':'/manus-storage/public/async-images/unw1xCxjpxtuh6Cv91KctU/image-3.webp',
+ 'best-free-ai-tools-2027':'/manus-storage/public/async-images/Z20okg2UTmnhLPxmcO3IqC/image-4.webp',
+ 'how-to-pass-ats-2027':'/manus-storage/public/async-images/Z20okg2UTmnhLPxmcO3IqC/image-5.webp',
+ 'make-money-with-ai-tools-2027':'/manus-storage/public/async-images/unw1xCxjpxtuh6Cv91KctU/image-1.webp',
+ 'google-adsense-approval-guide':'/manus-storage/public/async-images/unw1xCxjpxtuh6Cv91KctU/image-2.webp',
+};
+function blogImageFor(a){ return a.image || BLOG_IMAGES[a.slug] || ''; }
 function articlePage(a){
  const schema = JSON.stringify([{"@context":"https://schema.org","@type":"Article","headline":a.title,"description":a.desc,"datePublished":TODAY,"dateModified":TODAY,"author":{"@type":"Organization","name":"AIToolsNova"},"publisher":{"@type":"Organization","name":"AIToolsNova","logo":{"@type":"ImageObject","url":DOMAIN+"/logo.png"}}}, JSON.parse(breadcrumbSchema([['Home','/'],['Guides','/blog/'],[a.title,'/blog/'+a.slug+'.html']]))]);
  const html = head({title:a.title+' | AIToolsNova', desc:a.desc, path:'/blog/'+a.slug+'.html', schema})
  + header() + `<main class="wrap">${crumbs([['Home','/'],['Guides','/blog/'],[a.title,'/blog/'+a.slug+'.html']])}
  <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5vw,48px)">${esc(a.h)}</h1>
  <p style="color:var(--mut)">By AIToolsNova Editorial · Updated ${TODAY} · 5 min read</p>
+ ${blogImageFor(a)?`<figure class="bloghero"><img src="${blogImageFor(a)}" alt="${esc(a.title)}" width="1600" height="900" loading="eager" fetchpriority="high"></figure>`:''}
  <article class="prose">${a.body}</article>
  ${adSlot()}
- <div class="aff"><span class="tag">RECOMMENDED</span><h3 style="margin:6px 0">⭐ Try Jasper AI — the writer professionals upgrade to</h3><p style="color:var(--mut)">30% recurring affiliate commission program. Our free tools stay free thanks to partners like this.</p><a class="btn" href="https://www.jasper.ai/?via=YOUR_AFFILIATE_ID" target="_blank" rel="nofollow sponsored noopener">Try Jasper AI →</a><p class="disc">Affiliate link — we may earn a commission. <a href="/affiliate-disclosure.html">Disclosure</a></p></div>
+ <div class="aff"><span class="tag">RECOMMENDED</span><h3 style="margin:6px 0">Try Jasper AI — the writer professionals upgrade to</h3><p style="color:var(--mut)">30% recurring affiliate commission program. Our free tools stay free thanks to partners like this.</p><a class="btn" href="https://www.jasper.ai/?via=YOUR_AFFILIATE_ID" target="_blank" rel="nofollow sponsored noopener">Try Jasper AI →</a><p class="disc">Affiliate link — we may earn a commission. <a href="/affiliate-disclosure.html">Disclosure</a></p></div>
  <p><a href="/blog/">← All guides</a> · <a href="/tools/">Browse free tools →</a></p></main>` + footer();
  fs.writeFileSync(path.join(OUT,'blog',a.slug+'.html'), html);
  reg('/blog/'+a.slug+'.html',0.8);
@@ -438,7 +464,7 @@ function blogIndex(){
  const html = head({title:'Guides & Blog — AI Tools, Calculators, SEO & Earning | AIToolsNova', desc:'Original guides: best AI tools 2027, ATS resumes, AI image prompts, calculators explained, AdSense approval and making money with AI tools.', path:'/blog/', schema})
  + header() + `<main class="wrap">${crumbs([['Home','/'],['Guides','/blog/']])}
  <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,52px)">📚 Guides & Blog</h1><p class="lead">Original, tested guides — the content that earns trust, rankings and (soon) AdSense approval.</p>
- <div class="bento">${ARTICLES.map(a=>`<a class="toolcard" href="/blog/${a.slug}.html"><span class="tag">GUIDE • 2027</span><h3>${esc(a.title)}</h3><p>${esc(a.desc)}</p></a>`).join('')}</div>
+ <div class="bento">${ARTICLES.map(a=>`<a class="toolcard" href="/blog/${a.slug}.html">${blogImageFor(a)?`<img class="blogthumb" src="${blogImageFor(a)}" alt="${esc(a.title)}" width="800" height="450" loading="lazy">`:''}<span class="tag">GUIDE</span><h3>${esc(a.title)}</h3><p>${esc(a.desc)}</p></a>`).join('')}</div>
  ${adSlot()}</main>` + footer();
  fs.writeFileSync(path.join(OUT,'blog','index.html'), html);
  reg('/blog/',0.85);
@@ -454,11 +480,11 @@ function bestToolsPage(){
   ['vidIQ','Best YouTube growth AI','YouTube partner program','https://vidiq.com/?aff=YOUR_AFFILIATE_ID','Title scores, keyword insights and AI coach for channels of every size.'],
   ['Resume.io','Best resume builder upgrade','Generous affiliate payouts','https://resume.io/?aff=YOUR_AFFILIATE_ID','Premium ATS templates when our free builder needs a pro finish.'],
  ];
- const faqs=[['Are these really the best AI tools in 2027?','We rank by real free-tier value, output quality, speed and longevity. Paid upgrades appear only where the free version genuinely limits professionals.'],['Do you earn commission from these links?','Yes — affiliate links on this page may earn AIToolsNova a commission at no extra cost to you. That keeps all our tools free. See our Affiliate Disclosure.'],['Which should a beginner choose first?','Start free on AIToolsNova, then Canva Pro if you create visuals weekly, or Jasper/Copy.ai if you write professionally. Add Semrush when SEO becomes your job.']];
+ const faqs=[['Are these really the best AI tools?','We rank by real free-tier value, output quality, speed and longevity. Paid upgrades appear only where the free version genuinely limits professionals.'],['Do you earn commission from these links?','Yes — affiliate links on this page may earn AIToolsNova a commission at no extra cost to you. That keeps all our tools free. See our Affiliate Disclosure.'],['Which should a beginner choose first?','Start free on AIToolsNova, then Canva Pro if you create visuals weekly, or Jasper/Copy.ai if you write professionally. Add Semrush when SEO becomes your job.']];
  const schema = JSON.stringify([{"@context":"https://schema.org","@type":"ItemList","name":"Best AI Tools 2027","itemListElement":picks.map((p,i)=>({"@type":"ListItem","position":i+1,"name":p[0]}))}, JSON.parse(faqSchema(faqs)), JSON.parse(breadcrumbSchema([['Home','/'],['Best AI Tools 2027','/best-ai-tools-2027.html']]))]);
- const html = head({title:'Best AI Tools 2027 — Tested Picks + Free Alternatives | AIToolsNova', desc:'Best AI tools in 2027 ranked: Jasper, Copy.ai, Canva Pro, Semrush, vidIQ. Plus free alternatives on AIToolsNova. Honest affiliate picks, no fake discounts.', path:'/best-ai-tools-2027.html', schema})
+ const html = head({title:'Best AI Tools — Tested Picks + Free Alternatives | AIToolsNova', desc:'Best AI tools ranked by real use: Jasper, Copy.ai, Canva Pro, Semrush, vidIQ. Plus free alternatives on AIToolsNova. Honest affiliate picks, no fake discounts.', path:'/best-ai-tools-2027.html', schema})
  + header() + `<main class="wrap">${crumbs([['Home','/'],['Best AI Tools 2027','/best-ai-tools-2027.html']])}
- <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,52px)">🏆 Best AI Tools in 2027</h1>
+ <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,52px)">🏆 Best AI Tools — Tested Picks</h1>
  <p class="lead">Tested picks with free starting points. <b>Disclosure:</b> links below are affiliate links — we may earn commission at no cost to you. It keeps AIToolsNova free forever.</p>
  ${picks.map((p,i)=>`<div class="card" style="margin:16px 0"><span class="tag ai">#${i+1} • ${esc(p[2])}</span><h3 style="margin:6px 0">${esc(p[0])} — ${esc(p[1])}</h3><p style="color:var(--mut)">${esc(p[4])}</p><a class="btn" href="${p[3]}" target="_blank" rel="nofollow sponsored noopener">Try ${esc(p[0])} →</a></div>`).join('')}
  ${adSlot()}
@@ -471,9 +497,9 @@ function bestToolsPage(){
 function bestCalcPage(){
  const faqs=[['Which calculator is searched most?','Salary and EMI calculators lead globally, followed by percentage and BMI — money questions repeat in every economy, every year.'],['Are your calculators accurate?','Formulas are standard (EMI amortization, BMI, ROI annualized) and computed live in your browser with full breakdowns.'],['Do you store my financial data?','Never. All calculations happen on your device.']];
  const schema = JSON.stringify([JSON.parse(faqSchema(faqs)), JSON.parse(breadcrumbSchema([['Home','/'],['Best AI Calculators 2027','/best-ai-calculators-2027.html']]))]);
- const html = head({title:'Best AI Calculators 2027 — ROI, EMI, Salary, BMI | AIToolsNova', desc:'Best free AI calculators in 2027: ROI, EMI loan, salary, BMI, age and percentage calculators with instant breakdowns. Private, no signup.', path:'/best-ai-calculators-2027.html', schema})
+ const html = head({title:'Best Free Online Calculators — ROI, EMI, Salary, BMI | AIToolsNova', desc:'Best free AI calculators in 2027: ROI, EMI loan, salary, BMI, age and percentage calculators with instant breakdowns. Private, no signup.', path:'/best-ai-calculators-2027.html', schema})
  + header() + `<main class="wrap">${crumbs([['Home','/'],['Best AI Calculators 2027','/best-ai-calculators-2027.html']])}
- <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,52px)">🧮 Best AI Calculators in 2027</h1>
+ <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,52px)">🧮 Best Free Online Calculators</h1>
  <p class="lead">Money, health and everyday math — free, instant and private. Start with the calculator the world searches for most.</p>
  <div class="bento">${TOOLS.filter(t=>t.tag==='calc').map(t=>`<a class="toolcard" href="/tools/${t.slug}.html"><span class="tag calc">CALCULATOR</span><div class="ic">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.short)}</p></a>`).join('')}</div>
  ${adSlot()}
@@ -550,6 +576,7 @@ bestToolsPage();
 bestCalcPage();
 // ---- Web Stories (daily, 8-10 slides, HD images) ----
 const STORY_IMAGES = (()=>{ try { return JSON.parse(fs.readFileSync(path.join(ROOT,'scripts','story-images.json'),'utf8')); } catch { return {}; } })();
+STORY_IMAGES['emi-calculator-guide-2027'] = STORY_IMAGES['emi-calculator-guide-2027'] || ['/manus-storage/public/async-images/unw1xCxjpxtuh6Cv91KctU/image-4.webp'];
 const STORIES_DATA = (()=>{ try { return JSON.parse(fs.readFileSync(path.join(ROOT,'scripts','story-data.json'),'utf8')); } catch { return []; } })();
 // Today's story (always present so /web-stories/ is never empty)
 const DEFAULT_STORY = {slug:'best-free-ai-tools-2027',title:'Best Free AI Tools in 2027',desc:'8 free AI tools that actually work in 2027 — no signup needed.',tool:'/tools/',toolName:'All Free Tools',date:TODAY,slides:[['cover','🔥 Best FREE AI Tools in 2027','No signup. No paywall games. Just tools that work.'],['chat','1. AI Chat — instant answers','Drafts, plans, explanations in seconds.'],['image','2. AI Image Prompts','Perfect prompts = perfect images, every time.'],['writer','3. AI Writer','Emails, captions, blogs — copy-ready in 30 seconds.'],['resume','4. AI Resume Builder','Job-winning resumes in minutes.'],['ats','5. ATS Checker','Pass the robots before the humans.'],['pdf','6. PDF Merger + Compressor','Private, unlimited, on your device.'],['calc','7. ROI, EMI, Salary Calculators','Money math everyone needs daily.'],['cta','Try all 18 free tools →','aitoolsnova.com — tap below to start.']]};
@@ -600,8 +627,8 @@ for (const f of ['logo.png','favicon.svg']) {
   const src = path.join(ROOT,f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(OUT,f));
 }
-fs.writeFileSync(path.join(OUT,'site.webmanifest'), JSON.stringify({name:'AIToolsNova',short_name:'AIToolsNova',start_url:'/',display:'standalone',background_color:'#070B14',theme_color:'#070B14',icons:[{src:'/logo.png',sizes:'512x512',type:'image/png'}]},null,2));
-fs.writeFileSync(path.join(OUT,'manifest.json'), JSON.stringify({name:'AIToolsNova',short_name:'AIToolsNova',start_url:'/',display:'standalone',background_color:'#070B14',theme_color:'#070B14',icons:[{src:'/logo.png',sizes:'512x512',type:'image/png'}]},null,2));
+fs.writeFileSync(path.join(OUT,'site.webmanifest'), JSON.stringify({name:'AIToolsNova',short_name:'AIToolsNova',start_url:'/',display:'standalone',background_color:'#F6F8FC',theme_color:'#F6F8FC',icons:[{src:'/logo.png',sizes:'512x512',type:'image/png'}]},null,2));
+fs.writeFileSync(path.join(OUT,'manifest.json'), JSON.stringify({name:'AIToolsNova',short_name:'AIToolsNova',start_url:'/',display:'standalone',background_color:'#F6F8FC',theme_color:'#F6F8FC',icons:[{src:'/logo.png',sizes:'512x512',type:'image/png'}]},null,2));
 fs.writeFileSync(path.join(OUT,'ads.txt'), 'google.com, pub-2278101269918728, DIRECT, f08c47fec0942fa0\n');
 fs.writeFileSync(path.join(OUT,'app-ads.txt'), '# AIToolsNova app-ads.txt\ngoogle.com, pub-2278101269918728, DIRECT, f08c47fec0942fa0\n');
 fs.writeFileSync(path.join(OUT,'googled852ab827a5d507c.html'), 'google-site-verification: googled852ab827a5d507c.html\n');

@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HIST = path.join(ROOT, 'scripts', 'blog-history.json');
 const DATA = path.join(ROOT, 'scripts', 'blog-data.json');
-const dry = process.argv.includes('--dry-run');
+const dry = process.argv.includes('--dry-run') || process.argv.includes('--dry');
 
 const TOPICS = [
  {slug:'ai-video-tools-2027', title:'Best AI Video Tools in 2027: Shorts, Reels and Ads', kw:'AI video generator tools for TikTok, YouTube Shorts and product ads — what actually works free vs paid.', tool:'/tools/youtube-title-generator.html', toolName:'YouTube Title Generator'},
@@ -66,6 +66,7 @@ function articleBody(t){
 
 const entry = { slug:t.slug, title:t.title, desc:t.kw, h:t.title, body: articleBody(t) };
 if (dry) { console.log('DRY RUN — would publish:', entry.slug, '| words ~', entry.body.split(/\s+/).length); process.exit(0); }
+if (existing.some(x=>x.slug===entry.slug)) { console.log('Already published, skipping duplicate:', entry.slug); process.exit(0); }
 existing.push(entry);
 fs.writeFileSync(DATA, JSON.stringify(existing, null, 2));
 history.published.push({slug:t.slug, title:t.title, date:today});

@@ -1,0 +1,109 @@
+[
+  {
+    "slug": "emi-calculator-guide-2027",
+    "title": "EMI Calculator: Loan Math Explained",
+    "desc": "How EMI really works — principal, interest, tenure with a real example.",
+    "date": "2026-12-27",
+    "tool": "/tools/emi-calculator.html",
+    "toolName": "EMI Calculator",
+    "slides": [
+      [
+        "cover",
+        "💰 EMI Calculator Guide 2027",
+        "Your loan will cost MORE than you think."
+      ],
+      [
+        "what",
+        "What is EMI?",
+        "Fixed monthly payment: principal + interest."
+      ],
+      [
+        "formula",
+        "The formula",
+        "EMI = P × r × (1+r)^n ÷ ((1+r)^n − 1)"
+      ],
+      [
+        "example",
+        "Real example",
+        "₹5 lakh, 9.5%, 60 months = ₹10,501/month"
+      ],
+      [
+        "tenure",
+        "Tenure trap",
+        "Longer tenure = smaller EMI, HUGE interest."
+      ],
+      [
+        "prepay",
+        "Prepay power",
+        "Early prepayment kills interest fastest."
+      ],
+      [
+        "compare",
+        "Compare before signing",
+        "Total payment matters, not just EMI."
+      ],
+      [
+        "cta",
+        "Calculate your EMI free →",
+        "Private, instant, no signup."
+      ]
+    ],
+    "images": []
+  },
+  {
+    "slug": "ats-resume-2027",
+    "title": "Pass ATS in 2027: Resume Secrets",
+    "desc": "75% resumes rejected by robots. Fix these 8 things to get interviews.",
+    "date": "2026-12-27",
+    "tool": "/tools/ats-resume-checker.html",
+    "toolName": "ATS Resume Checker",
+    "slides": [
+      [
+        "cover",
+        "🎯 75% Resumes Rejected!",
+        "By robots — before humans even see them."
+      ],
+      [
+        "keywords",
+        "Keywords = survival",
+        "Mirror the job post phrases exactly."
+      ],
+      [
+        "format",
+        "Format rules",
+        "Single column. Standard headings only."
+      ],
+      [
+        "numbers",
+        "Quantify everything",
+        "\"Improved 40%\" beats \"improved\"."
+      ],
+      [
+        "skills",
+        "Skills section",
+        "Exact tools from the posting, verbatim."
+      ],
+      [
+        "pdf",
+        "PDF vs DOCX",
+        "Modern ATS: PDF. Legacy govt: DOCX."
+      ],
+      [
+        "check",
+        "Check before applying",
+        "Score your resume in 10 seconds."
+      ],
+      [
+        "cta",
+        "Free ATS Checker →",
+        "No signup. Instant score."
+      ],
+      [
+        "bonus",
+        "Bonus tip",
+        "Tailor per job. 5 min = 3x callbacks."
+      ]
+    ],
+    "images": []
+  }
+]
