@@ -30,6 +30,8 @@ header.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);bac
 .btn{display:inline-block;background:#0284C7;color:#fff!important;font-weight:700;padding:11px 18px;border-radius:10px;border:0;cursor:pointer;font-size:15px;line-height:1.3}
 .btn:hover{text-decoration:none;filter:brightness(1.08)}.btn.ghost{background:#fff;color:#0F1B2E!important;border:1.5px solid var(--line)}
 .btn.support{background:#fff;color:#0F1B2E!important;border:1.5px solid var(--line)}.btn.support:hover{border-color:#0284C7;color:#0284C7!important;text-decoration:none}
+.btn.donate{background:linear-gradient(135deg,#FF4D4D,#FF7B00);color:#fff!important;box-shadow:0 6px 18px rgba(255,122,0,.28)}
+.donatefloat{position:fixed;right:16px;bottom:20px;z-index:999;background:linear-gradient(135deg,#FF4D4D,#FF7B00);color:#fff!important;padding:13px 20px;border-radius:50px;font-weight:800;font-size:.92rem;box-shadow:0 10px 28px rgba(255,77,77,.35);text-decoration:none!important}
 .hero{padding:48px 0 8px;background:#fff;border-bottom:1px solid var(--line)}
 .hero h1{font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(34px,5.4vw,58px);line-height:1.08;margin:14px 0}
 .hero h1 .grad{background:linear-gradient(90deg,#0284C7,#6D5DF6,#65A30D);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -61,7 +63,8 @@ table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid v
 .aff{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 1px 3px rgba(15,27,46,.05)}.aff h3{font-size:17px}
 .aff .disc{font-size:12.5px;color:var(--mut)}
 .adslot{border:1.5px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mut);margin:22px 0;background:#fff}
-.supportbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:28px 0 0;box-shadow:0 1px 3px rgba(15,27,46,.05)}.supportbar strong{display:block;font-size:16px;color:var(--txt)}.supportbar span{color:var(--mut);font-size:14px}
+.supportbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(135deg,#FFF7ED,#FFF1F2);border:1.5px solid #FDBA74;border-radius:16px;padding:20px 22px;margin:28px 0 0;box-shadow:0 1px 3px rgba(15,27,46,.05)}.supportbar strong{display:block;font-size:16px;color:#7C2D12}.supportbar span{color:#9A3412;font-size:14px}
+@media(max-width:640px){.donatefloat{bottom:14px;right:12px;padding:11px 16px;font-size:.85rem}}
 footer{margin-top:36px;padding:44px 0 34px;color:#94A3B8;background:#0B1526}footer .logo{color:#fff}footer .logo em{color:#38BDF8}.footh{color:#fff;display:block;margin-bottom:10px;font-size:15px}
 .foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
 .foot a{color:#94A3B8;display:block;margin:6px 0;font-size:14.5px}.foot a:hover{color:#fff;text-decoration:none}
@@ -152,7 +155,7 @@ function header(active=''){
 function footer(){
  const ai = TOOLS.filter(t=>t.tag==='ai').map(t=>`<a href="/tools/${t.slug}.html">${esc(t.name)}</a>`).join('');
  const calc = TOOLS.filter(t=>t.tag==='calc').map(t=>`<a href="/tools/${t.slug}.html">${esc(t.name)}</a>`).join('');
- return `<div class="wrap"><div class="supportbar" id="donate"><div><strong>Support AIToolsNova</strong><span>All tools stay free with no signup. Optional donations via PayPal help cover server costs.</span></div><a class="btn support" href="https://paypal.me/mohd0787" target="_blank" rel="noopener">Donate via PayPal</a></div></div><footer><div class="wrap"><div class="foot">
+ return `<a class="donatefloat" href="https://paypal.me/mohd0787" target="_blank" rel="noopener" aria-label="Donate via PayPal">Donate</a><div class="wrap"><div class="supportbar" id="donate"><div><strong>Support AIToolsNova — Keep It Free</strong><span>All tools stay free with no signup. Optional donations via PayPal help cover server costs.</span></div><a class="btn donate" href="https://paypal.me/mohd0787" target="_blank" rel="noopener">Donate via PayPal</a></div></div><footer><div class="wrap"><div class="foot">
  <div><a class="logo" href="/"><span class="mark">✦</span>AITools<em>Nova</em></a><p>Free AI tools & calculators for the world. No signup. No uploads — your files stay on your device.</p></div>
  <div><span class="footh">AI Tools</span>${ai}</div>
  <div><span class="footh">Calculators</span>${calc}</div>
@@ -165,6 +168,7 @@ function crumbs(items){
 }
 function affBox(tool){
  const a = AFF[tool.slug]||DEFAULT_AFF;
+ if ((a.url||'').includes('YOUR_AFFILIATE_ID')) return '';
  return `<div class="aff"><span class="tag">RECOMMENDED</span><h3 style="margin:6px 0">${esc(a.name)} — Go Pro</h3><p style="color:var(--mut);font-size:14.5px">${esc(a.why)}</p><a class="btn" href="${a.url}" target="_blank" rel="nofollow sponsored noopener">Try ${esc(a.name)}</a><p class="disc">Affiliate link — we may earn a commission at no extra cost to you. <a href="/affiliate-disclosure.html">Disclosure</a></p></div>`;
 }
 function shopBox(title){
@@ -454,7 +458,7 @@ function articlePage(a){
  ${blogImageFor(a)?`<figure class="bloghero"><img src="${blogImageFor(a)}" alt="${esc(a.title)}" width="1600" height="900" loading="eager" fetchpriority="high"></figure>`:''}
  <article class="prose">${a.body}</article>
  ${adSlot()}
- <div class="aff"><span class="tag">RECOMMENDED</span><h3 style="margin:6px 0">Try Jasper AI — the writer professionals upgrade to</h3><p style="color:var(--mut)">30% recurring affiliate commission program. Our free tools stay free thanks to partners like this.</p><a class="btn" href="https://www.jasper.ai/?via=YOUR_AFFILIATE_ID" target="_blank" rel="nofollow sponsored noopener">Try Jasper AI →</a><p class="disc">Affiliate link — we may earn a commission. <a href="/affiliate-disclosure.html">Disclosure</a></p></div>
+ ${'' /* Jasper affiliate hidden until real approved link is added */}
  <p><a href="/blog/">← All guides</a> · <a href="/tools/">Browse free tools →</a></p></main>` + footer();
  fs.writeFileSync(path.join(OUT,'blog',a.slug+'.html'), html);
  reg('/blog/'+a.slug+'.html',0.8);
@@ -486,7 +490,7 @@ function bestToolsPage(){
  + header() + `<main class="wrap">${crumbs([['Home','/'],['Best AI Tools 2027','/best-ai-tools-2027.html']])}
  <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,52px)">🏆 Best AI Tools — Tested Picks</h1>
  <p class="lead">Tested picks with free starting points. <b>Disclosure:</b> links below are affiliate links — we may earn commission at no cost to you. It keeps AIToolsNova free forever.</p>
- ${picks.map((p,i)=>`<div class="card" style="margin:16px 0"><span class="tag ai">#${i+1} • ${esc(p[2])}</span><h3 style="margin:6px 0">${esc(p[0])} — ${esc(p[1])}</h3><p style="color:var(--mut)">${esc(p[4])}</p><a class="btn" href="${p[3]}" target="_blank" rel="nofollow sponsored noopener">Try ${esc(p[0])} →</a></div>`).join('')}
+ ${picks.filter(p=>!p[3].includes('YOUR_AFFILIATE_ID')).map((p,i)=>`<div class="card" style="margin:16px 0"><span class="tag ai">#${i+1} • ${esc(p[2])}</span><h3 style="margin:6px 0">${esc(p[0])} — ${esc(p[1])}</h3><p style="color:var(--mut)">${esc(p[4])}</p><a class="btn" href="${p[3]}" target="_blank" rel="nofollow sponsored noopener">Try ${esc(p[0])} →</a></div>`).join('')}
  ${adSlot()}
  <section class="prose"><h2>Prefer free? Start here</h2><p>Every paid pick above has a capable free starting point on AIToolsNova: <a href="/tools/ai-writer.html">AI Writer</a>, <a href="/tools/ai-image-generator.html">AI Image Prompt Builder</a>, <a href="/tools/meta-tag-generator.html">Meta Tag Generator</a>, <a href="/tools/youtube-title-generator.html">YouTube Title Generator</a> and our <a href="/tools/ai-resume-builder.html">Resume Builder</a>. Upgrade only when volume demands it.</p></section>
  <section class="faq"><h2>FAQ</h2>${faqs.map(f=>`<details><summary>${esc(f[0])}</summary><p style="color:var(--mut)">${esc(f[1])}</p></details>`).join('')}</section>
@@ -504,7 +508,7 @@ function bestCalcPage(){
  <div class="bento">${TOOLS.filter(t=>t.tag==='calc').map(t=>`<a class="toolcard" href="/tools/${t.slug}.html"><span class="tag calc">CALCULATOR</span><div class="ic">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.short)}</p></a>`).join('')}</div>
  ${adSlot()}
  <section class="prose"><h2>Finance upgrade picks</h2><p>When calculators turn into decisions — investing, trading, tax — professionals upgrade to dedicated platforms. Our recommended finance partner below earns us affiliate commission that keeps these calculators free.</p></section>
- <div class="aff"><span class="tag">RECOMMENDED • AFFILIATE</span><h3 style="margin:6px 0">⭐ Semrush — for businesses growing with SEO</h3><p style="color:var(--mut)">Turn calculator traffic into customers: research keywords (like "EMI calculator" in your country), audit pages, outrank competitors.</p><a class="btn" href="https://www.semrush.com/?aff=YOUR_AFFILIATE_ID" target="_blank" rel="nofollow sponsored noopener">Try Semrush →</a><p class="disc">Affiliate disclosure applies. <a href="/affiliate-disclosure.html">Details</a></p></div>
+ ${'' /* Semrush affiliate hidden until real approved link */}
  <section class="faq"><h2>FAQ</h2>${faqs.map(f=>`<details><summary>${esc(f[0])}</summary><p style="color:var(--mut)">${esc(f[1])}</p></details>`).join('')}</section>
  </main>` + footer();
  fs.writeFileSync(path.join(OUT,'best-ai-calculators-2027.html'), html);
