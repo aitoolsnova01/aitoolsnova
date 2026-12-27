@@ -621,6 +621,14 @@ trustPages();
 notFound();
 
 // Assets
+// Copy permanent HD images (source-images/ survives rebuild; public/ is wiped each build)
+{
+  const SRC_IMG = path.join(ROOT,'source-images');
+  if (fs.existsSync(SRC_IMG)) {
+    const walk=(d,rel='')=>{ for (const e of fs.readdirSync(d,{withFileTypes:true})) { const r=rel?rel+'/'+e.name:e.name; const full=path.join(d,e.name); if(e.isDirectory()) walk(full,r); else { const dest=path.join(OUT,'images',r); fs.mkdirSync(path.dirname(dest),{recursive:true}); fs.copyFileSync(full,dest); } } };
+    walk(SRC_IMG);
+  }
+}
 fs.writeFileSync(path.join(OUT,'assets','style.css'), css);
 fs.writeFileSync(path.join(OUT,'assets','app.js'), `document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('a[href^="/tools/"]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('atnv_last',a.getAttribute('href'))}catch(e){}})})});\n`);
 for (const f of ['logo.png','favicon.svg']) {
