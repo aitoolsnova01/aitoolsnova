@@ -3,8 +3,8 @@
   "short_name": "AIToolsNova",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#070B14",
-  "theme_color": "#070B14",
+  "background_color": "#F6F8FC",
+  "theme_color": "#F6F8FC",
   "icons": [
     {
       "src": "/logo.png",
