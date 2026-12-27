@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-26T11:53:32.284Z",
+  "generatedAt": "2026-12-27T11:58:51.297Z",
   "automation": {
     "blog": {
-      "newest": "2026-12-26",
+      "newest": "2026-12-27",
       "daysSinceNewest": 0
     },
     "webstory": {
       "newest": "2026-12-25",
-      "daysSinceNewest": 1
+      "daysSinceNewest": 2
     }
   },
   "lastRun": {
     "kind": "blog",
     "ok": true,
-    "date": "2026-12-26",
-    "slug": "resize-photos-exact-pixels-kb",
+    "date": "2026-12-27",
+    "slug": "write-clean-instagram-captions-hasht",
     "pushed": true,
     "reason": "",
-    "at": "2026-12-26T11:53:32.094Z"
+    "at": "2026-12-27T11:58:51.143Z"
   },
   "providers": {
     "groq": true,
@@ -29,6 +29,16 @@
   },
   "ledgerTail": [
     {
+      "at": "2026-12-27T11:58:51.139Z",
+      "date": "2026-12-27",
+      "kind": "blog",
+      "slug": "write-clean-instagram-captions-hasht",
+      "status": "ok",
+      "reason": "",
+      "words": 2155,
+      "pushed": true
+    },
+    {
       "at": "2026-12-26T11:53:32.088Z",
       "date": "2026-12-26",
       "kind": "blog",
@@ -36,7 +46,7 @@
       "status": "ok",
       "reason": "",
       "words": 1829,
-      "pushed": true
+      "pushed": false
     },
     {
       "at": "2026-12-25T09:19:29.985Z",
@@ -124,15 +134,6 @@
       "date": "2026-12-16",
       "kind": "webstory",
       "slug": "ai-tools-african-startups-story",
-      "status": "ok",
-      "reason": "",
-      "pushed": false
-    },
-    {
-      "at": "2026-12-15T21:59:02.632Z",
-      "date": "2026-12-15",
-      "kind": "webstory",
-      "slug": "ai-design-hacks-2026-story",
       "status": "ok",
       "reason": "",
       "pushed": false
