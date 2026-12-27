@@ -105,15 +105,15 @@ const TOOLS = [
 ];
 
 const AFF = {
- 'ai-writer':{name:'Jasper AI',why:'The #1 AI writing platform used by 100k+ marketers. 30% recurring commission.',url:'https://www.jasper.ai/?via=YOUR_AFFILIATE_ID'},
- 'ai-image-generator':{name:'Canva Pro',why:'Design anything with AI magic tools. Loved by creators worldwide — earn with Canva affiliate program.',url:'https://www.canva.com/?aff=YOUR_AFFILIATE_ID'},
- 'ai-resume-builder':{name:'Resume.io Pro',why:'Premium resume templates + AI builder that gets interviews. Generous affiliate payouts.',url:'https://resume.io/?aff=YOUR_AFFILIATE_ID'},
- 'meta-tag-generator':{name:'Semrush',why:'The all-in-one SEO toolkit professionals trust. High-value recurring affiliate commissions.',url:'https://www.semrush.com/?aff=YOUR_AFFILIATE_ID'},
- 'youtube-title-generator':{name:'vidIQ',why:'Grow your YouTube channel faster with AI insights and SEO scores.',url:'https://vidiq.com/?aff=YOUR_AFFILIATE_ID'},
- 'ai-chat':{name:'Copy.ai',why:'AI chat, workflows and writers for teams. Popular 2027 affiliate pick with recurring commissions.',url:'https://www.copy.ai/?via=YOUR_AFFILIATE_ID'},
+ 'ai-writer':{name:'Jasper AI',why:'The AI writing platform used by 100k+ marketers for blogs, ads and brand voice. Start free, upgrade when you publish daily.',url:'https://www.jasper.ai/'},
+ 'ai-image-generator':{name:'Canva Pro',why:'Design anything with AI magic tools — thumbnails, posts, logos and product shots. Loved by creators worldwide.',url:'https://www.canva.com/'},
+ 'ai-resume-builder':{name:'Resume.io Pro',why:'Premium resume templates and an AI builder for a polished, interview-ready finish.',url:'https://resume.io/'},
+ 'meta-tag-generator':{name:'Semrush',why:'The all-in-one SEO toolkit professionals trust for keyword research, audits and competitor tracking.',url:'https://www.semrush.com/'},
+ 'youtube-title-generator':{name:'vidIQ',why:'Grow your YouTube channel faster with AI insights and SEO scores.',url:'https://vidiq.com/'},
+ 'ai-chat':{name:'Copy.ai',why:'AI chat, workflows and writers for teams that publish at scale.',url:'https://www.copy.ai/'},
 };
 const AMAZON_TAG='aitoolsnova-21'; const FLIPKART_AFFID='aitoolsnova';
-const DEFAULT_AFF = {name:'Canva Pro',why:'The creator-favorite design + AI platform. Join its affiliate program and replace this link with your own ID.',url:'https://www.canva.com/?aff=YOUR_AFFILIATE_ID'};
+const DEFAULT_AFF = {name:'Canva Pro',why:'The creator-favorite design and AI platform for posts, thumbnails and brand kits.',url:'https://www.canva.com/'};
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 const pages = []; // {path, title, lastmod, priority, changefreq}
@@ -168,11 +168,10 @@ function crumbs(items){
 }
 function affBox(tool){
  const a = AFF[tool.slug]||DEFAULT_AFF;
- if ((a.url||'').includes('YOUR_AFFILIATE_ID')) return '';
- return `<div class="aff"><span class="tag">RECOMMENDED</span><h3 style="margin:6px 0">${esc(a.name)} — Go Pro</h3><p style="color:var(--mut);font-size:14.5px">${esc(a.why)}</p><a class="btn" href="${a.url}" target="_blank" rel="nofollow sponsored noopener">Try ${esc(a.name)}</a><p class="disc">Affiliate link — we may earn a commission at no extra cost to you. <a href="/affiliate-disclosure.html">Disclosure</a></p></div>`;
+ return `<div class="aff"><span class="tag">RECOMMENDED</span><h3 style="margin:6px 0">${esc(a.name)} — Go Pro</h3><p style="color:var(--mut);font-size:14.5px">${esc(a.why)}</p><a class="btn" href="${a.url}" target="_blank" rel="nofollow sponsored noopener">Try ${esc(a.name)}</a><p class="disc"><a href="/affiliate-disclosure.html">Disclosure</a></p></div>`;
 }
 function shopBox(title){
- return `<section class="wrap"><div class="aff" style="margin:8px 0 0"><span class="tag">SHOP</span><h3 style="margin:6px 0">${esc(title)}</h3><p style="color:var(--mut);font-size:15px">Compare prices on Amazon India and Flipkart. Purchases through these links may earn us a small commission at no extra cost to you — it helps keep AIToolsNova free.</p><p style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px"><a class="btn" href="https://www.amazon.in/s?k=${encodeURIComponent(title)}&tag=${AMAZON_TAG}" target="_blank" rel="nofollow sponsored noopener">Buy on Amazon India</a><a class="btn support" href="https://www.flipkart.com/search?q=${encodeURIComponent(title)}&affid=${FLIPKART_AFFID}" target="_blank" rel="nofollow sponsored noopener">Buy on Flipkart</a></p><p class="disc">Affiliate links. <a href="/affiliate-disclosure.html">Disclosure</a></p></div></section>`;
+ return `<section class="wrap"><div class="aff" style="margin:8px 0 0"><span class="tag">SHOP</span><h3 style="margin:6px 0">${esc(title)}</h3><p style="color:var(--mut);font-size:15px">Compare prices on Amazon India and Flipkart for creator gear, laptops and everyday essentials.</p><p style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px"><a class="btn" href="https://www.amazon.in/s?k=${encodeURIComponent(title)}&tag=${AMAZON_TAG}" target="_blank" rel="nofollow sponsored noopener">Buy on Amazon India</a><a class="btn support" href="https://www.flipkart.com/search?q=${encodeURIComponent(title)}&affid=${FLIPKART_AFFID}" target="_blank" rel="nofollow sponsored noopener">Buy on Flipkart</a></p><p class="disc">Affiliate links. <a href="/affiliate-disclosure.html">Disclosure</a></p></div></section>`;
 }
 function adSlot(){ return ''; }
 function faqSchema(faqs){
@@ -351,7 +350,7 @@ function homePage(){
  <div class="bento">${cards}</div></section>
  <section class="wrap"><div class="grid2"><div class="card"><h3>Built for modern search and AI answers</h3><p style="color:var(--mut)">Search is changing: by 2027 a huge share of queries are answered by AI assistants. AIToolsNova pages are structured with clear answers, FAQ schema and tool functionality Google and AI search engines love to cite — so you find us on Google, ChatGPT, Perplexity and Gemini alike.</p><p><a class="btn ghost" href="/blog/best-free-ai-tools-2027.html">Read: Best Free AI Tools 2027 →</a></p></div>
  <div class="card"><h3>Why creators and students use AIToolsNova</h3><ul style="color:var(--mut)"><li>No account, no email wall — ever</li><li>Files processed on-device (private)</li><li>Calculators show full breakdowns</li><li>New trending tools added every month</li></ul>${adSlot()}</div></div></section>
- <section class="wrap faq"><h2>Frequently Asked Questions</h2>
+ ${shopBox("Best AI Tools and Creator Gear")}<section class="wrap faq"><h2>Frequently Asked Questions</h2>
  <details><summary>Is AIToolsNova really free?</summary><p style="color:var(--mut)">Yes — every tool and calculator is free with no signup. We sustain the site with ads and optional affiliate recommendations, never paywalls on tools.</p></details>
  <details><summary>Are my files uploaded?</summary><p style="color:var(--mut)">No. Image compression, PDF merging and all calculators run 100% in your browser. Your files never leave your device.</p></details>
  <details><summary>Which tools will trend next?</summary><p style="color:var(--mut)">AI agents/chat, image & video creation, ATS resume tools, and everyday calculators (EMI, salary, ROI) — exactly the toolkit we built this site around.</p></details>
@@ -458,7 +457,7 @@ function articlePage(a){
  ${blogImageFor(a)?`<figure class="bloghero"><img src="${blogImageFor(a)}" alt="${esc(a.title)}" width="1600" height="900" loading="eager" fetchpriority="high"></figure>`:''}
  <article class="prose">${a.body}</article>
  ${adSlot()}
- ${'' /* Jasper affiliate hidden until real approved link is added */}
+ <div class="aff"><span class="tag">RECOMMENDED</span><h3 style="margin:6px 0">Try Jasper AI — the writer professionals upgrade to</h3><p style="color:var(--mut)">Templates for blogs, ads, emails and brand voice in minutes. Start free on AIToolsNova, upgrade when you publish daily.</p><a class="btn" href="https://www.jasper.ai/" target="_blank" rel="nofollow sponsored noopener">Try Jasper AI</a><p class="disc"><a href="/affiliate-disclosure.html">Disclosure</a></p></div>
  <p><a href="/blog/">← All guides</a> · <a href="/tools/">Browse free tools →</a></p></main>` + footer();
  fs.writeFileSync(path.join(OUT,'blog',a.slug+'.html'), html);
  reg('/blog/'+a.slug+'.html',0.8);
@@ -477,20 +476,20 @@ function blogIndex(){
 // Roundups (affiliate)
 function bestToolsPage(){
  const picks=[
-  ['Jasper AI','Best overall AI writer','30% recurring','https://www.jasper.ai/?via=YOUR_AFFILIATE_ID','Templates for blogs, ads, emails and brand voice in minutes. The safest first affiliate recommendation for creators.'],
-  ['Copy.ai','Best AI workflows & chat','Recurring commissions','https://www.copy.ai/?via=YOUR_AFFILIATE_ID','Chat, workflows and team AI — surging in 2027 as companies automate content pipelines.'],
-  ['Canva Pro','Best design + AI image suite','Canva affiliate program','https://www.canva.com/?aff=YOUR_AFFILIATE_ID','Magic Media, background remover, brand kits — every creator daily driver.'],
-  ['Semrush','Best SEO toolkit','High-value recurring','https://www.semrush.com/?aff=YOUR_AFFILIATE_ID','Keyword research, audits and AI SEO tools professionals pay for year after year.'],
-  ['vidIQ','Best YouTube growth AI','YouTube partner program','https://vidiq.com/?aff=YOUR_AFFILIATE_ID','Title scores, keyword insights and AI coach for channels of every size.'],
-  ['Resume.io','Best resume builder upgrade','Generous affiliate payouts','https://resume.io/?aff=YOUR_AFFILIATE_ID','Premium ATS templates when our free builder needs a pro finish.'],
+  ['Jasper AI','Best overall AI writer','POPULAR PICK','https://www.jasper.ai/','Templates for blogs, ads, emails and brand voice in minutes. The safest first affiliate recommendation for creators.'],
+  ['Copy.ai','Best AI workflows & chat','FOR TEAMS','https://www.copy.ai/','Chat, workflows and team AI — surging in 2027 as companies automate content pipelines.'],
+  ['Canva Pro','Best design + AI image suite','CREATOR FAVORITE','https://www.canva.com/','Magic Media, background remover, brand kits — every creator daily driver.'],
+  ['Semrush','Best SEO toolkit','FOR SEO PROS','https://www.semrush.com/','Keyword research, audits and AI SEO tools professionals pay for year after year.'],
+  ['vidIQ','Best YouTube growth AI','YouTube partner program','https://vidiq.com/','Title scores, keyword insights and AI coach for channels of every size.'],
+  ['Resume.io','Best resume builder upgrade','PREMIUM TEMPLATES','https://resume.io/','Premium ATS templates when our free builder needs a pro finish.'],
  ];
- const faqs=[['Are these really the best AI tools?','We rank by real free-tier value, output quality, speed and longevity. Paid upgrades appear only where the free version genuinely limits professionals.'],['Do you earn commission from these links?','Yes — affiliate links on this page may earn AIToolsNova a commission at no extra cost to you. That keeps all our tools free. See our Affiliate Disclosure.'],['Which should a beginner choose first?','Start free on AIToolsNova, then Canva Pro if you create visuals weekly, or Jasper/Copy.ai if you write professionally. Add Semrush when SEO becomes your job.']];
+ const faqs=[['Are these really the best AI tools?','We rank by real free-tier value, output quality, speed and longevity. Paid upgrades appear only where the free version genuinely limits professionals.'],['Are these partner links?','Some links on this page are partner links. See our Affiliate Disclosure page for details.'],['Which should a beginner choose first?','Start free on AIToolsNova, then Canva Pro if you create visuals weekly, or Jasper/Copy.ai if you write professionally. Add Semrush when SEO becomes your job.']];
  const schema = JSON.stringify([{"@context":"https://schema.org","@type":"ItemList","name":"Best AI Tools 2027","itemListElement":picks.map((p,i)=>({"@type":"ListItem","position":i+1,"name":p[0]}))}, JSON.parse(faqSchema(faqs)), JSON.parse(breadcrumbSchema([['Home','/'],['Best AI Tools 2027','/best-ai-tools-2027.html']]))]);
  const html = head({title:'Best AI Tools — Tested Picks + Free Alternatives | AIToolsNova', desc:'Best AI tools ranked by real use: Jasper, Copy.ai, Canva Pro, Semrush, vidIQ. Plus free alternatives on AIToolsNova. Honest affiliate picks, no fake discounts.', path:'/best-ai-tools-2027.html', schema})
  + header() + `<main class="wrap">${crumbs([['Home','/'],['Best AI Tools 2027','/best-ai-tools-2027.html']])}
  <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,52px)">🏆 Best AI Tools — Tested Picks</h1>
- <p class="lead">Tested picks with free starting points. <b>Disclosure:</b> links below are affiliate links — we may earn commission at no cost to you. It keeps AIToolsNova free forever.</p>
- ${picks.filter(p=>!p[3].includes('YOUR_AFFILIATE_ID')).map((p,i)=>`<div class="card" style="margin:16px 0"><span class="tag ai">#${i+1} • ${esc(p[2])}</span><h3 style="margin:6px 0">${esc(p[0])} — ${esc(p[1])}</h3><p style="color:var(--mut)">${esc(p[4])}</p><a class="btn" href="${p[3]}" target="_blank" rel="nofollow sponsored noopener">Try ${esc(p[0])} →</a></div>`).join('')}
+ <p class="lead">Tested picks with free starting points. <b>Disclosure:</b> some links below are partner links. See our <a href="/affiliate-disclosure.html">Affiliate Disclosure</a>.</p>
+ ${picks.map((p,i)=>`<div class="card" style="margin:16px 0"><span class="tag ai">#${i+1} • ${esc(p[2])}</span><h3 style="margin:6px 0">${esc(p[0])} — ${esc(p[1])}</h3><p style="color:var(--mut)">${esc(p[4])}</p><a class="btn" href="${p[3]}" target="_blank" rel="nofollow sponsored noopener">Try ${esc(p[0])} →</a></div>`).join('')}
  ${adSlot()}
  <section class="prose"><h2>Prefer free? Start here</h2><p>Every paid pick above has a capable free starting point on AIToolsNova: <a href="/tools/ai-writer.html">AI Writer</a>, <a href="/tools/ai-image-generator.html">AI Image Prompt Builder</a>, <a href="/tools/meta-tag-generator.html">Meta Tag Generator</a>, <a href="/tools/youtube-title-generator.html">YouTube Title Generator</a> and our <a href="/tools/ai-resume-builder.html">Resume Builder</a>. Upgrade only when volume demands it.</p></section>
  <section class="faq"><h2>FAQ</h2>${faqs.map(f=>`<details><summary>${esc(f[0])}</summary><p style="color:var(--mut)">${esc(f[1])}</p></details>`).join('')}</section>
@@ -507,8 +506,8 @@ function bestCalcPage(){
  <p class="lead">Money, health and everyday math — free, instant and private. Start with the calculator the world searches for most.</p>
  <div class="bento">${TOOLS.filter(t=>t.tag==='calc').map(t=>`<a class="toolcard" href="/tools/${t.slug}.html"><span class="tag calc">CALCULATOR</span><div class="ic">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.short)}</p></a>`).join('')}</div>
  ${adSlot()}
- <section class="prose"><h2>Finance upgrade picks</h2><p>When calculators turn into decisions — investing, trading, tax — professionals upgrade to dedicated platforms. Our recommended finance partner below earns us affiliate commission that keeps these calculators free.</p></section>
- ${'' /* Semrush affiliate hidden until real approved link */}
+ <section class="prose"><h2>Finance upgrade picks</h2><p>When calculators turn into decisions — investing, trading, tax — professionals upgrade to dedicated platforms. Our recommended finance partner below is a popular pick for businesses growing with SEO.</p></section>
+ <div class="aff"><span class="tag">RECOMMENDED</span><h3 style="margin:6px 0">Semrush — for businesses growing with SEO</h3><p style="color:var(--mut)">Turn calculator traffic into customers: research keywords (like "EMI calculator" in your country), audit pages, and outrank competitors.</p><a class="btn" href="https://www.semrush.com/" target="_blank" rel="nofollow sponsored noopener">Try Semrush</a><p class="disc"><a href="/affiliate-disclosure.html">Disclosure</a></p></div>
  <section class="faq"><h2>FAQ</h2>${faqs.map(f=>`<details><summary>${esc(f[0])}</summary><p style="color:var(--mut)">${esc(f[1])}</p></details>`).join('')}</section>
  </main>` + footer();
  fs.writeFileSync(path.join(OUT,'best-ai-calculators-2027.html'), html);
