@@ -70,10 +70,14 @@ const COUNT = Math.max(1, ARGS.num('count', 1));
 // every single day while the job still looks green: the model simply cannot
 // return that much in one reply. Target stays high, the floor is where we
 // actually stop, and expansion passes bridge the gap.
-const MIN_WORDS = Number(process.env.MIN_WORDS || 1000);
-const TARGET_WORDS = Number(process.env.TARGET_WORDS || 1600);
-const MIN_SECTIONS = Number(process.env.MIN_SECTIONS || 5);
-const EXPANSION_PASSES = Number(process.env.EXPANSION_PASSES || 3);
+// Sir ki demand (2026-12-28): blogs ~2500 words ke hon. Target 2500 rakha hai,
+// floor 1800 hai taake ek kamzor model jawab par poora din fail na ho, aur
+// expansion passes (5) gap ko bridge karte hain — har pass topic-specific
+// gehre sections mangta hai, kabhi generic filler nahi.
+const MIN_WORDS = Number(process.env.MIN_WORDS || 1800);
+const TARGET_WORDS = Number(process.env.TARGET_WORDS || 2500);
+const MIN_SECTIONS = Number(process.env.MIN_SECTIONS || 8);
+const EXPANSION_PASSES = Number(process.env.EXPANSION_PASSES || 5);
 const CONTENT_ATTEMPTS = Number(process.env.CONTENT_ATTEMPTS || 3);
 
 // Download the hero image locally so blog pages load fast (no slow live
