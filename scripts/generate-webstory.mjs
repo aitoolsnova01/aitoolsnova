@@ -907,9 +907,12 @@ async function updateSitemap({ slug, title }, lastmodISO = '') {
 async function rebuildStoriesIndex() {
 	    const files = readdirSync(STORIES_DIR)
 	        .filter(f => f.endsWith('.html') && f.toLowerCase() !== 'index.html');
-    const parsed = [];
-    for (const f of files) {
-        const html = await fs.readFile(path.join(STORIES_DIR, f), 'utf-8');
+	    const parsed = [];
+	    for (const f of files) {
+	        const html = await fs.readFile(path.join(STORIES_DIR, f), 'utf-8');
+	        // The catalog is intentionally image-first: a legacy text-only AMP
+	        // page must never be presented as an image story with a blank card.
+	        if (!/<amp-img\b[^>]*\bsrc=["']/i.test(html)) continue;
         const d = (html.match(/"datePublished"\s*:\s*"?(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
         parsed.push({ f, d, html });
     }

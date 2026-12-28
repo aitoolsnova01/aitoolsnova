@@ -134,6 +134,8 @@ def check_story_card_titles():
             fail('web-stories/index.html exists: stale slash-route landing page can hide the generated story catalog')
             continue
         text = p.read_text(encoding='utf-8', errors='replace')
+        if not re.search(r'<amp-img\b[^>]*\bsrc=["\']', text, re.I):
+            continue
         t = re.search(r'<title>([^<]+)</title>', text, re.I)
         if not t:
             continue
@@ -150,7 +152,11 @@ def check_story_index_integrity():
         fail('web-stories.html is missing')
         return
     idx = index.read_text(encoding='utf-8', errors='replace')
-    story_files = {p.stem for p in (ROOT / 'web-stories').glob('*.html') if p.name.lower() != 'index.html'}
+    story_files = {
+        p.stem for p in (ROOT / 'web-stories').glob('*.html')
+        if p.name.lower() != 'index.html'
+        and re.search(r'<amp-img\b[^>]*\bsrc=["\']', p.read_text(encoding='utf-8', errors='replace'), re.I)
+    }
     cards = set(re.findall(r'href="/web-stories/([^"/]+)"', idx))
     if 'index' in cards:
         fail('web-stories.html contains a fake /web-stories/index card')

@@ -53,6 +53,11 @@ def excluded(p: Path) -> bool:
     if p.parent.name == 'tools' and p.stem in RETIRED_TOOLS: return True
     if p.parent.name == 'web-stories':
         story = p.read_text(encoding='utf-8', errors='replace')
+        # Keep the public catalog/sitemap focused on visual stories. Legacy
+        # text-only pages remain directly reachable, but are not promoted as
+        # image Web Stories or submitted as image-rich sitemap entries.
+        if not re.search(r'<amp-img\b[^>]*\bsrc=["\']', story, re.I):
+            return True
         canonical = re.search(r"""<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']""", story, re.I)
         expected = f"{SITE}/" + (rel[:-5] if rel.endswith('.html') else rel)
         if canonical and canonical.group(1).rstrip('/') != expected.rstrip('/'):
