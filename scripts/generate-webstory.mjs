@@ -904,15 +904,27 @@ async function updateSitemap({ slug, title }, lastmodISO = '') {
 }
 
 // ---------- Rebuild web-stories.html index ----------
+function isCompleteVisualStory(html) {
+    const pages = [...html.matchAll(/<amp-story-page\b[\s\S]*?<\/amp-story-page>/gi)].map(m => m[0]);
+    if (!pages.length) return false;
+    return pages.every(page => {
+        const hasImage = /<amp-img\b[^>]*\bsrc=["']/i.test(page);
+        const text = page.replace(/<[^>]+>/g, ' ');
+        const words = (text.match(/[A-Za-z0-9₹]+/g) || []).length;
+        return hasImage && words >= 12;
+    });
+}
+
 async function rebuildStoriesIndex() {
 	    const files = readdirSync(STORIES_DIR)
 	        .filter(f => f.endsWith('.html') && f.toLowerCase() !== 'index.html');
 	    const parsed = [];
 	    for (const f of files) {
 	        const html = await fs.readFile(path.join(STORIES_DIR, f), 'utf-8');
-	        // The catalog is intentionally image-first: a legacy text-only AMP
-	        // page must never be presented as an image story with a blank card.
-	        if (!/<amp-img\b[^>]*\bsrc=["']/i.test(html)) continue;
+        // Every promoted story must have an image and useful multi-line text
+        // on every slide; incomplete legacy pages stay directly reachable but
+        // are not shown as blank or thin Web Story cards.
+        if (!isCompleteVisualStory(html)) continue;
         const d = (html.match(/"datePublished"\s*:\s*"?(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
         parsed.push({ f, d, html });
     }

@@ -53,10 +53,16 @@ def excluded(p: Path) -> bool:
     if p.parent.name == 'tools' and p.stem in RETIRED_TOOLS: return True
     if p.parent.name == 'web-stories':
         story = p.read_text(encoding='utf-8', errors='replace')
-        # Keep the public catalog/sitemap focused on visual stories. Legacy
-        # text-only pages remain directly reachable, but are not promoted as
-        # image Web Stories or submitted as image-rich sitemap entries.
-        if not re.search(r'<amp-img\b[^>]*\bsrc=["\']', story, re.I):
+        # Keep the public catalog/sitemap focused on complete visual stories.
+        # Every AMP page must have an image and enough copy for a useful
+        # 3–4-line informational caption. Legacy incomplete pages remain
+        # directly reachable but are not promoted in search/catalog listings.
+        pages = re.findall(r'<amp-story-page\b[\s\S]*?</amp-story-page>', story, re.I)
+        if not pages or any(
+            not re.search(r'<amp-img\b[^>]*\bsrc=["\']', page, re.I)
+            or len(re.findall(r'[A-Za-z0-9₹]+', re.sub(r'<[^>]+>', ' ', page))) < 12
+            for page in pages
+        ):
             return True
         canonical = re.search(r"""<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']""", story, re.I)
         expected = f"{SITE}/" + (rel[:-5] if rel.endswith('.html') else rel)

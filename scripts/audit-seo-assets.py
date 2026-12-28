@@ -134,6 +134,8 @@ def check_story_card_titles():
             fail('web-stories/index.html exists: stale slash-route landing page can hide the generated story catalog')
             continue
         text = p.read_text(encoding='utf-8', errors='replace')
+        if f'href="/web-stories/{p.stem}"' not in idx:
+            continue
         if not re.search(r'<amp-img\b[^>]*\bsrc=["\']', text, re.I):
             continue
         t = re.search(r'<title>([^<]+)</title>', text, re.I)
@@ -152,11 +154,21 @@ def check_story_index_integrity():
         fail('web-stories.html is missing')
         return
     idx = index.read_text(encoding='utf-8', errors='replace')
-    story_files = {
-        p.stem for p in (ROOT / 'web-stories').glob('*.html')
-        if p.name.lower() != 'index.html'
-        and re.search(r'<amp-img\b[^>]*\bsrc=["\']', p.read_text(encoding='utf-8', errors='replace'), re.I)
-    }
+    story_files = set()
+    for p in (ROOT / 'web-stories').glob('*.html'):
+        if p.name.lower() == 'index.html':
+            continue
+        source = p.read_text(encoding='utf-8', errors='replace')
+        pages = re.findall(r'<amp-story-page\b[\s\S]*?</amp-story-page>', source, re.I)
+        complete = pages and all(
+            re.search(r'<amp-img\b[^>]*\bsrc=["\']', page, re.I)
+            and len(re.findall(r'[A-Za-z0-9₹]+', re.sub(r'<[^>]+>', ' ', page))) >= 12
+            for page in pages
+        )
+        if complete:
+            story_files.add(p.stem)
+        elif pages:
+            warnings.append(f'{p.name}: legacy page excluded from the image-story catalog because one or more slides lack image/copy coverage')
     cards = set(re.findall(r'href="/web-stories/([^"/]+)"', idx))
     if 'index' in cards:
         fail('web-stories.html contains a fake /web-stories/index card')
