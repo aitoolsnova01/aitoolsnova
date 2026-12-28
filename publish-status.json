@@ -1,11 +1,11 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-28T10:07:27.503Z",
+  "generatedAt": "2026-12-28T14:32:05.094Z",
   "automation": {
     "blog": {
-      "newest": "2026-12-27",
-      "daysSinceNewest": 1
+      "newest": "2026-12-28",
+      "daysSinceNewest": 0
     },
     "webstory": {
       "newest": "2026-12-28",
@@ -13,13 +13,13 @@
     }
   },
   "lastRun": {
-    "kind": "webstory",
+    "kind": "blog",
     "ok": true,
     "date": "2026-12-28",
-    "slug": "ai-resume-job-hunt-tools-story",
+    "slug": "precise-ai-art-prompts-copyright-safe",
     "pushed": true,
     "reason": "",
-    "at": "2026-12-28T10:07:27.409Z"
+    "at": "2026-12-28T14:32:04.858Z"
   },
   "providers": {
     "groq": true,
@@ -29,13 +29,23 @@
   },
   "ledgerTail": [
     {
+      "at": "2026-12-28T14:32:04.841Z",
+      "date": "2026-12-28",
+      "kind": "blog",
+      "slug": "precise-ai-art-prompts-copyright-safe",
+      "status": "ok",
+      "reason": "",
+      "words": 2848,
+      "pushed": true
+    },
+    {
       "at": "2026-12-28T10:07:27.402Z",
       "date": "2026-12-28",
       "kind": "webstory",
       "slug": "ai-resume-job-hunt-tools-story",
       "status": "ok",
       "reason": "",
-      "pushed": true
+      "pushed": false
     },
     {
       "at": "2026-12-27T11:58:51.139Z",
@@ -125,15 +135,6 @@
       "date": "2026-12-18",
       "kind": "webstory",
       "slug": "ai-voice-tools-marathi-kannada-gujarati-story",
-      "status": "ok",
-      "reason": "",
-      "pushed": false
-    },
-    {
-      "at": "2026-12-17T08:42:50.726Z",
-      "date": "2026-12-17",
-      "kind": "webstory",
-      "slug": "ai-street-vendor-billing-story",
       "status": "ok",
       "reason": "",
       "pushed": false
