@@ -687,7 +687,9 @@ function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', cano
     const ctaImg = localSlides[story.slides.length - 1] || localImgs.cover || coverImg;
     // Backfilled stories keep the date they stand for; schema + article tags
     // must agree with the blog they were derived from.
-    const today = dateISO || new Date().toISOString().split('T')[0];
+	    const today = dateISO || new Date().toISOString().split('T')[0];
+	    const topicKeywords = String(story.geo_keywords || 'free AI tools, AI tools, productivity tips')
+	        .split(',').map(k => k.trim()).filter(Boolean).slice(0, 12);
 
     const slidesHtml = story.slides.map((s, i) => {
         const seed = 2000 + i * 137;
@@ -719,17 +721,24 @@ function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', cano
   <script async src="https://cdn.ampproject.org/v0.js"></script>
   <script async custom-element="amp-story" src="https://cdn.ampproject.org/v0/amp-story-1.0.js"></script>
   <title>${esc(story.story_title)}</title>
-  <meta name="description" content="${esc(story.meta_description)}">
-  <meta name="keywords" content="${esc(story.geo_keywords || 'free ai tools, ai tools 2026')}">
-  <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
-  <link rel="canonical" href="${canonical}">
+	  <meta name="description" content="${esc(story.meta_description)}">
+	  <meta name="keywords" content="${esc(topicKeywords.join(', '))}">
+	  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+	  <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
+	  <link rel="canonical" href="${canonical}">
   ${articleSlug ? storySourceMeta(articleSlug) : ''}
   ${canonicalizesArticle ? `<link rel="alternate" type="text/html" hreflang="x-default" href="${articleUrl}">` : ''}
-  <meta property="og:title" content="${esc(story.story_title)}">
-  <meta property="og:description" content="${esc(story.meta_description)}">
-  <meta property="og:image" content="${esc(coverImgAbs)}">
-  <meta property="og:url" content="${canonical}">
-  <meta name="twitter:card" content="summary_large_image">
+	  <meta property="og:title" content="${esc(story.story_title)}">
+	  <meta property="og:description" content="${esc(story.meta_description)}">
+	  <meta property="og:type" content="article">
+	  <meta property="og:site_name" content="AIToolsNova">
+	  <meta property="og:locale" content="en_US">
+	  <meta property="og:image" content="${esc(coverImgAbs)}">
+	  <meta property="og:url" content="${canonical}">
+	  <meta name="twitter:card" content="summary_large_image">
+	  <meta name="twitter:title" content="${esc(story.story_title)}">
+	  <meta name="twitter:description" content="${esc(story.meta_description)}">
+	  <meta name="twitter:image" content="${esc(coverImgAbs)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -758,22 +767,60 @@ function buildStoryHtml({ slug, story, articleSlug = '', articleTitle = '', cano
     .cta-cta { display:inline-block; margin-top:26px; padding:14px 28px; background:#ffd166; color:#1a1a2e; border-radius:999px; font-weight:800; font-size:16px; text-decoration:none; }
   </style>
   <script type="application/ld+json">
-  ${JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Article",
-        "headline": story.story_title,
-        "description": story.meta_description,
-        "image": [coverImgAbs],
-        "datePublished": today,
-        "dateModified": today,
-        "author": { "@type": "Organization", "name": "AIToolsNova" },
-        "publisher": {
-            "@type": "Organization",
-            "name": "AIToolsNova",
-            "logo": { "@type": "ImageObject", "url": publisherLogo }
-        },
-        "mainEntityOfPage": canonical
-    })}
+	  ${JSON.stringify({
+	        "@context": "https://schema.org",
+	        "@graph": [
+	            {
+	                "@type": "Article",
+	                "@id": `${selfUrl}#article`,
+	                "headline": story.story_title,
+	                "description": story.meta_description,
+	                "image": { "@id": `${selfUrl}#primaryimage` },
+	                "keywords": topicKeywords,
+	                "datePublished": today,
+	                "dateModified": today,
+	                "author": { "@type": "Organization", "name": "AIToolsNova", "url": SITE },
+	                "publisher": { "@id": `${SITE}#organization` },
+	                "mainEntityOfPage": { "@id": `${selfUrl}#webpage` },
+	                "isPartOf": { "@id": `${SITE}/web-stories#collection` }
+	            },
+	            {
+	                "@type": "WebPage",
+	                "@id": `${selfUrl}#webpage`,
+	                "url": selfUrl,
+	                "name": story.story_title,
+	                "description": story.meta_description,
+	                "inLanguage": "en",
+	                "breadcrumb": { "@id": `${selfUrl}#breadcrumb` },
+	                "primaryImageOfPage": { "@id": `${selfUrl}#primaryimage` }
+	            },
+	            {
+	                "@type": "ImageObject",
+	                "@id": `${selfUrl}#primaryimage`,
+	                "url": coverImgAbs,
+	                "contentUrl": coverImgAbs,
+	                "width": 1080,
+	                "height": 1920,
+	                "caption": story.story_title
+	            },
+	            {
+	                "@type": "BreadcrumbList",
+	                "@id": `${selfUrl}#breadcrumb`,
+	                "itemListElement": [
+	                    { "@type": "ListItem", "position": 1, "name": "Home", "item": SITE },
+	                    { "@type": "ListItem", "position": 2, "name": "Web Stories", "item": `${SITE}/web-stories` },
+	                    { "@type": "ListItem", "position": 3, "name": story.story_title, "item": selfUrl }
+	                ]
+	            },
+	            {
+	                "@type": "Organization",
+	                "@id": `${SITE}#organization`,
+	                "name": "AIToolsNova",
+	                "url": SITE,
+	                "logo": { "@type": "ImageObject", "url": publisherLogo }
+	            }
+	        ]
+	    })}
   </script>
 </head>
 <body>
@@ -858,7 +905,8 @@ async function updateSitemap({ slug, title }, lastmodISO = '') {
 
 // ---------- Rebuild web-stories.html index ----------
 async function rebuildStoriesIndex() {
-    const files = readdirSync(STORIES_DIR).filter(f => f.endsWith('.html'));
+	    const files = readdirSync(STORIES_DIR)
+	        .filter(f => f.endsWith('.html') && f.toLowerCase() !== 'index.html');
     const parsed = [];
     for (const f of files) {
         const html = await fs.readFile(path.join(STORIES_DIR, f), 'utf-8');
@@ -898,21 +946,54 @@ async function rebuildStoriesIndex() {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
-<meta property="og:title" content="AI Web Stories | AIToolsNova">
-<meta property="og:description" content="Bite-sized visual web stories about the latest AI tools, tips, and hacks.">
-<meta property="og:image" content="${SITE}/images/og-image.webp">
-<meta property="og:url" content="${SITE}/web-stories">
-<meta name="twitter:card" content="summary_large_image">
+	<meta property="og:title" content="AI Web Stories | AIToolsNova">
+	<meta property="og:description" content="Bite-sized visual web stories about the latest AI tools, tips, and hacks.">
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="AIToolsNova">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:image" content="${SITE}/images/og-image.webp">
+	<meta property="og:url" content="${SITE}/web-stories">
+	<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="AI Web Stories | AIToolsNova">
+	<meta name="twitter:description" content="Bite-sized visual web stories about the latest AI tools, tips, and hacks.">
+	<meta name="twitter:image" content="${SITE}/images/og-image.webp">
 <meta name="google-adsense-account" content="ca-pub-2278101269918728">
 <script type="application/ld+json">
-${JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": "AI Web Stories",
-        "description": "Daily visual web stories on AI tools and tips",
-        "url": `${SITE}/web-stories`,
-        "publisher": { "@type": "Organization", "name": "AIToolsNova" }
-    })}
+	${JSON.stringify({
+	        "@context": "https://schema.org",
+	        "@graph": [
+	            {
+	                "@type": "CollectionPage",
+	                "@id": `${SITE}/web-stories#collection`,
+	                "name": "AI Web Stories",
+	                "description": "Daily visual web stories on AI tools, workflows, and practical tips.",
+	                "url": `${SITE}/web-stories`,
+	                "inLanguage": "en",
+	                "publisher": { "@id": `${SITE}#organization` },
+	                "mainEntity": { "@id": `${SITE}/web-stories#itemlist` }
+	            },
+	            {
+	                "@type": "ItemList",
+	                "@id": `${SITE}/web-stories#itemlist`,
+	                "name": "AIToolsNova Web Stories",
+	                "numberOfItems": parsed.length,
+	                "itemListElement": parsed.map(({ f, html }, i) => ({
+	                    "@type": "ListItem",
+	                    "position": i + 1,
+	                    "url": `${SITE}/web-stories/${f.replace(/\.html$/, '')}`,
+	                    "name": unesc((html.match(/<title>([^<]+)<\/title>/i)?.[1] || f).trim()).replace(/\s*\|\s*AIToolsNova$/i, '')
+	                }))
+	            },
+	            {
+	                "@type": "Organization",
+	                "@id": `${SITE}#organization`,
+	                "name": "AIToolsNova",
+	                "url": SITE,
+	                "logo": { "@type": "ImageObject", "url": `${SITE}/images/publisher-logo.png` }
+	            }
+	        ]
+	    })}
 </script>
 <style>
   :root { --bg:#0b0b12; --panel:#141425; --line:#22223a; --text:#f5f5fa; --muted:#a9a9c0; --accent:#ffd166; }
