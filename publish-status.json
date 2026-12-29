@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-28T14:32:05.094Z",
+  "generatedAt": "2026-12-29T09:53:05.896Z",
   "automation": {
     "blog": {
       "newest": "2026-12-28",
-      "daysSinceNewest": 0
+      "daysSinceNewest": 1
     },
     "webstory": {
-      "newest": "2026-12-28",
+      "newest": "2026-12-29",
       "daysSinceNewest": 0
     }
   },
   "lastRun": {
-    "kind": "blog",
+    "kind": "webstory",
     "ok": true,
-    "date": "2026-12-28",
-    "slug": "precise-ai-art-prompts-copyright-safe",
+    "date": "2026-12-29",
+    "slug": "ai-design-hacks-brand-impact-2026-story",
     "pushed": true,
     "reason": "",
-    "at": "2026-12-28T14:32:04.858Z"
+    "at": "2026-12-29T09:53:05.842Z"
   },
   "providers": {
     "groq": true,
@@ -29,6 +29,15 @@
   },
   "ledgerTail": [
     {
+      "at": "2026-12-29T09:53:05.836Z",
+      "date": "2026-12-29",
+      "kind": "webstory",
+      "slug": "ai-design-hacks-brand-impact-2026-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": true
+    },
+    {
       "at": "2026-12-28T14:32:04.841Z",
       "date": "2026-12-28",
       "kind": "blog",
@@ -36,7 +45,7 @@
       "status": "ok",
       "reason": "",
       "words": 2848,
-      "pushed": true
+      "pushed": false
     },
     {
       "at": "2026-12-28T10:07:27.402Z",
@@ -126,15 +135,6 @@
       "date": "2026-12-19",
       "kind": "webstory",
       "slug": "ai-coding-assistants-2026-story",
-      "status": "ok",
-      "reason": "",
-      "pushed": false
-    },
-    {
-      "at": "2026-12-18T08:38:58.086Z",
-      "date": "2026-12-18",
-      "kind": "webstory",
-      "slug": "ai-voice-tools-marathi-kannada-gujarati-story",
       "status": "ok",
       "reason": "",
       "pushed": false

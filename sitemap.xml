@@ -46,6 +46,9 @@
             <image:loc>https://aitoolsnova.com/images/og-image.webp</image:loc>
         </image:image>
         <image:image>
+            <image:loc>https://aitoolsnova.com/web-stories/img/ai-design-hacks-brand-impact-2026-story-cover.jpg</image:loc>
+        </image:image>
+        <image:image>
             <image:loc>https://aitoolsnova.com/web-stories/img/ai-resume-job-hunt-tools-story-cover.jpg</image:loc>
         </image:image>
         <image:image>
@@ -56,9 +59,6 @@
         </image:image>
         <image:image>
             <image:loc>https://aitoolsnova.com/web-stories/img/free-ai-tools-upsc-ssc-2026-story-cover.jpg</image:loc>
-        </image:image>
-        <image:image>
-            <image:loc>https://aitoolsnova.com/web-stories/img/ai-language-learning-2026-tools-story-cover.jpg</image:loc>
         </image:image>
     </url>
     <url>
@@ -837,6 +837,7 @@
     </url>
     <url>
         <loc>https://aitoolsnova.com/blog/precise-ai-art-prompts-copyright-safe</loc>
+        <lastmod>2026-12-28</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
         <image:image>
