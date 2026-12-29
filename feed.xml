@@ -5,8 +5,15 @@
   <link>https://aitoolsnova.com/blogs</link>
   <description>Practical, honest guides on free AI tools - written for real students, freelancers and small businesses. No hype, limits included.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 28 Dec 2026 14:32:04 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 29 Dec 2026 13:48:49 GMT</lastBuildDate>
   <atom:link href="https://aitoolsnova.com/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>How to Pick a Free Image Resizer That Keeps Quality</title>
+    <link>https://aitoolsnova.com/blog/free-image-resizer-quality</link>
+    <guid isPermaLink="true">https://aitoolsnova.com/blog/free-image-resizer-quality</guid>
+    <pubDate>Tue, 29 Dec 2026 06:47:07 GMT</pubDate>
+    <description>Learn how to choose a free image resizer quality solution using a decision matrix for file size, compression level, and visual fidelity.</description>
+  </item>
   <item>
     <title>Craft Precise AI Art Prompts for Copyright‑Safe Images</title>
     <link>https://aitoolsnova.com/blog/precise-ai-art-prompts-copyright-safe</link>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://aitoolsnova.com/blog/ai-freelance-passive-income</guid>
     <pubDate>Fri, 14 Aug 2026 09:38:34 GMT</pubDate>
     <description>Design recurring freelance services with clear deliverables, review steps, data safeguards and realistic capacity. AI does not make income passive.</description>
-  </item>
-  <item>
-    <title>AI Milestones to Watch in 2027: Key Trends</title>
-    <link>https://aitoolsnova.com/blog/ai-milestones-2027-shaping-future</link>
-    <guid isPermaLink="true">https://aitoolsnova.com/blog/ai-milestones-2027-shaping-future</guid>
-    <pubDate>Thu, 13 Aug 2026 10:05:02 GMT</pubDate>
-    <description>Explore AI developments to watch in 2027, the signals that would confirm them and the risks that users and businesses should assess.</description>
   </item>
 </channel>
 </rss>

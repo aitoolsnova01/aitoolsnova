@@ -340,6 +340,16 @@
       "status": "ok",
       "reason": "",
       "pushed": false
+    },
+    {
+      "at": "2026-12-29T13:48:50.143Z",
+      "date": "2026-12-29",
+      "kind": "blog",
+      "slug": "free-image-resizer-quality",
+      "status": "ok",
+      "reason": "",
+      "words": 2855,
+      "pushed": false
     }
   ]
 }

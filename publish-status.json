@@ -1,11 +1,11 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T09:53:05.896Z",
+  "generatedAt": "2026-12-29T13:48:50.309Z",
   "automation": {
     "blog": {
-      "newest": "2026-12-28",
-      "daysSinceNewest": 1
+      "newest": "2026-12-29",
+      "daysSinceNewest": 0
     },
     "webstory": {
       "newest": "2026-12-29",
@@ -13,13 +13,13 @@
     }
   },
   "lastRun": {
-    "kind": "webstory",
+    "kind": "blog",
     "ok": true,
     "date": "2026-12-29",
-    "slug": "ai-design-hacks-brand-impact-2026-story",
+    "slug": "free-image-resizer-quality",
     "pushed": true,
     "reason": "",
-    "at": "2026-12-29T09:53:05.842Z"
+    "at": "2026-12-29T13:48:50.148Z"
   },
   "providers": {
     "groq": true,
@@ -29,13 +29,23 @@
   },
   "ledgerTail": [
     {
+      "at": "2026-12-29T13:48:50.143Z",
+      "date": "2026-12-29",
+      "kind": "blog",
+      "slug": "free-image-resizer-quality",
+      "status": "ok",
+      "reason": "",
+      "words": 2855,
+      "pushed": true
+    },
+    {
       "at": "2026-12-29T09:53:05.836Z",
       "date": "2026-12-29",
       "kind": "webstory",
       "slug": "ai-design-hacks-brand-impact-2026-story",
       "status": "ok",
       "reason": "",
-      "pushed": true
+      "pushed": false
     },
     {
       "at": "2026-12-28T14:32:04.841Z",
@@ -126,15 +136,6 @@
       "date": "2026-12-20",
       "kind": "webstory",
       "slug": "ai-language-learning-tools-2026-story",
-      "status": "ok",
-      "reason": "",
-      "pushed": false
-    },
-    {
-      "at": "2026-12-19T08:17:59.425Z",
-      "date": "2026-12-19",
-      "kind": "webstory",
-      "slug": "ai-coding-assistants-2026-story",
       "status": "ok",
       "reason": "",
       "pushed": false
