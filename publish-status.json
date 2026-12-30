@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T13:48:50.309Z",
+  "generatedAt": "2026-12-30T09:43:36.172Z",
   "automation": {
     "blog": {
       "newest": "2026-12-29",
-      "daysSinceNewest": 0
+      "daysSinceNewest": 1
     },
     "webstory": {
-      "newest": "2026-12-29",
+      "newest": "2026-12-30",
       "daysSinceNewest": 0
     }
   },
   "lastRun": {
-    "kind": "blog",
+    "kind": "webstory",
     "ok": true,
-    "date": "2026-12-29",
-    "slug": "free-image-resizer-quality",
+    "date": "2026-12-30",
+    "slug": "ai-freelance-passive-income-story",
     "pushed": true,
     "reason": "",
-    "at": "2026-12-29T13:48:50.148Z"
+    "at": "2026-12-30T09:43:36.111Z"
   },
   "providers": {
     "groq": true,
@@ -29,6 +29,15 @@
   },
   "ledgerTail": [
     {
+      "at": "2026-12-30T09:43:36.104Z",
+      "date": "2026-12-30",
+      "kind": "webstory",
+      "slug": "ai-freelance-passive-income-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": true
+    },
+    {
       "at": "2026-12-29T13:48:50.143Z",
       "date": "2026-12-29",
       "kind": "blog",
@@ -36,7 +45,7 @@
       "status": "ok",
       "reason": "",
       "words": 2855,
-      "pushed": true
+      "pushed": false
     },
     {
       "at": "2026-12-29T09:53:05.836Z",
@@ -127,15 +136,6 @@
       "date": "2026-12-21",
       "kind": "webstory",
       "slug": "ai-tools-earn-money-online-story",
-      "status": "ok",
-      "reason": "",
-      "pushed": false
-    },
-    {
-      "at": "2026-12-20T08:33:59.556Z",
-      "date": "2026-12-20",
-      "kind": "webstory",
-      "slug": "ai-language-learning-tools-2026-story",
       "status": "ok",
       "reason": "",
       "pushed": false
