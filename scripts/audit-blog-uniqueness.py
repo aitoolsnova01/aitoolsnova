@@ -75,6 +75,8 @@ def main():
     pages = []
     short = []
     for path in sorted(BLOG.glob("*.html")):
+        if path.stem == "index":
+            continue  # the blog directory listing is not an article
         body = article_text(path)
         words = tokens(body)
         if not words:

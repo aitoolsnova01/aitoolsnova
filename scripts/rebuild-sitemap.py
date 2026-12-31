@@ -8,12 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://aitoolsnova.com'
 SKIP = {'.git', 'frontend', 'node_modules', 'test_reports', 'backend', 'memory', 'data', 'functions', 'scripts', 'tests', '.emergent', '.github'}
 EXCLUDE_NAMES = {'404.html', 'blog.html', 'search.html', 'home.html', 'terms.html'}
-RETIRED_TOOLS = {
-    'age-calculator', 'rain-calculator', 'snow-calculator', 'sleep-calculator',
-    'meta-tag-generator', 'keyword-density', 'robots-generator', 'sitemap-generator',
-    'facebook-description', 'youtube-title', 'youtube-description',
-    'qr-generator', 'password-generator', 'background-remover',
-}
+RETIRED_TOOLS = set()  # every tool page that still exists is live and indexed
 
 def redirected_paths() -> set[str]:
     sources = set()

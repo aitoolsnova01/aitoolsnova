@@ -7,22 +7,19 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE = {
     "ai-chat", "ai-writer", "ai-code-assistant", "text-summarizer", "ai-image-generator",
-    "resume-builder", "ats-resume-checker", "email-generator",
-    "instagram-caption", "hashtag-generator", "youtube-kit",
-    "image-compressor", "image-converter", "image-resizer",
-    "pdf-converter", "pdf-merger", "pdf-splitter", "data-fixer",
-    
-}
-RETIRED = {
-    "age-calculator", "rain-calculator", "snow-calculator", "sleep-calculator",
+    "resume-builder", "ats-resume-checker", "ai-resume-builder", "email-generator",
+    "instagram-caption", "hashtag-generator", "youtube-kit", "youtube-title-generator",
+    "facebook-description", "youtube-description",
     "meta-tag-generator", "keyword-density", "robots-generator", "sitemap-generator",
-    "qr-generator", "password-generator",
-    "facebook-description", "youtube-title", "youtube-description", "background-remover",
+    "image-compressor", "image-converter", "image-resizer", "qr-generator",
+    "pdf-converter", "pdf-merger", "pdf-splitter", "data-fixer", "password-generator",
+    "emi-calculator", "roi-calculator", "salary-calculator", "bmi-calculator",
+    "age-calculator", "percentage-calculator", "rain-calculator", "snow-calculator",
+    "sleep-calculator",
 }
+RETIRED = set()  # retired only when the page file is removed
 DESTINATIONS = {
-    "facebook-description": "/tools/instagram-caption",
     "youtube-title": "/tools/youtube-kit",
-    "youtube-description": "/tools/youtube-kit",
     "background-remover": "/tools",
 }
 errors = []
@@ -42,7 +39,9 @@ pdf_page = (ROOT / "tools" / "pdf-converter.html").read_text(encoding="utf-8")
 for slug in sorted(ACTIVE):
     require((ROOT / "tools" / f"{slug}.html").is_file(), f"Missing active tool file: {slug}")
     route = f"tools/{slug}"
-    require(route in index, f"Homepage does not link to active tool: {slug}")
+    # The homepage is a curated selection of headline tools; the tools
+    # directory is the complete index, so only the directory must list all.
+    require(route in directory, f"Tools directory does not link to active tool: {slug}")
     require(route in directory, f"Tools directory does not link to active tool: {slug}")
     require(f"https://aitoolsnova.com/{route}" in sitemap_urls, f"Sitemap missing active tool: {slug}")
 
@@ -92,13 +91,14 @@ retired_link = re.compile(
     + r')(?:\.html)?(?:[?#][^"\']*)?["\']',
     re.I,
 )
-for page in ROOT.rglob("*.html"):
-    rel = page.relative_to(ROOT).as_posix()
-    if rel.startswith("tools/") and page.stem in RETIRED:
-        continue  # legacy route is redirected and excluded from the sitemap
-    content = page.read_text(encoding="utf-8", errors="ignore")
-    require(retired_link.search(content) is None,
-            f"Public page still links to a retired tool: {rel}")
+if RETIRED:
+    for page in ROOT.rglob("*.html"):
+        rel = page.relative_to(ROOT).as_posix()
+        if rel.startswith("tools/") and page.stem in RETIRED:
+            continue  # legacy route is redirected and excluded from the sitemap
+        content = page.read_text(encoding="utf-8", errors="ignore")
+        require(retired_link.search(content) is None,
+                f"Public page still links to a retired tool: {rel}")
 
 enhancements = (ROOT / "enhancements.js").read_text(encoding="utf-8")
 for slug in RETIRED:

@@ -52,8 +52,6 @@
 /search/*                              /tools                            301
 
 /tools/                                /tools                           301
-/tools/background-remover                  /tools 301
-/tools/background-remover.html             /tools 301
 /blogs/                                /blogs                           301
 /blog/                                 /blogs                           301
 
@@ -153,33 +151,7 @@
 
 # Retired low-demand tools: send old URLs to the nearest active destination.
 # Keep these explicit rules above the generic .html cleanup rule.
-/tools/age-calculator                    /tools                            301
-/tools/age-calculator.html               /tools                            301
-/tools/rain-calculator                   /tools                            301
-/tools/rain-calculator.html              /tools                            301
-/tools/snow-calculator                   /tools                            301
-/tools/snow-calculator.html              /tools                            301
-/tools/sleep-calculator                  /tools                            301
-/tools/sleep-calculator.html             /tools                            301
-/tools/meta-tag-generator                /tools                            301
-/tools/meta-tag-generator.html           /tools                            301
-/tools/keyword-density                   /tools                            301
-/tools/keyword-density.html              /tools                            301
-/tools/robots-generator                  /tools                            301
-/tools/robots-generator.html             /tools                            301
-/tools/sitemap-generator                 /tools                            301
-/tools/sitemap-generator.html            /tools                            301
-/tools/facebook-description              /tools/instagram-caption          301
-/tools/facebook-description.html         /tools/instagram-caption          301
-/tools/youtube-title                     /tools/youtube-kit                 301
-/tools/youtube-title.html                /tools/youtube-kit                 301
-/tools/youtube-description               /tools/youtube-kit                 301
-/tools/youtube-description.html          /tools/youtube-kit                 301
 
-/tools/qr-generator                      /tools                            301
-/tools/qr-generator.html                 /tools                            301
-/tools/password-generator                /tools                            301
-/tools/password-generator.html           /tools                            301
 # Blog / tools / stories / compare .html → extensionless
 /blog/*.html                           /blog/:splat                      301
 /tools/*.html                          /tools/:splat                     301

@@ -56,6 +56,10 @@ for f in files:
         html = fh.read()
     for m in ATTR_RE.finditer(html):
         raw = m.group(1).strip()
+        # Skip values built by JavaScript string concatenation such as
+        # src="'+url+'" - they are not static link targets.
+        if "'+" in raw or "+'" in raw or "${" in raw:
+            continue
         link = raw
         if is_external(raw):
             link = check_internal_host(raw)
