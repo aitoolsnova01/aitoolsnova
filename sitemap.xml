@@ -46,6 +46,9 @@
             <image:loc>https://aitoolsnova.com/images/og-image.webp</image:loc>
         </image:image>
         <image:image>
+            <image:loc>https://aitoolsnova.com/web-stories/img/ai-milestones-2027-shaping-future-story-cover.jpg</image:loc>
+        </image:image>
+        <image:image>
             <image:loc>https://aitoolsnova.com/web-stories/img/ai-freelance-passive-income-story-cover.jpg</image:loc>
         </image:image>
         <image:image>
@@ -56,9 +59,6 @@
         </image:image>
         <image:image>
             <image:loc>https://aitoolsnova.com/web-stories/img/cutting-edge-ai-tools-small-business-story-cover.jpg</image:loc>
-        </image:image>
-        <image:image>
-            <image:loc>https://aitoolsnova.com/web-stories/img/offline-ai-tools-no-signup-story-cover.jpg</image:loc>
         </image:image>
     </url>
     <url>
@@ -1139,6 +1139,29 @@
         </image:image>
         <image:image>
             <image:loc>https://aitoolsnova.com/web-stories/img/ai-language-learning-tools-2026-story-s5.jpg</image:loc>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://aitoolsnova.com/web-stories/ai-milestones-2027-shaping-future-story</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <image:image>
+            <image:loc>https://aitoolsnova.com/web-stories/img/ai-milestones-2027-shaping-future-story-cover.jpg</image:loc>
+        </image:image>
+        <image:image>
+            <image:loc>https://aitoolsnova.com/web-stories/img/ai-milestones-2027-shaping-future-story-s1.jpg</image:loc>
+        </image:image>
+        <image:image>
+            <image:loc>https://aitoolsnova.com/web-stories/img/ai-milestones-2027-shaping-future-story-s2.jpg</image:loc>
+        </image:image>
+        <image:image>
+            <image:loc>https://aitoolsnova.com/web-stories/img/ai-milestones-2027-shaping-future-story-s3.jpg</image:loc>
+        </image:image>
+        <image:image>
+            <image:loc>https://aitoolsnova.com/web-stories/img/ai-milestones-2027-shaping-future-story-s4.jpg</image:loc>
+        </image:image>
+        <image:image>
+            <image:loc>https://aitoolsnova.com/web-stories/img/ai-milestones-2027-shaping-future-story-s5.jpg</image:loc>
         </image:image>
     </url>
     <url>

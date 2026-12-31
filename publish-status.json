@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-30T13:06:10.649Z",
+  "generatedAt": "2026-12-31T09:43:11.874Z",
   "automation": {
     "blog": {
       "newest": "2026-12-30",
-      "daysSinceNewest": 0
+      "daysSinceNewest": 1
     },
     "webstory": {
-      "newest": "2026-12-30",
+      "newest": "2026-12-31",
       "daysSinceNewest": 0
     }
   },
   "lastRun": {
-    "kind": "blog",
+    "kind": "webstory",
     "ok": true,
-    "date": "2026-12-30",
-    "slug": "write-instagram-captions-clean-hashtags",
+    "date": "2026-12-31",
+    "slug": "ai-milestones-2027-shaping-future-story",
     "pushed": true,
     "reason": "",
-    "at": "2026-12-30T13:06:10.431Z"
+    "at": "2026-12-31T09:43:11.802Z"
   },
   "providers": {
     "groq": true,
@@ -29,6 +29,15 @@
   },
   "ledgerTail": [
     {
+      "at": "2026-12-31T09:43:11.793Z",
+      "date": "2026-12-31",
+      "kind": "webstory",
+      "slug": "ai-milestones-2027-shaping-future-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": true
+    },
+    {
       "at": "2026-12-30T13:06:10.416Z",
       "date": "2026-12-30",
       "kind": "blog",
@@ -36,7 +45,7 @@
       "status": "ok",
       "reason": "",
       "words": 2947,
-      "pushed": true
+      "pushed": false
     },
     {
       "at": "2026-12-30T09:43:36.104Z",
@@ -128,15 +137,6 @@
       "date": "2026-12-23",
       "kind": "webstory",
       "slug": "free-ai-tools-upsc-ssc-2026-story",
-      "status": "ok",
-      "reason": "",
-      "pushed": false
-    },
-    {
-      "at": "2026-12-22T09:20:15.770Z",
-      "date": "2026-12-22",
-      "kind": "webstory",
-      "slug": "ai-language-learning-2026-tools-story",
       "status": "ok",
       "reason": "",
       "pushed": false
