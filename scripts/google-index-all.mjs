@@ -58,8 +58,20 @@ async function main() {
     method: 'PUT',
     headers: { authorization: 'Bearer ' + tokenData.access_token },
   });
-  if (!response.ok) throw new Error('Search Console sitemap submission failed (' + response.status + '): ' + await response.text());
-  console.log('Google Search Console accepted sitemap registration: ' + SITEMAP);
+  if (!response.ok) {
+    const body = await response.text();
+    if (response.status === 403) {
+      throw new Error(
+        `Search Console refused sitemap submission for ${SITE} (403) as service account ${creds.client_email}. ` +
+        `In Search Console open the verified ${SITE} property -> Settings -> Users and permissions -> Add user, ` +
+        `paste ${creds.client_email}, choose Owner, then re-run. ` +
+        `(If the only verified property is a Domain property sc-domain:aitoolsnova.com, add the service account there too ` +
+        `or change SITE at the top of this script to 'sc-domain:aitoolsnova.com'.) Raw response: ${body}`
+      );
+    }
+    throw new Error('Search Console sitemap submission failed (' + response.status + '): ' + body);
+  }
+  console.log('Google Search Console accepted sitemap registration: ' + SITEMAP + ' as ' + creds.client_email);
 
   // Read back the sitemap record so a successful PUT is not mistaken for a
   // parsed/healthy sitemap. Google may report fetch and indexing asynchronously.

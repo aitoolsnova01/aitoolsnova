@@ -1,0 +1,137 @@
+--- a/.github/workflows/google-index.yml
++++ b/.github/workflows/google-index.yml
+@@ -27,15 +27,23 @@
+           AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+           git -c "http.extraheader=AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+           git checkout --detach FETCH_HEAD
+-      - name: 🔎 Register canonical sitemap in Search Console
++      - name: Check Google Search Console credentials
++        id: creds
+         env:
+           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+         run: |
+-          set -euo pipefail
+           if [ -z "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then
+-            echo "::error title=Missing Google Search Console credentials::Add GOOGLE_SERVICE_ACCOUNT_JSON in repository Actions secrets and grant its service account access to the verified property."
+-            exit 1
++            echo "::warning title=Google Search Console not configured::GOOGLE_SERVICE_ACCOUNT_JSON secret is missing. Add the service account JSON key in Settings -> Secrets and variables -> Actions (see GOOGLE_INDEXING_SETUP.md) and grant the service account Owner access to the https://aitoolsnova.com/ Search Console property; skipping sitemap registration."
++            echo "skip=true" >> "$GITHUB_OUTPUT"
++          else
++            echo "skip=false" >> "$GITHUB_OUTPUT"
+           fi
++      - name: 🔎 Register canonical sitemap in Search Console
++        if: steps.creds.outputs.skip != 'true'
++        env:
++          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
++        run: |
++          set -euo pipefail
+           # Validate the repository sitemap locally. Cloudflare may return 403 to GitHub runners.
+           # The Search Console API registers the canonical public URL directly.
+           python3 -c 'import xml.etree.ElementTree as ET; r=ET.parse("sitemap.xml").getroot(); u=[x for x in r if x.tag.endswith("url")]; assert u, "repository sitemap contains no URLs"; print(f"Repository sitemap XML valid: {len(u)} URLs")'
+--- a/.github/workflows/health-check.yml
++++ b/.github/workflows/health-check.yml
+@@ -47,13 +47,17 @@
+     runs-on: ubuntu-latest
+     timeout-minutes: 15
+     steps:
+-      - uses: actions/checkout@v4
+-        with:
+-          fetch-depth: 1
+-
+-      - uses: actions/setup-node@v4
+-        with:
+-          node-version: '22'
++      - name: Checkout repository without external Actions
++        env:
++          GH_TOKEN: ${{ github.token }}
++        run: |
++          set -euo pipefail
++          git init .
++          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
++          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
++          git -c "http.extraheader=AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
++          git checkout --detach FETCH_HEAD
++          node --version
+ 
+       - name: 🩺 Run health checks
+         id: health
+@@ -64,16 +68,18 @@
+             ${{ github.event.inputs.offline == 'true' && '--offline' || '' }} \
+             --json test_reports/site-health.json
+ 
+-      - name: 📤 Upload report
++      - name: 📤 Publish report to run summary
+         if: always()
+-        uses: actions/upload-artifact@v4
+-        with:
+-          name: site-health-report
+-          path: |
+-            test_reports/site-health.json
+-            publish-status.json
+-          if-no-files-found: ignore
+-          retention-days: 14
++        run: |
++          if [ -f test_reports/site-health.json ]; then
++            {
++              echo '## Site health report'
++              echo '```json'
++              head -c 60000 test_reports/site-health.json
++              echo
++              echo '```'
++            } >> "$GITHUB_STEP_SUMMARY"
++          fi
+ 
+       - name: 📣 Open or update one tracking issue
+         if: steps.health.outcome == 'failure'
+--- a/.github/workflows/indexnow-all.yml
++++ b/.github/workflows/indexnow-all.yml
+@@ -15,14 +15,16 @@
+     runs-on: ubuntu-latest
+     timeout-minutes: 5
+     steps:
+-      - name: 📥 Checkout repo
+-        uses: actions/checkout@v4
+-        with:
+-          fetch-depth: 1
+-      - name: 🟢 Setup Node.js
+-        uses: actions/setup-node@v4
+-        with:
+-          node-version: '22'
++      - name: Checkout repository without external Actions
++        env:
++          GH_TOKEN: ${{ github.token }}
++        run: |
++          set -euo pipefail
++          git init .
++          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
++          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
++          git -c "http.extraheader=AUTHORIZATION: basic $AUTH" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
++          git checkout --detach FETCH_HEAD
+       - name: 🔔 Submit all URLs to IndexNow
+         env:
+           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+--- a/scripts/google-index-all.mjs
++++ b/scripts/google-index-all.mjs
+@@ -58,8 +58,20 @@
+     method: 'PUT',
+     headers: { authorization: 'Bearer ' + tokenData.access_token },
+   });
+-  if (!response.ok) throw new Error('Search Console sitemap submission failed (' + response.status + '): ' + await response.text());
+-  console.log('Google Search Console accepted sitemap registration: ' + SITEMAP);
++  if (!response.ok) {
++    const body = await response.text();
++    if (response.status === 403) {
++      throw new Error(
++        `Search Console refused sitemap submission for ${SITE} (403) as service account ${creds.client_email}. ` +
++        `In Search Console open the verified ${SITE} property -> Settings -> Users and permissions -> Add user, ` +
++        `paste ${creds.client_email}, choose Owner, then re-run. ` +
++        `(If the only verified property is a Domain property sc-domain:aitoolsnova.com, add the service account there too ` +
++        `or change SITE at the top of this script to 'sc-domain:aitoolsnova.com'.) Raw response: ${body}`
++      );
++    }
++    throw new Error('Search Console sitemap submission failed (' + response.status + '): ' + body);
++  }
++  console.log('Google Search Console accepted sitemap registration: ' + SITEMAP + ' as ' + creds.client_email);
+ 
+   // Read back the sitemap record so a successful PUT is not mistaken for a
+   // parsed/healthy sitemap. Google may report fetch and indexing asynchronously.

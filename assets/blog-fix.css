@@ -1,0 +1,15 @@
+/* Shared fixes for the legacy article shell. Kept separate so the inline
+   template in each post stays untouched. */
+.blog-content, .prose { max-width: 72ch; margin-inline: auto; }
+.blog-meta { color: #475569 !important; }
+button { font-family: inherit; }
+.donatefloat { display: none !important; }
+@media (max-width: 900px) {
+  .desktop-menu { display: none !important; }
+  .back-btn { margin-left: auto !important; }
+  .hero-image img, .hero-image { max-width: 100% !important; height: auto !important; }
+}
+@media (max-width: 760px) {
+  header.header, .header { position: static !important; }
+  .nav-links, .desktop-menu { gap: 12px !important; }
+}

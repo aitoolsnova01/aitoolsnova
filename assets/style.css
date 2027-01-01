@@ -1,5 +1,5 @@
 
-:root{--bg:#F6F8FC;--bg2:#EEF2F9;--card:#FFFFFF;--line:#D9E1EF;--txt:#0F1B2E;--mut:#52627A;--cyan:#0EA5C6;--lime:#65A30D;--vio:#6D5DF6;--radius:18px;--shadow:0 10px 30px rgba(15,27,46,.08)}
+:root{--bg:#F6F8FC;--bg2:#EEF2F9;--card:#FFFFFF;--line:#D9E1EF;--txt:#0F1B2E;--mut:#52627A;--cyan:#0369A1;--lime:#65A30D;--vio:#6D5DF6;--radius:18px;--shadow:0 10px 30px rgba(15,27,46,.08)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65;font-size:17px}
 a{color:#0284C7;text-decoration:none}a:hover{text-decoration:underline}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
@@ -63,3 +63,17 @@ footer{margin-top:36px;padding:44px 0 34px;color:#94A3B8;background:#0B1526}foot
 .currency-note{font-size:13px;color:var(--mut);margin-top:8px}
 .bloghero{margin:18px 0 22px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#EEF2F9}.bloghero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.blogthumb{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:12px;background:#EEF2F9}img{max-width:100%}
 .cleanlist{margin:0;padding-left:18px;color:var(--mut)}.cleanlist li{margin:7px 0}.related p{margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.related p:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
+
+
+/* ---- UI consistency pass (2027-01) ---- */
+button, .btn, .chip { font-family: inherit; }
+.prose, .blog-content { max-width: 72ch; margin-inline: auto; }
+.blog-meta { color: #475569; }
+/* the floating donate button covered result boxes and footer links */
+.donatefloat { display: none !important; }
+@media (max-width: 760px) {
+  header.top { position: static; }
+  .nav { padding: 10px 0; gap: 10px; }
+  .nav .btn { display: none; }
+  .nav nav { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 14px; font-size: 14px; }
+}
