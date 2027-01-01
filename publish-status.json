@@ -1,11 +1,11 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T09:59:40.982Z",
+  "generatedAt": "2027-01-01T13:49:07.450Z",
   "automation": {
     "blog": {
-      "newest": "2026-12-31",
-      "daysSinceNewest": 1
+      "newest": "2027-01-01",
+      "daysSinceNewest": 0
     },
     "webstory": {
       "newest": "2027-01-01",
@@ -13,13 +13,13 @@
     }
   },
   "lastRun": {
-    "kind": "webstory",
+    "kind": "blog",
     "ok": true,
     "date": "2027-01-01",
-    "slug": "ai-generated-illustrations-tricks-story",
+    "slug": "resize-images-exact-pixels-kb-forms",
     "pushed": true,
     "reason": "",
-    "at": "2027-01-01T09:59:40.932Z"
+    "at": "2027-01-01T13:49:07.196Z"
   },
   "providers": {
     "groq": true,
@@ -29,13 +29,23 @@
   },
   "ledgerTail": [
     {
+      "at": "2027-01-01T13:49:07.187Z",
+      "date": "2027-01-01",
+      "kind": "blog",
+      "slug": "resize-images-exact-pixels-kb-forms",
+      "status": "ok",
+      "reason": "",
+      "words": 3032,
+      "pushed": true
+    },
+    {
       "at": "2027-01-01T09:59:40.925Z",
       "date": "2027-01-01",
       "kind": "webstory",
       "slug": "ai-generated-illustrations-tricks-story",
       "status": "ok",
       "reason": "",
-      "pushed": true
+      "pushed": false
     },
     {
       "at": "2026-12-31T13:20:20.526Z",
@@ -132,15 +142,6 @@
       "reason": "",
       "words": 1829,
       "pushed": false
-    },
-    {
-      "at": "2026-12-25T09:19:29.985Z",
-      "date": "2026-12-25",
-      "kind": "webstory",
-      "slug": "cutting-edge-ai-tools-small-business-story",
-      "status": "ok",
-      "reason": "",
-      "pushed": true
     }
   ]
 }

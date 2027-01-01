@@ -397,6 +397,16 @@
       "status": "ok",
       "reason": "",
       "pushed": false
+    },
+    {
+      "at": "2027-01-01T13:49:07.187Z",
+      "date": "2027-01-01",
+      "kind": "blog",
+      "slug": "resize-images-exact-pixels-kb-forms",
+      "status": "ok",
+      "reason": "",
+      "words": 3032,
+      "pushed": false
     }
   ]
 }
