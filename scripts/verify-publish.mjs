@@ -131,7 +131,17 @@ async function main() {
         const index = readFileSync(path.join(ROOT, indexFile), 'utf8');
         if (!index.includes(`${DIR}/${slug}`)) fail(`${slug} is not linked from /${indexFile.replace('.html', '')}`);
         const sitemap = readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
-        if (!sitemap.includes(`${SITE}/${DIR}/${slug}`)) fail(`${slug} is missing from sitemap.xml`);
+        // A web story whose canonical points at its /blog/ article is deliberately
+        // kept out of the sitemap so the two URLs do not compete. That is correct
+        // behaviour, not a publishing failure.
+        const canonicalMatch = html.match(/rel="canonical"\s+href="([^"]+)"/);
+        const canonicalUrl = canonicalMatch ? canonicalMatch[1] : '';
+        const canonicalIsSelf = !canonicalUrl || canonicalUrl.includes(`/${DIR}/${slug}`);
+        if (!canonicalIsSelf) {
+            ok(`${slug}: canonical points at ${canonicalUrl.replace(SITE, '')} so it stays out of the sitemap`);
+        } else if (!sitemap.includes(`${SITE}/${DIR}/${slug}`)) {
+            fail(`${slug} is missing from sitemap.xml`);
+        }
         await fileOnRemote(rel);
     }
 
