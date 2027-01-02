@@ -1,25 +1,25 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T13:49:07.450Z",
+  "generatedAt": "2027-01-02T09:27:34.384Z",
   "automation": {
     "blog": {
       "newest": "2027-01-01",
-      "daysSinceNewest": 0
+      "daysSinceNewest": 1
     },
     "webstory": {
-      "newest": "2027-01-01",
+      "newest": "2027-01-02",
       "daysSinceNewest": 0
     }
   },
   "lastRun": {
-    "kind": "blog",
+    "kind": "webstory",
     "ok": true,
-    "date": "2027-01-01",
-    "slug": "resize-images-exact-pixels-kb-forms",
+    "date": "2027-01-02",
+    "slug": "ai-generated-logos-design-secrets-story",
     "pushed": true,
     "reason": "",
-    "at": "2027-01-01T13:49:07.196Z"
+    "at": "2027-01-02T09:27:34.334Z"
   },
   "providers": {
     "groq": true,
@@ -29,6 +29,15 @@
   },
   "ledgerTail": [
     {
+      "at": "2027-01-02T09:27:34.327Z",
+      "date": "2027-01-02",
+      "kind": "webstory",
+      "slug": "ai-generated-logos-design-secrets-story",
+      "status": "ok",
+      "reason": "",
+      "pushed": true
+    },
+    {
       "at": "2027-01-01T13:49:07.187Z",
       "date": "2027-01-01",
       "kind": "blog",
@@ -36,7 +45,7 @@
       "status": "ok",
       "reason": "",
       "words": 3032,
-      "pushed": true
+      "pushed": false
     },
     {
       "at": "2027-01-01T09:59:40.925Z",
@@ -131,16 +140,6 @@
       "status": "ok",
       "reason": "",
       "words": 2155,
-      "pushed": false
-    },
-    {
-      "at": "2026-12-26T11:53:32.088Z",
-      "date": "2026-12-26",
-      "kind": "blog",
-      "slug": "resize-photos-exact-pixels-kb",
-      "status": "ok",
-      "reason": "",
-      "words": 1829,
       "pushed": false
     }
   ]
