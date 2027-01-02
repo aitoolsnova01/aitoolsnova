@@ -1,11 +1,11 @@
 {
   "site": "https://aitoolsnova.com",
   "schemaVersion": 2,
-  "generatedAt": "2027-01-02T09:27:34.384Z",
+  "generatedAt": "2027-01-02T12:31:07.308Z",
   "automation": {
     "blog": {
-      "newest": "2027-01-01",
-      "daysSinceNewest": 1
+      "newest": "2027-01-02",
+      "daysSinceNewest": 0
     },
     "webstory": {
       "newest": "2027-01-02",
@@ -13,13 +13,13 @@
     }
   },
   "lastRun": {
-    "kind": "webstory",
+    "kind": "blog",
     "ok": true,
     "date": "2027-01-02",
-    "slug": "ai-generated-logos-design-secrets-story",
+    "slug": "audit-mobile-usability-free-tools",
     "pushed": true,
     "reason": "",
-    "at": "2027-01-02T09:27:34.334Z"
+    "at": "2027-01-02T12:31:07.196Z"
   },
   "providers": {
     "groq": true,
@@ -29,13 +29,23 @@
   },
   "ledgerTail": [
     {
+      "at": "2027-01-02T12:31:07.190Z",
+      "date": "2027-01-02",
+      "kind": "blog",
+      "slug": "audit-mobile-usability-free-tools",
+      "status": "ok",
+      "reason": "",
+      "words": 3224,
+      "pushed": true
+    },
+    {
       "at": "2027-01-02T09:27:34.327Z",
       "date": "2027-01-02",
       "kind": "webstory",
       "slug": "ai-generated-logos-design-secrets-story",
       "status": "ok",
       "reason": "",
-      "pushed": true
+      "pushed": false
     },
     {
       "at": "2027-01-01T13:49:07.187Z",
@@ -130,16 +140,6 @@
       "slug": "ai-resume-job-hunt-tools-story",
       "status": "ok",
       "reason": "",
-      "pushed": false
-    },
-    {
-      "at": "2026-12-27T11:58:51.139Z",
-      "date": "2026-12-27",
-      "kind": "blog",
-      "slug": "write-clean-instagram-captions-hasht",
-      "status": "ok",
-      "reason": "",
-      "words": 2155,
       "pushed": false
     }
   ]

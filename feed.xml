@@ -5,8 +5,15 @@
   <link>https://aitoolsnova.com/blogs</link>
   <description>Practical, honest guides on free AI tools - written for real students, freelancers and small businesses. No hype, limits included.</description>
   <language>en</language>
-  <lastBuildDate>Fri, 01 Jan 2027 13:49:06 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 12:31:06 GMT</lastBuildDate>
   <atom:link href="https://aitoolsnova.com/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>How to Audit Mobile Usability with Free Browser Tools</title>
+    <link>https://aitoolsnova.com/blog/audit-mobile-usability-free-tools</link>
+    <guid isPermaLink="true">https://aitoolsnova.com/blog/audit-mobile-usability-free-tools</guid>
+    <pubDate>Sat, 02 Jan 2027 06:36:26 GMT</pubDate>
+    <description>Learn how to perform a mobile usability audit free tools style. Evaluate performance, responsive design, and accessibility using built-in browser DevTools.</description>
+  </item>
   <item>
     <title>Resize Images to Exact Pixels &amp;amp; KB for Online Forms in 2026</title>
     <link>https://aitoolsnova.com/blog/resize-images-exact-pixels-kb-forms</link>
@@ -64,7 +71,7 @@
     <description>AI video generator tools for TikTok, YouTube Shorts and product ads — what actually works free vs paid.</description>
   </item>
   <item>
-    <title>Best Free AI Tools in 2027 (Tested &amp;amp; Ranked)</title>
+    <title>Best Free AI Tools in 2027: Honest Picks</title>
     <link>https://aitoolsnova.com/blog/best-free-ai-tools-2027</link>
     <guid isPermaLink="true">https://aitoolsnova.com/blog/best-free-ai-tools-2027</guid>
     <pubDate>Sun, 27 Dec 2026 11:47:28 GMT</pubDate>
@@ -209,13 +216,6 @@
     <guid isPermaLink="true">https://aitoolsnova.com/blog/cutting-edge-ai-tools-small-business</guid>
     <pubDate>Tue, 18 Aug 2026 06:13:30 GMT</pubDate>
     <description>A practical small-business AI adoption roadmap: map workflows, run a pilot, measure quality, manage data, costs and staff oversight.</description>
-  </item>
-  <item>
-    <title>AI Tools for US Small Businesses: Selection Guide</title>
-    <link>https://aitoolsnova.com/blog/must-have-ai-tools-us-small-business</link>
-    <guid isPermaLink="true">https://aitoolsnova.com/blog/must-have-ai-tools-us-small-business</guid>
-    <pubDate>Mon, 17 Aug 2026 08:16:12 GMT</pubDate>
-    <description>Compare AI tools for US small businesses by workflow fit, cost, privacy, integrations and support. Availability and free-tier limits vary by provider.</description>
   </item>
 </channel>
 </rss>
